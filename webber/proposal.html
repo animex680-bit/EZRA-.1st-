@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposal Generator — Webber Demo</title>
+<link rel="stylesheet" href="suite.css">
+<style>
+.layout{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.form{position:sticky;top:62px;max-height:calc(100vh - 86px)}
+.form .in{padding-right:6px}
+/* ---- the paper ---- */
+.paper{background:#f7f5f1;color:#1b1d20;border-radius:6px;overflow:hidden;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.4);font-size:13.5px;line-height:1.65}
+.paper *{box-sizing:border-box}
+.pcov{background:#14161a;color:#f0eee9;padding:40px 44px 34px}
+.pcov .brand{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#c9a227}
+.pcov h1{font-size:33px;color:#fff;margin:16px 0 6px;letter-spacing:-.02em;line-height:1.1}
+.pcov .sub{color:#9aa3ad;font-size:14px}
+.pcov .meta{display:flex;gap:30px;margin-top:26px;flex-wrap:wrap}
+.pcov .meta div{font-size:11.5px;color:#7d858e}
+.pcov .meta b{display:block;color:#f0eee9;font-size:14px;font-weight:600;margin-top:3px}
+.prender{background:linear-gradient(170deg,#1c2026,#0f1114);padding:0}
+.prender svg{display:block;width:100%;height:auto}
+.pbody{padding:34px 44px 40px}
+.pbody h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6d1f;
+  border-bottom:1px solid #ddd8d0;padding-bottom:7px;margin:30px 0 14px}
+.pbody h2:first-child{margin-top:0}
+.pbody p{margin:0 0 11px;color:#3a3d42}
+.pt{width:100%;border-collapse:collapse;font-size:13px}
+.pt th{text-align:left;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#8a8f96;
+  border-bottom:1px solid #ddd8d0;padding:8px 0;font-weight:700}
+.pt td{padding:9px 0;border-bottom:1px solid #e8e4dd;vertical-align:top;color:#2a2d31}
+.pt td.r{text-align:right;font-family:var(--mono);white-space:nowrap}
+.pt tr.tot td{border-top:2px solid #14161a;border-bottom:0;font-weight:700;font-size:15px;padding-top:12px}
+.band2{background:#14161a;color:#fff;border-radius:7px;padding:18px 22px;display:flex;
+  justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
+.band2 .n{font-family:var(--mono);font-size:27px;color:#ffc857;letter-spacing:-.02em}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:26px}
+.sig div{border-top:1px solid #9aa0a7;padding-top:8px;font-size:11px;color:#6b7078}
+.foot{background:#ecE9e3;padding:16px 44px;font-size:10.5px;color:#7d828a;display:flex;
+  justify-content:space-between;gap:16px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:13px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:#e0541f;padding:0}
+@media print{
+  body{background:#fff}
+  .bar,.form,.noprint,.wrap>.hair,.wrap>.card{display:none!important}
+  .layout{display:block}
+  .wrap{padding:0;max-width:none}
+  .paper{box-shadow:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>Commission Proposal Generator</b><span>Short form in, branded proposal out</span></div>
+  <div class="sp"></div>
+  <button class="btn sm" id="print">Print / Save PDF</button>
+  <span class="badge live">● Live</span>
+</div>
+
+<div class="wrap wide">
+<div class="layout">
+
+  <!-- ============ FORM ============ -->
+  <div class="card form scroll">
+    <div class="in">
+      <div class="lbl" style="margin-bottom:12px">Fill this. The document writes itself.</div>
+
+      <div class="field"><label class="fl lbl">Client</label><input id="f_client" value="Dale Whitmore"></div>
+      <div class="field"><label class="fl lbl">Vehicle</label><input id="f_car" value="1968 Ford Bronco"></div>
+      <div class="field"><label class="fl lbl">Build name</label><input id="f_name" value="Ridgeline"></div>
+
+      <div class="field"><label class="fl lbl">Paint</label>
+        <select id="f_col">
+          <option value="#2d5f93">Brittany Blue</option>
+          <option value="#1d3b2a">Highland Green</option>
+          <option value="#9d1f1f">Guardsman Red</option>
+          <option value="#d4601d">Gulf Orange</option>
+          <option value="#15171a">Raven Black</option>
+          <option value="#b79564">Sahara Tan</option>
+        </select></div>
+
+      <div class="field"><label class="fl lbl">Drivetrain</label>
+        <select id="f_dr">
+          <option data-p="34000">Stage 1 — 5.0 Coyote, 460hp, 10R80</option>
+          <option data-p="58000">Stage 2 — 427 stroker, 600hp, Tremec</option>
+          <option data-p="96000">Stage 3 — supercharged 7.3, 850hp</option>
+        </select></div>
+
+      <div class="field"><label class="fl lbl">Interior</label>
+        <select id="f_int">
+          <option data-p="11000">Restored original</option>
+          <option data-p="24000" selected>Driver-grade leather</option>
+          <option data-p="48000">Bespoke hide + billet</option>
+        </select></div>
+
+      <div class="field"><label class="fl lbl">Chassis &amp; brakes</label>
+        <select id="f_ch">
+          <option data-p="9000">Restored stock</option>
+          <option data-p="26000" selected>Coilover + 6-piston</option>
+          <option data-p="58000">Tube chassis + carbon-ceramic</option>
+        </select></div>
+
+      <div class="field"><label class="fl lbl">Base commission</label><input id="f_base" value="182000"></div>
+
+      <div class="field"><label class="fl lbl">Build window (months)</label><input id="f_mo" value="14"></div>
+
+      <div class="lbl" style="margin:20px 0 6px">Include sections</div>
+      <label class="chk"><input type="checkbox" id="s_scope" checked> Scope of work</label>
+      <label class="chk"><input type="checkbox" id="s_bill" checked> Milestone billing schedule</label>
+      <label class="chk"><input type="checkbox" id="s_time" checked> Build timeline</label>
+      <label class="chk"><input type="checkbox" id="s_excl" checked> What is <em>not</em> included</label>
+      <label class="chk"><input type="checkbox" id="s_terms" checked> Terms &amp; signature block</label>
+
+      <button class="btn pri full" style="margin-top:18px" id="print2">Generate PDF</button>
+      <p class="note" style="margin:10px 0 0">Browser print dialog → "Save as PDF". In a client build this fires
+        server-side and emails the client in about four seconds.</p>
+    </div>
+  </div>
+
+  <!-- ============ PAPER ============ -->
+  <div>
+    <div class="paper" id="paper"></div>
+    <div class="card p2 noprint" style="margin-top:16px">
+      <div class="lbl" style="margin-bottom:8px">Why this one matters more than it looks</div>
+      <p class="sm mute" style="margin:0">A shop's weakest sales moment is the gap between "great call" and
+        "here's the number" — usually a forwarded email with a figure in it, days later. This closes that gap to
+        minutes, with the render, the schedule and the exclusions in one document the buyer can show a spouse or
+        a partner. Industry pays <b class="mono">$10k–$30k</b> for renderings and project planning. This generates
+        the planning half from a dropdown.</p>
+    </div>
+  </div>
+</div>
+
+<div class="hair noprint"></div>
+<p class="note noprint">Demo build. Figures are a plausible model, not any real shop's price list.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const SHELL = "M120 258 L120 182 L128 116 L540 116 L640 182 L872 190 L884 214 L884 258 L808 258 A64 64 0 0 0 680 258 L352 258 A64 64 0 0 0 224 258 Z";
+
+function render(c){
+  return `<svg viewBox="60 70 880 300" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+      <radialGradient id="ps"><stop offset="0" stop-color="#000" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="500" cy="346" rx="360" ry="24" fill="url(#ps)"/>
+    <g><g transform="translate(742 278)"><circle r="62" fill="#111417"/><circle r="50" fill="#1b2026"/><circle r="41" fill="#b9c0c6"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(0)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(72)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(144)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(216)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(288)"/><circle r="13" fill="#8d959c"/><circle r="62" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(288 278)"><circle r="62" fill="#111417"/><circle r="50" fill="#1b2026"/><circle r="41" fill="#b9c0c6"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(0)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(72)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(144)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(216)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(288)"/><circle r="13" fill="#8d959c"/><circle r="62" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/></g></g>
+    <path d="${SHELL}" fill="${c}"/>
+    <path d="M148 174 L158 126 L300 126 L290 174 Z" fill="#7d94a6" opacity=".6"/>
+    <path d="M314 174 L325 126 L508 126 L508 174 Z" fill="#7d94a6" opacity=".6"/>
+    <path d="M546 120 L636 180 L616 180 L530 124 Z" fill="#7d94a6" opacity=".6"/>
+    <path d="${SHELL}" fill="url(#pg)"/>
+    <rect x="124" y="234" width="760" height="4" fill="#000" opacity=".18"/>
+    <rect x="858" y="238" width="36" height="11" rx="3" fill="#cfd6dc"/>
+    <rect x="110" y="238" width="34" height="11" rx="3" fill="#cfd6dc"/>
+  </svg>`;
+}
+function sel(id){ const e=$(id); return {t:e.options[e.selectedIndex].text, p:+(e.options[e.selectedIndex].dataset.p||0)}; }
+
+function build(){
+  const client=$("f_client").value, car=$("f_car").value, nm=$("f_name").value;
+  const col=$("f_col").value, dr=sel("f_dr"), int=sel("f_int"), ch=sel("f_ch");
+  const base=+$("f_base").value||0, mo=+$("f_mo").value||12;
+  const sub = base + dr.p + int.p + ch.p;
+  const cont = Math.round(sub*0.08);
+  const tot = sub + cont;
+  const today = new Date().toLocaleDateString("en-US",{day:"numeric",month:"long",year:"numeric"});
+  const ref = "RM-" + (1000 + Math.floor(base/1000)).toString().slice(-4);
+
+  const sched = [
+    ["Deposit on signature","20%",tot*0.20],
+    ["Teardown & assessment complete","15%",tot*0.15],
+    ["Metalwork signed off","15%",tot*0.15],
+    ["Paint complete","15%",tot*0.15],
+    ["Final assembly complete","15%",tot*0.15],
+    ["On delivery & acceptance","20%",tot*0.20]
+  ];
+  const stages = [
+    ["Intake, assessment & documentation","3 weeks"],
+    ["Teardown & parts cataloguing","6 weeks"],
+    ["Media blast, metalwork & fabrication",Math.round(mo*0.22)+" weeks"],
+    ["Chassis, suspension & brakes","7 weeks"],
+    ["Drivetrain build & installation","9 weeks"],
+    ["Bodywork, paint & finishing",Math.round(mo*0.26)+" weeks"],
+    ["Trim, wiring & final assembly","10 weeks"],
+    ["Shakedown, tuning & handover","4 weeks"]
+  ];
+
+  const S = (id,html) => $(id).checked ? html : "";
+
+  $("paper").innerHTML = `
+  <div class="pcov">
+    <div class="brand">Revenant Motorworks</div>
+    <h1>${car}<br>&ldquo;${nm}&rdquo;</h1>
+    <div class="sub">Commission proposal prepared for ${client}</div>
+    <div class="meta">
+      <div>Proposal<b>${ref}</b></div>
+      <div>Issued<b>${today}</b></div>
+      <div>Valid<b>30 days</b></div>
+      <div>Build window<b>${mo}–${mo+4} months</b></div>
+    </div>
+  </div>
+
+  <div class="prender">${render(col)}</div>
+
+  <div class="pbody">
+    <h2>The build</h2>
+    <p>This proposal covers a frame-off commission of your ${car.toLowerCase()}, built to the specification
+    you configured on ${today}. The car is stripped to bare shell, every component is catalogued and
+    photographed, and the build is documented week by week in your private build log from the day it lands.</p>
+    <p>You are buying a finished, sorted, warrantied car — not a project handed back in pieces.</p>
+
+    ${S("s_scope",`
+    <h2>Scope of work</h2>
+    <table class="pt">
+      <thead><tr><th>Item</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr><td><b>Base commission</b><br><span style="color:#767b82;font-size:12px">Frame-off strip, blast,
+          metalwork, bodywork, paint prep, trim, assembly, shakedown</span></td><td class="r">${money(base)}</td></tr>
+        <tr><td><b>Drivetrain</b><br><span style="color:#767b82;font-size:12px">${dr.t}</span></td>
+          <td class="r">${money(dr.p)}</td></tr>
+        <tr><td><b>Interior</b><br><span style="color:#767b82;font-size:12px">${int.t}</span></td>
+          <td class="r">${money(int.p)}</td></tr>
+        <tr><td><b>Chassis &amp; brakes</b><br><span style="color:#767b82;font-size:12px">${ch.t}</span></td>
+          <td class="r">${money(ch.p)}</td></tr>
+        <tr><td><b>Contingency allowance (8%)</b><br><span style="color:#767b82;font-size:12px">Held against
+          hidden condition. Unused contingency is returned, not kept.</span></td><td class="r">${money(cont)}</td></tr>
+        <tr class="tot"><td>Total commission</td><td class="r">${money(tot)}</td></tr>
+      </tbody>
+    </table>`)}
+
+    <div class="band2">
+      <div><div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a9097">Total commission</div>
+        <div class="n">${money(tot)}</div></div>
+      <div style="text-align:right;font-size:12px;color:#9aa3ad">
+        Deposit to secure a build slot<br><b style="color:#fff;font-size:16px">${money(tot*0.2)}</b></div>
+    </div>
+
+    ${S("s_bill",`
+    <h2>Milestone billing</h2>
+    <p>You pay against completed, signed-off stages — never against a calendar. Each release is triggered by
+    photographic evidence in your build log, not an invoice in your inbox.</p>
+    <table class="pt">
+      <thead><tr><th>Trigger</th><th>Share</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>${sched.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="r">${money(s[2])}</td></tr>`).join("")}</tbody>
+    </table>`)}
+
+    ${S("s_time",`
+    <h2>Build timeline</h2>
+    <table class="pt">
+      <thead><tr><th>Stage</th><th style="text-align:right">Duration</th></tr></thead>
+      <tbody>${stages.map(s=>`<tr><td>${s[0]}</td><td class="r">${s[1]}</td></tr>`).join("")}</tbody>
+    </table>
+    <p style="margin-top:11px;font-size:12px;color:#767b82">Parts lead times in this market have moved from days
+    to weeks, and occasionally two months. Where a lead time threatens the window we tell you in the build log the
+    week we learn it, not at handover.</p>`)}
+
+    ${S("s_excl",`
+    <h2>Not included</h2>
+    <p style="font-size:12.5px">Enclosed transport in and out (quoted separately, typically $1,800–$3,400 per leg
+    domestically). Donor car purchase or sourcing fee. State registration, titling and road tax. Agreed changes
+    to specification after contract, which are quoted as written change orders and never started without your
+    written approval. Rectification of damage caused after acceptance.</p>`)}
+
+    ${S("s_terms",`
+    <h2>Terms</h2>
+    <p style="font-size:12.5px">Deposit secures the build slot and is applied in full to the commission.
+    Specification is locked at signature; changes are handled as numbered change orders with cost and schedule
+    impact stated before work begins. The vehicle is insured at agreed value while in our care. Title to all
+    parts passes to you on payment of the milestone that covers them. Twelve-month workmanship warranty from
+    acceptance, with component warranties passed through at manufacturer terms.</p>
+    <div class="sig">
+      <div>Signed for ${client}<br><span style="color:#aaa">Date</span></div>
+      <div>Signed for Revenant Motorworks<br><span style="color:#aaa">Date</span></div>
+    </div>`)}
+  </div>
+
+  <div class="foot">
+    <span>Revenant Motorworks · 4180 Foundry Road · Austin, TX</span>
+    <span>${ref} · prepared for ${client} · page 1 of 1</span>
+  </div>`;
+}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",build));
+$("print").onclick = ()=>window.print();
+$("print2").onclick = ()=>window.print();
+build();
+</script>
+</body>
+</html>

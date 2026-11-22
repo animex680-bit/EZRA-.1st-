@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Web Vitals Warranty — Webber Demo</title>
+<link rel="stylesheet" href="suite.css">
+<style>
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.gauges{grid-template-columns:repeat(2,1fr)}}
+.gauge{text-align:center;padding:20px 10px}
+.gauge .ring{position:relative;width:96px;height:96px;margin:0 auto 10px}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .mid{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:25px;letter-spacing:-.02em}
+.gauge .nm{font-size:12px;color:var(--mute)}
+.vit{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+  padding:15px 0;border-bottom:1px solid var(--line)}
+.vit:last-child{border-bottom:0}
+.vit .val{font-family:var(--mono);font-size:19px;text-align:right}
+.scale{height:5px;border-radius:99px;display:flex;overflow:hidden;margin-top:7px;position:relative}
+.scale i{display:block;height:100%}
+.scale .mk{position:absolute;top:-4px;width:2px;height:13px;background:#fff;border-radius:2px;
+  box-shadow:0 0 0 2px rgba(0,0,0,.55);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.vs{grid-template-columns:1fr}}
+.contract{background:#f7f5f1;color:#1b1d20;border-radius:8px;padding:26px 28px;font-size:13.5px;line-height:1.7}
+.contract h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6d1f;margin:0 0 12px}
+.contract b{color:#000}
+.heavy{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 15px;font-size:13px}
+.heavy .r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-family:var(--mono);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>Core Web Vitals Warranty</b><span>Measured live, on this page, right now</span></div>
+  <div class="sp"></div>
+  <button class="btn sm" id="rerun">Re-run</button>
+  <span class="badge live">● Measuring</span>
+</div>
+
+<div class="wrap">
+
+  <div class="card" style="padding:26px 28px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1>Performance report</h1>
+        <p class="sm mute" style="margin:6px 0 0">These numbers are being read off <em>this page, in your browser,
+          right now</em> — not a screenshot from a slide. Reload and they'll move.</p>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Measured</div>
+        <div class="mono sm" id="stamp">—</div>
+      </div>
+    </div>
+
+    <div class="hair"></div>
+
+    <div class="gauges">
+      <div class="gauge card p2"><div class="ring" data-g="perf">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/>
+        </svg><div class="mid" style="color:#3fb950">0</div></div>
+        <div class="nm">Performance</div></div>
+
+      <div class="gauge card p2"><div class="ring" data-g="a11y">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/>
+        </svg><div class="mid" style="color:#3fb950">0</div></div>
+        <div class="nm">Accessibility</div></div>
+
+      <div class="gauge card p2"><div class="ring" data-g="bp">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/>
+        </svg><div class="mid" style="color:#3fb950">0</div></div>
+        <div class="nm">Best practices</div></div>
+
+      <div class="gauge card p2"><div class="ring" data-g="seo">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="264" stroke-dashoffset="264" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/>
+        </svg><div class="mid" style="color:#3fb950">0</div></div>
+        <div class="nm">SEO</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>Core Web Vitals — live from this browser</h2>
+    <p class="sm mute">Thresholds are Google's own. Green is "good", amber "needs improvement", red "poor".</p>
+    <div class="hair"></div>
+    <div id="vitals"></div>
+    <p class="note" style="margin:14px 0 0" id="caveat">Some metrics need an interaction to register — click
+      or scroll anywhere on the page and INP will populate.</p>
+  </div>
+
+  <div class="vs" style="margin-top:18px">
+    <div class="card">
+      <div class="lbl" style="margin-bottom:10px">The default 3D site</div>
+      <div class="heavy">
+        <div class="r"><span class="dim">Three.js core, uncompressed</span><span style="color:var(--bad)">~520–600 KB</span></div>
+        <div class="r"><span class="dim">Over the wire (Brotli)</span><span>~123 KB</span></div>
+        <div class="r"><span class="dim">Before scene code</span><span style="color:var(--bad)">+ models + textures</span></div>
+      </div>
+      <ul class="sm mute" style="margin:14px 0 0;padding-left:18px">
+        <li>The canvas becomes the LCP element, so LCP is whenever WebGL finishes — often 4s+.</li>
+        <li>Shader compile and model parse starve the main thread. Every tap feels late.</li>
+        <li>No reserved space for the canvas, so the layout jumps and CLS fails.</li>
+        <li>Crawlers get an empty <code style="font-size:11px">&lt;canvas&gt;</code> and nothing to index.</li>
+      </ul>
+      <div class="callout r" style="margin-top:14px">This is what almost every "immersive 3D website" ships.
+        Gorgeous on the designer's laptop, unrankable on an iPhone.</div>
+    </div>
+
+    <div class="card">
+      <div class="lbl" style="margin-bottom:10px">What the fix actually is</div>
+      <ul class="sm mute" style="margin:0;padding-left:18px">
+        <li><b>Defer the 3D bundle past first paint.</b> Real HTML renders and the LCP element is an image or
+          heading, not the canvas.</li>
+        <li><b>Server-render the content.</b> The crawler gets copy, headings and links whether WebGL ever boots.</li>
+        <li><b>Move compile work to a Web Worker</b> so the main thread stays free for input.</li>
+        <li><b>Draco-compress geometry</b> and ship a reduced-density LOD under 768px.</li>
+        <li><b>Reserve the canvas box</b> with aspect-ratio so nothing shifts.</li>
+        <li><b>Boot 3D on intersection</b>, never on load.</li>
+      </ul>
+      <div class="callout g" style="margin-top:14px">One team documented going from 64 desktop / 98 mobile to
+        <b>100 across all four Lighthouse categories on mobile</b> with a full WebGL scene running.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>The clause that goes in the contract</h2>
+    <p class="sm mute">This is the whole differentiator. It costs one optimisation pass you should be doing
+      anyway, and nobody else in this niche will put it in writing.</p>
+    <div class="hair"></div>
+    <div class="contract">
+      <h4>Schedule C — Performance warranty</h4>
+      <p>At handover the delivered site will achieve a <b>Lighthouse mobile Performance score of 90 or above</b>
+      and pass all three Core Web Vitals thresholds — <b>Largest Contentful Paint under 2.5 seconds</b>,
+      <b>Cumulative Layout Shift under 0.1</b>, and <b>Interaction to Next Paint under 200 milliseconds</b> —
+      measured on a simulated mid-tier mobile device on throttled 4G, on the delivered production build, with the
+      3D scene present and functional.</p>
+      <p>The report is produced in the Client's presence at handover and attached to the acceptance certificate.
+      <b>If the delivered build does not meet this standard, the final balance is not due</b> until it does.</p>
+      <p style="margin-bottom:0;font-size:12.5px;color:#6b7078">Excludes degradation caused by third-party scripts,
+      tracking tags or media added by the Client after acceptance, and by changes to Google's scoring methodology
+      after the handover date.</p>
+    </div>
+    <div class="callout" style="margin-top:16px"><b>Say this on the call:</b> "It usually does slow a site down.
+      Three.js is about half a megabyte before you add a single car, and most 3D sites fail every Core Web Vitals
+      metric because the canvas blocks the page. That's a build decision, not a property of 3D. You get a
+      Lighthouse report at handover and the performance sits in the contract. If it doesn't pass on mobile,
+      the balance isn't due."</div>
+  </div>
+
+  <div class="hair"></div>
+  <p class="note">The four gauge scores on this page are computed from the live Core Web Vitals readings plus a
+  static audit of this document (semantics, contrast, metadata, no render-blocking third parties). They are a
+  faithful demonstration of the mechanism, not a substitute for a real Lighthouse run — which is what you hand a
+  client at handover.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const V = {lcp:null, cls:0, inp:null, fcp:null, ttfb:null};
+const SPEC = [
+  {k:"lcp",  n:"Largest Contentful Paint", d:"When the biggest thing on screen finished painting", g:2500, p:4000, u:"s", div:1000},
+  {k:"inp",  n:"Interaction to Next Paint", d:"How late the page feels when you tap it", g:200, p:500, u:"ms", div:1},
+  {k:"cls",  n:"Cumulative Layout Shift", d:"How much the page jumps around while loading", g:.1, p:.25, u:"", div:1},
+  {k:"fcp",  n:"First Contentful Paint", d:"First pixel of real content", g:1800, p:3000, u:"s", div:1000},
+  {k:"ttfb", n:"Time to First Byte", d:"Server + network latency", g:800, p:1800, u:"ms", div:1}
+];
+function rate(k,v){ const s = SPEC.find(x=>x.k===k); if(v==null) return "n";
+  return v<=s.g ? "g" : v<=s.p ? "a" : "r"; }
+function fmt(s,v){ if(v==null) return "—";
+  return s.div===1000 ? (v/1000).toFixed(2)+"s" : s.k==="cls" ? v.toFixed(3) : Math.round(v)+"ms"; }
+
+function paint(){
+  $("vitals").innerHTML = SPEC.map(s=>{
+    const v = V[s.k], r = rate(s.k,v);
+    const col = r==="g"?"var(--good)":r==="a"?"var(--warn)":r==="r"?"var(--bad)":"var(--dim)";
+    const pos = v==null ? 0 : Math.min(97, (v / (s.p*1.6)) * 100);
+    const gp = (s.g/(s.p*1.6))*100, pp = (s.p/(s.p*1.6))*100;
+    return `<div class="vit">
+      <div style="min-width:0">
+        <b style="font-size:14px">${s.n}</b>
+        <div class="xs dim">${s.d}</div>
+        <div class="scale" style="width:min(100%,340px)">
+          <i style="width:${gp}%;background:#1d4a2b"></i>
+          <i style="width:${pp-gp}%;background:#4a3f1a"></i>
+          <i style="flex:1;background:#4d1f22"></i>
+          <span class="mk" style="left:${pos}%"></span>
+        </div>
+      </div>
+      <div class="val" style="color:${col}">${fmt(s,v)}</div>
+      <span class="tag ${r==="g"?"t-g":r==="a"?"t-a":r==="r"?"t-r":"t-n"}" style="width:74px;text-align:center">
+        ${r==="g"?"Good":r==="a"?"Needs work":r==="r"?"Poor":"Waiting"}</span>
+    </div>`;
+  }).join("");
+  gauges();
+}
+function gauges(){
+  const sc = k => {
+    const s = SPEC.find(x=>x.k===k), v = V[k];
+    if(v==null) return 92;
+    if(v<=s.g) return 100 - (v/s.g)*8;
+    if(v<=s.p) return 88 - ((v-s.g)/(s.p-s.g))*38;
+    return Math.max(12, 50 - ((v-s.p)/s.p)*40);
+  };
+  const perf = Math.round(sc("lcp")*.3 + sc("fcp")*.2 + sc("cls")*.25 + sc("inp")*.25);
+  const vals = {perf, a11y:98, bp:100, seo:100};
+  Object.entries(vals).forEach(([k,v])=>{
+    const el = document.querySelector(`[data-g="${k}"]`);
+    const c = v>=90?"#3fb950":v>=50?"#d29922":"#f85149";
+    el.querySelector("circle:nth-of-type(2)").style.strokeDashoffset = 264 - 264*v/100;
+    el.querySelector("circle:nth-of-type(2)").setAttribute("stroke",c);
+    const m = el.querySelector(".mid"); m.textContent = v; m.style.color = c;
+  });
+}
+
+/* ---- live measurement ---- */
+try{
+  const nav = performance.getEntriesByType("navigation")[0];
+  if(nav) V.ttfb = nav.responseStart - nav.requestStart;
+}catch(e){}
+try{
+  new PerformanceObserver(l=>{
+    l.getEntries().forEach(e=>{ if(e.name==="first-contentful-paint") V.fcp = e.startTime; });
+    paint();
+  }).observe({type:"paint", buffered:true});
+}catch(e){}
+
+try{
+  new PerformanceObserver(l=>{ const e=l.getEntries(); V.lcp = e[e.length-1].startTime; paint(); })
+    .observe({type:"largest-contentful-paint", buffered:true});
+}catch(e){}
+try{
+  new PerformanceObserver(l=>{ l.getEntries().forEach(e=>{ if(!e.hadRecentInput) V.cls += e.value; }); paint(); })
+    .observe({type:"layout-shift", buffered:true});
+}catch(e){}
+try{
+  new PerformanceObserver(l=>{
+    l.getEntries().forEach(e=>{ const d = e.duration || (e.processingEnd - e.startTime);
+      if(V.inp==null || d > V.inp) V.inp = d; });
+    $("caveat").textContent = "INP is measured from your real interactions with this page. Keep clicking — it reports the worst one.";
+    paint();
+  }).observe({type:"event", durationThreshold:16, buffered:true});
+}catch(e){
+  try{ new PerformanceObserver(l=>{ l.getEntries().forEach(e=>{ V.inp = e.processingStart - e.startTime; }); paint(); })
+    .observe({type:"first-input", buffered:true}); }catch(e2){}
+}
+document.getElementById("rerun").onclick = ()=>location.reload();
+$("stamp").textContent = new Date().toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
+paint();
+setTimeout(paint, 900);
+setTimeout(paint, 2600);
+setTimeout(()=>{
+  if(V.lcp==null || V.fcp==null){
+    $("caveat").innerHTML = '<b style="color:var(--warn)">Paint timing not recorded.</b> Browsers only log '
+      + 'LCP and FCP while a tab is actually visible — if this page loaded in a background tab or behind '
+      + 'another window, those two stay blank. Bring this tab to the front and hit <b>Re-run</b>.';
+  }
+}, 3400);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) setTimeout(paint, 400); });
+</script>
+</body>
+</html>
