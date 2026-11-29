@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proposal Generator — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}}
@@ -45,33 +45,52 @@
 .chk input{width:16px;height:16px;accent-color:#e0541f;padding:0}
 @media print{
   body{background:#fff}
-  .bar,.form,.noprint,.wrap>.hair,.wrap>.card{display:none!important}
+  .bar,.form,.noprint,.wrap>.hair,.wrap>.glass{display:none!important}
   .layout{display:block}
   .wrap{padding:0;max-width:none}
   .paper{box-shadow:none;border-radius:0}
 }
+
+[data-r3d]{position:relative;overflow:hidden}
+[data-r3d] canvas{display:block;width:100%;height:100%;cursor:grab}
+[data-r3d] canvas:active{cursor:grabbing}
+[data-r3d].r3d-loading:after{content:"Loading render\2026";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;
+  color:#6a7380;background:rgba(10,12,16,.8)}
+[data-r3d].r3d-fail:after{content:"Render unavailable offline";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.1em;color:#ffc247;
+  background:rgba(10,12,16,.8)}
+
+.prender{min-height:290px}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>Commission Proposal Generator</b><span>Short form in, branded proposal out</span></div>
   <div class="sp"></div>
   <button class="btn sm" id="print">Print / Save PDF</button>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="wrap wide">
 <div class="layout">
 
   <!-- ============ FORM ============ -->
-  <div class="card form scroll">
+  <div class="glass pad form scroll">
     <div class="in">
       <div class="lbl" style="margin-bottom:12px">Fill this. The document writes itself.</div>
 
       <div class="field"><label class="fl lbl">Client</label><input id="f_client" value="Dale Whitmore"></div>
-      <div class="field"><label class="fl lbl">Vehicle</label><input id="f_car" value="1968 Ford Bronco"></div>
+      <div class="field"><label class="fl lbl">Vehicle</label>
+        <select id="f_car">
+          <option data-m="chevrolet-malibu-65.glb">1965 Chevrolet Chevelle</option>
+          <option data-m="chevrolet-camaro-pro.glb" selected>1969 Chevrolet Camaro</option>
+          <option data-m="pontiac-firebird-trans.glb">1970 Pontiac Firebird Trans Am</option>
+          <option data-m="nissan-skyline-gt-r.glb">1971 Nissan Skyline GT-R</option>
+        </select></div>
       <div class="field"><label class="fl lbl">Build name</label><input id="f_name" value="Ridgeline"></div>
 
       <div class="field"><label class="fl lbl">Paint</label>
@@ -124,8 +143,13 @@
 
   <!-- ============ PAPER ============ -->
   <div>
-    <div class="paper" id="paper"></div>
-    <div class="card p2 noprint" style="margin-top:16px">
+    <div class="paper" id="paper">
+      <div id="pcov"></div>
+      <div class="prender" data-r3d data-model="chevrolet-camaro-pro.glb"
+           data-color="#27568c" data-finish="metallic" data-dist="10.2"></div>
+      <div id="pbody"></div>
+    </div>
+    <div class="glass pad p2 noprint" style="margin-top:16px">
       <div class="lbl" style="margin-bottom:8px">Why this one matters more than it looks</div>
       <p class="sm mute" style="margin:0">A shop's weakest sales moment is the gap between "great call" and
         "here's the number" — usually a forwarded email with a figure in it, days later. This closes that gap to
@@ -140,30 +164,13 @@
 <p class="note noprint">Demo build. Figures are a plausible model, not any real shop's price list.</p>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
 const SHELL = "M120 258 L120 182 L128 116 L540 116 L640 182 L872 190 L884 214 L884 258 L808 258 A64 64 0 0 0 680 258 L352 258 A64 64 0 0 0 224 258 Z";
 
-function render(c){
-  return `<svg viewBox="60 70 880 300" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
-      <radialGradient id="ps"><stop offset="0" stop-color="#000" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="500" cy="346" rx="360" ry="24" fill="url(#ps)"/>
-    <g><g transform="translate(742 278)"><circle r="62" fill="#111417"/><circle r="50" fill="#1b2026"/><circle r="41" fill="#b9c0c6"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(0)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(72)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(144)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(216)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(288)"/><circle r="13" fill="#8d959c"/><circle r="62" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(288 278)"><circle r="62" fill="#111417"/><circle r="50" fill="#1b2026"/><circle r="41" fill="#b9c0c6"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(0)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(72)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(144)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(216)"/><rect x="-6" y="-36" width="12" height="30" rx="5" fill="#000" fill-opacity=".3" transform="rotate(288)"/><circle r="13" fill="#8d959c"/><circle r="62" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/></g></g>
-    <path d="${SHELL}" fill="${c}"/>
-    <path d="M148 174 L158 126 L300 126 L290 174 Z" fill="#7d94a6" opacity=".6"/>
-    <path d="M314 174 L325 126 L508 126 L508 174 Z" fill="#7d94a6" opacity=".6"/>
-    <path d="M546 120 L636 180 L616 180 L530 124 Z" fill="#7d94a6" opacity=".6"/>
-    <path d="${SHELL}" fill="url(#pg)"/>
-    <rect x="124" y="234" width="760" height="4" fill="#000" opacity=".18"/>
-    <rect x="858" y="238" width="36" height="11" rx="3" fill="#cfd6dc"/>
-    <rect x="110" y="238" width="34" height="11" rx="3" fill="#cfd6dc"/>
-  </svg>`;
-}
 function sel(id){ const e=$(id); return {t:e.options[e.selectedIndex].text, p:+(e.options[e.selectedIndex].dataset.p||0)}; }
 
 function build(){
@@ -197,7 +204,7 @@ function build(){
 
   const S = (id,html) => $(id).checked ? html : "";
 
-  $("paper").innerHTML = `
+  $("pcov").innerHTML = `
   <div class="pcov">
     <div class="brand">Revenant Motorworks</div>
     <h1>${car}<br>&ldquo;${nm}&rdquo;</h1>
@@ -210,8 +217,9 @@ function build(){
     </div>
   </div>
 
-  <div class="prender">${render(col)}</div>
+  `;
 
+  $("pbody").innerHTML = `
   <div class="pbody">
     <h2>The build</h2>
     <p>This proposal covers a frame-off commission of your ${car.toLowerCase()}, built to the specification
@@ -289,10 +297,25 @@ function build(){
     <span>${ref} · prepared for ${client} · page 1 of 1</span>
   </div>`;
 }
-document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",build));
+function syncRender(){
+  const el = document.querySelector('[data-r3d]');
+  if(!el || !window.R3D) return;
+  const o = $("f_car").options[$("f_car").selectedIndex];
+  if(el.dataset.model !== o.dataset.m){ el.dataset.model = o.dataset.m; R3D.model(el, o.dataset.m); }
+  R3D.set(el, {color: $("f_col").value});
+}
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",()=>{ build(); syncRender(); }));
 $("print").onclick = ()=>window.print();
 $("print2").onclick = ()=>window.print();
 build();
+setTimeout(syncRender, 400);
 </script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="render3d.js"></script>
 </body>
 </html>

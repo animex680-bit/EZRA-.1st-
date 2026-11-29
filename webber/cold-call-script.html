@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Restomod Cold Call Script — Webber</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:210px 1fr;gap:34px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.nav{position:static!important;margin-bottom:20px}}
@@ -55,18 +55,19 @@ h3{margin:26px 0 8px;font-size:17px}
 @media(max-width:800px){.grid2b{grid-template-columns:1fr}}
 ul.tight li{margin:4px 0}
 @media print{.bar,.nav,.noprint{display:none!important}.layout{display:block}
-  body{background:#fff;color:#111}.say,.alt,.obj,.card{background:#fff;border-color:#ccc;color:#111}
+  body{background:#fff;color:#111}.say,.alt,.obj,.glass{background:#fff;border-color:#ccc;color:#111}
   .obj .bd{display:block!important}}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← Demo suite</a>
   <div class="who"><b>Restomod Cold Call Script</b><span>For shops building $150k–$300k commissions</span></div>
   <div class="sp"></div>
   <button class="btn sm" onclick="window.print()">Print</button>
-</div>
+</div></div>
 
 <div class="wrap">
 <div class="layout">
@@ -97,7 +98,7 @@ ul.tight li{margin:4px 0}
   the entire psychology of this niche and it drives every word below.</p>
 
   <div class="grid2b">
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:9px">60-second prep — do this, it's non-negotiable</div>
       <ul class="sm mute tight" style="margin:0;padding-left:18px">
         <li>Open their Instagram. Find <b>one specific car</b> and remember the platform and the colour.</li>
@@ -108,7 +109,7 @@ ul.tight li{margin:4px 0}
       <p class="note" style="margin:10px 0 0">That's the difference between a cold call and a call about
         <em>his</em> business. It costs you one minute and it doubles your conversation rate.</p>
     </div>
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:9px">When to dial</div>
       <ul class="sm mute tight" style="margin:0;padding-left:18px">
         <li><b>Best:</b> 7:30–8:30am local. He's in, nobody else is, the phone isn't ringing yet.</li>
@@ -202,7 +203,7 @@ ul.tight li{margin:4px 0}
   You are looking for one thing: <b>is this a shop doing real commissions, or a guy with a garage and an
   Instagram account?</b></p>
 
-  <div class="card">
+  <div class="glass pad">
     <table>
       <thead><tr><th style="width:44%">Ask</th><th>What you're listening for</th></tr></thead>
       <tbody>
@@ -248,7 +249,7 @@ ul.tight li{margin:4px 0}
   <span class="pause">[let him]</span> That's your buyer, on his phone, at eleven at night, spending your money
   for you." <em>→ Live, unscheduled demos close at double the rate of booked ones. Always try.</em></div>
 
-  <div class="card p2" style="margin-top:14px">
+  <div class="glass pad solid" style="margin-top:14px">
     <div class="lbl" style="margin-bottom:8px">Lock it properly</div>
     <ul class="sm mute tight" style="margin:0;padding-left:18px">
       <li>Confirm the day, the time <b>and the time zone</b>, out loud.</li>
@@ -434,7 +435,7 @@ ul.tight li{margin:4px 0}
 
   <!-- ============ FLOW ============ -->
   <h2 class="s" id="flow">10 · The whole call, on one map</h2>
-  <div class="card">
+  <div class="glass pad">
     <div class="flow">
       <div class="fn"><div class="tm">0:00–0:08</div><div><b>Opener</b>
         <span>Name → "this is a cold call" → what you build in one sentence → the specific car you saw →
@@ -457,7 +458,7 @@ ul.tight li{margin:4px 0}
   <!-- ============ NEVER ============ -->
   <h2 class="s" id="never">11 · Never say these</h2>
   <div class="grid2b">
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:10px">Kill list</div>
       <ul class="sm tight" style="margin:0;padding-left:18px;color:var(--mute)">
         <li>"I build 3D immersive websites" — prices you at $1,500</li>
@@ -471,7 +472,7 @@ ul.tight li{margin:4px 0}
         <li>Any guarantee involving a number of leads</li>
       </ul>
     </div>
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:10px">Say instead</div>
       <ul class="sm tight" style="margin:0;padding-left:18px;color:var(--mute)">
         <li>"A spec builder your buyer configures himself"</li>
@@ -489,7 +490,7 @@ ul.tight li{margin:4px 0}
 
   <!-- ============ NUMBERS ============ -->
   <h2 class="s" id="num">12 · The numbers to hold in your head</h2>
-  <div class="card">
+  <div class="glass pad">
     <table>
       <thead><tr><th>Figure</th><th class="n">Number</th><th>Use it when</th></tr></thead>
       <tbody>
@@ -572,6 +573,8 @@ ul.tight li{margin:4px 0}
 </div>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const links = [...document.querySelectorAll("#nav a")];
 const secs = links.map(a=>document.querySelector(a.getAttribute("href")));

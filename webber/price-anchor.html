@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Price-Anchor Lead Magnet — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 body{background:#16181b}
 .doc{max-width:860px;margin:0 auto;background:#f7f5f1;color:#1b1d20;font-size:15px;line-height:1.7;
@@ -62,14 +62,15 @@ body{background:#16181b}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar noprint">
+<div class="bar noprint"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>Price-Anchor Lead Magnet</b><span>The thing unqualified leads get instead of the owner's phone</span></div>
   <div class="sp"></div>
   <button class="btn sm" onclick="window.print()">Print / Save PDF</button>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="doc">
 
@@ -214,7 +215,7 @@ body{background:#16181b}
 </div>
 
 <div class="wrap narrow noprint">
-  <div class="card p2">
+  <div class="glass pad solid">
     <div class="lbl" style="margin-bottom:8px">Why this earns its place in the stack</div>
     <p class="sm mute" style="margin:0">You write this <b>once</b>, from public market data, and reskin it per
     client. It does three jobs at the same time: it filters tyre-kickers before they ever reach the owner's
@@ -224,6 +225,8 @@ body{background:#16181b}
   </div>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const money = n => "$" + Math.round(n).toLocaleString("en-US");

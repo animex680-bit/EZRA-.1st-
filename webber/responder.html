@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>After-Hours Responder — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start}
 @media(max-width:1020px){.layout{grid-template-columns:1fr}}
@@ -38,14 +38,15 @@
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>After-Hours Responder</b><span>Not a chatbot — a night-shift sales assistant</span></div>
   <div class="sp"></div>
   <span class="badge" id="clock">11:42 PM</span>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="wrap">
 <div class="layout">
@@ -70,7 +71,7 @@
       </div>
     </div>
 
-    <div class="card p2" style="margin-top:16px">
+    <div class="glass pad solid" style="margin-top:16px">
       <div class="lbl" style="margin-bottom:8px">Reframe it on the call</div>
       <p class="sm mute" style="margin:0">Don't say "24/7 chatbot" — every agency says that and it prices like a
       commodity. Say: <em>"It answers the four questions every collector asks at 11pm, in your words, using your
@@ -80,7 +81,7 @@
   </div>
 
   <div>
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:10px">Trained on this shop's own facts</div>
       <div class="kb">
         <span>Build cost bands</span><span>Current lead time: 5 months</span><span>Deposit terms</span>
@@ -92,7 +93,7 @@
         confirm in the morning" rather than invent something a shop has to walk back.</p>
     </div>
 
-    <div class="card" style="margin-top:14px">
+    <div class="glass pad" style="margin-top:14px">
       <div class="lbl" style="margin-bottom:10px">What the shop reads at 7am</div>
       <div class="tr" id="tr"><div><b>—</b><span>No activity yet.</span></div></div>
       <div class="hair" style="margin:14px 0"></div>
@@ -103,7 +104,7 @@
       <div id="outcome" style="margin-top:14px"></div>
     </div>
 
-    <div class="card p2" style="margin-top:14px">
+    <div class="glass pad solid" style="margin-top:14px">
       <div class="lbl" style="margin-bottom:8px">Last 30 nights</div>
       <table style="font-size:12.5px">
         <tr><td style="border:0;padding:5px 0">Conversations after 6pm</td><td class="n" style="border:0;padding:5px 0;text-align:right">87</td></tr>
@@ -121,6 +122,8 @@
 a client build runs on the shop's real numbers.</p>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let score = 8, turns = 0, booked = false, clk = 42;

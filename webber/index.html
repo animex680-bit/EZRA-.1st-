@@ -3,129 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Webber — Demo Suite</title>
-<link rel="stylesheet" href="suite.css">
+<title>Webber — Systems</title>
+<link rel="stylesheet" href="system.css">
 <style>
-.hero{padding:56px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
-.hero h1{font-size:40px;line-height:1.08;max-width:17ch;margin-bottom:12px}
-.hero .lede{font-size:17px;color:var(--mute);max-width:66ch}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:1060px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.cards{grid-template-columns:1fr}.hero h1{font-size:30px}}
-.dc{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .16s,border-color .16s}
-.dc:hover{transform:translateY(-3px);border-color:var(--acc);text-decoration:none}
-.dc:hover .go{color:var(--acc2)}
-.dc .ic{height:116px;display:grid;place-items:center;background:linear-gradient(150deg,#1a1f26,#0d0f12);
-  border-bottom:1px solid var(--line)}
-.dc .ic svg{width:52px;height:52px}
-.dc .bd{padding:16px 17px 18px;display:flex;flex-direction:column;flex:1}
-.dc h3{font-size:16.5px;margin-bottom:5px}
-.dc p{font-size:13px;color:var(--mute);line-height:1.55;flex:1;margin:0 0 12px}
+.hero{padding:clamp(54px,9vw,104px) 0 46px;position:relative}
+.hero h1{font-size:clamp(34px,6vw,70px);line-height:1.02;letter-spacing:-.04em;max-width:15ch;margin:14px 0 0}
+.hero h1 .ser{font-size:1.02em}
+.hero .sub{margin-top:22px;max-width:60ch;font-size:clamp(15px,1.5vw,18px);color:var(--mute);line-height:1.6}
+.rule{height:1px;margin:46px 0 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14) 20%,rgba(255,255,255,.14) 80%,transparent)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media(max-width:1080px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+
+.dc{position:relative;display:flex;flex-direction:column;border-radius:var(--r2);overflow:hidden;
+  text-decoration:none;color:inherit;
+  background:linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.014));
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 24px 56px -28px #000;
+  transition:box-shadow .4s var(--ease)}
+.dc:hover{text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 34px 70px -28px #000,
+  0 0 0 1px rgba(255,138,61,.3)}
+.dc .art{height:132px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 100% at 50% 118%,#242b36 0%,#121620 48%,#0a0c10 100%);
+  border-bottom:1px solid rgba(255,255,255,.06);display:grid;place-items:center}
+.dc .art svg{width:56px;height:56px;position:relative;z-index:2;
+  filter:drop-shadow(0 6px 18px rgba(255,94,26,.5))}
+.dc .art:before{content:"";position:absolute;inset:0;z-index:1;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(circle at 50% 110%,#000 10%,transparent 72%)}
+.dc .art:after{content:"";position:absolute;left:50%;bottom:-54px;width:190px;height:110px;
+  transform:translateX(-50%);z-index:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,94,26,.55),transparent 68%);filter:blur(22px);
+  opacity:calc(.45 + .55*var(--prox,0));transition:opacity .4s}
+.dc .bd{padding:18px 19px 20px;display:flex;flex-direction:column;flex:1}
+.dc h3{font-size:17px;margin-bottom:7px;letter-spacing:-.022em}
+.dc p{font-size:13.2px;color:var(--mute);line-height:1.58;flex:1;margin:0 0 14px}
 .dc .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-top:11px;border-top:1px solid var(--line)}
-.dc .go{font-size:12px;color:var(--mute);font-weight:600;transition:color .16s}
-.order{counter-reset:o}
-.order li{list-style:none;display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);counter-increment:o}
+  padding-top:13px;border-top:1px solid rgba(255,255,255,.065)}
+.dc .go{font-size:12px;color:var(--dim);font-weight:600;transition:.26s var(--ease)}
+.dc:hover .go{color:var(--e2);transform:translateX(3px)}
+
+.order li{list-style:none;display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.06);
+  counter-increment:o}
+.order{counter-reset:o;margin:0;padding:0}
 .order li:last-child{border-bottom:0}
-.order li:before{content:counter(o);font-family:var(--mono);font-size:11px;color:var(--acc2);
-  border:1px solid #4a3f1a;background:#2a2410;width:24px;height:24px;border-radius:7px;
-  display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
-.order b{display:block;font-size:14px}
-.order span{font-size:13px;color:var(--mute)}
-.order .t{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:nowrap;padding-left:10px}
+.order li:before{content:counter(o,decimal-leading-zero);font-family:var(--mono);font-size:10.5px;
+  color:var(--e2);width:27px;height:27px;border-radius:9px;flex:0 0 auto;margin-top:2px;
+  display:grid;place-items:center;border:1px solid rgba(255,179,71,.28);background:rgba(255,179,71,.09)}
+.order b{display:block;font-size:14.5px;letter-spacing:-.015em;margin-bottom:2px}
+.order span{font-size:13.2px;color:var(--mute);line-height:1.55}
+.order .t{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap;padding-left:12px}
+.stat{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px}
+.stat>div{min-width:96px}
+.stat .v{font-family:var(--disp);font-size:34px;line-height:1;letter-spacing:-.02em}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
-  <div class="who"><b>Webber — Demo Suite</b><span>Nine working demos, one per offer component</span></div>
+<div class="bar"><div class="in">
+  <div class="who"><b>Webber — Systems</b><span>Nine working demos, one per offer component</span></div>
   <div class="sp"></div>
   <a class="back" href="cold-call-script.html">Cold call script →</a>
-</div>
+</div></div>
 
 <div class="wrap wide">
 
   <div class="hero">
-    <div class="lbl">Offer Architecture / 3D Web for Six-Figure Build Shops</div>
-    <h1>Don't describe the offer. Open it.</h1>
-    <p class="lede">Every component in the offer architecture, built as something a shop owner can click.
-    These are the proof that $6,500 buys a system and not a website — which is the whole reason the price holds.
-    Open them on a call, hand the mouse over, and stop selling.</p>
-    <div class="chips" style="margin-top:20px">
-      <span class="chip on">9 working demos</span>
-      <span class="chip">No backend, no login</span>
-      <span class="chip">Runs offline from a laptop</span>
-      <span class="chip">Reskinnable per prospect</span>
+    <div class="lbl e rv">Offer architecture · 3D web for six-figure build shops</div>
+    <h1 class="rv" data-d="1">Don't describe the offer. <span class="ser it grad">Open it.</span></h1>
+    <p class="sub rv" data-d="2">Every component of the offer architecture, built as something a shop owner can
+      click. These are the proof that $6,500 buys a system and not a website — which is the whole reason the
+      price holds. Open them on a call, hand the mouse over, and stop selling.</p>
+    <div class="stat rv" data-d="3">
+      <div><div class="v grad">09</div><div class="lbl" style="margin-top:5px">Working demos</div></div>
+      <div><div class="v grad">4</div><div class="lbl" style="margin-top:5px">Real 3D platforms</div></div>
+      <div><div class="v grad">0</div><div class="lbl" style="margin-top:5px">Logins or setup</div></div>
+      <div><div class="v grad">12<span style="font-size:.52em"> min</span></div><div class="lbl" style="margin-top:5px">Full demo run</div></div>
     </div>
+    <div class="rule"></div>
   </div>
 
   <div class="cards">
 
-    <a class="dc" href="configurator.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M6 30h36M10 30l4-10h20l4 10" /><circle cx="15" cy="34" r="4"/><circle cx="33" cy="34" r="4"/>
-        <path d="M20 20v-6M28 20v-6" stroke="#ffb347"/></svg></div>
+    <a class="dc mag rv" data-mag-r="330" data-mag-pull="7" href="configurator.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.4">
+        <path d="M5 29h38M10 29l5-11h18l5 11"/><circle cx="16" cy="33" r="4.2"/><circle cx="32" cy="33" r="4.2"/>
+        <path d="M20 18v-5M28 18v-5" stroke="#ffb347"/></svg></div>
       <div class="bd">
         <h3>Build Configurator</h3>
-        <p>Buyer specs their own car — platform, paint, wheels, stance, drivetrain, interior, chassis — with a
-          live commission band. Flip to Shop view to see the qualified lead it produces.</p>
+        <p>Real WebGL. Four classic platforms, live paint and finish, stance and wheel size, with a commission
+          band that counts up as he specs. Flip to the shop inbox to see the lead it produces.</p>
         <div class="ft"><span class="tag t-a">The engine</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="qualifier.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M10 8h28v32H10z"/><path d="M16 18h16M16 25h16M16 32h9" stroke="#ffb347"/>
-        <circle cx="34" cy="34" r="7" fill="#0a0b0d"/><path d="M31 34l2 2 4-4" stroke="#3fb950"/></svg></div>
+    <a class="dc mag rv" data-d="1" data-mag-r="330" data-mag-pull="7" href="qualifier.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.2">
+        <rect x="10" y="7" width="28" height="34" rx="3"/><path d="M17 17h14M17 24h14M17 31h8" stroke="#ffb347"/>
+        <circle cx="34" cy="34" r="7.5" fill="#0a0c10"/><path d="M30.6 34l2.4 2.4 4.4-4.6" stroke="#45d67a"/></svg></div>
       <div class="bd">
         <h3>Commission Application</h3>
-        <p>Six questions with conditional routing and a live scoring panel the prospect can watch. Three
-          different outcomes — calendar, nurture, honest decline. The owner's phone only rings for one.</p>
+        <p>Six questions, conditional routing, and a live scoring panel the prospect can watch fire. Three
+          outcomes — calendar, nurture, honest decline. The owner's phone rings for one of them.</p>
         <div class="ft"><span class="tag t-a">Highest value : cost</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="portal.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <rect x="7" y="10" width="34" height="28" rx="3"/><path d="M7 18h34" />
-        <circle cx="16" cy="28" r="4" stroke="#ffb347"/><path d="M24 26h12M24 32h8" stroke="#ffb347"/></svg></div>
+    <a class="dc mag rv" data-d="2" data-mag-r="330" data-mag-pull="7" href="portal.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.1">
+        <rect x="6" y="10" width="36" height="28" rx="3.5"/><path d="M6 19h36"/>
+        <circle cx="16" cy="29" r="4.2" stroke="#ffb347"/><path d="M25 27h12M25 33h8" stroke="#ffb347"/></svg></div>
       <div class="bd">
         <h3>Build-Log Client Portal</h3>
-        <p>Weekly photo timeline, milestone tracker, running costs and milestone billing. Switch to Shop view to
-          see how fast an update posts — the thing that decides whether a portal survives month six.</p>
+        <p>Weekly photo timeline, milestone tracker, running costs and the milestone billing page. Switch to
+          shop view to see how fast an update posts — the thing that decides if a portal survives month six.</p>
         <div class="ft"><span class="tag t-a">Closer + call-killer</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="proposal.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M12 6h17l8 8v28H12z"/><path d="M29 6v8h8" />
-        <path d="M18 24h12M18 30h12M18 36h7" stroke="#ffb347"/></svg></div>
+    <a class="dc mag rv" data-mag-r="330" data-mag-pull="7" href="proposal.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.3">
+        <path d="M13 6h16l8 8v28H13z"/><path d="M29 6v8h8"/>
+        <path d="M19 24h12M19 30h12M19 36h7" stroke="#ffb347"/></svg></div>
       <div class="bd">
         <h3>Proposal Generator</h3>
-        <p>Seven dropdowns in, a branded commission proposal out — render, scope, milestone billing, exclusions,
-          signature block. Print to PDF live on the call.</p>
+        <p>Seven dropdowns in, a branded commission proposal out — render, scope, milestone billing schedule,
+          exclusions, signature block. Print it to PDF live on the call.</p>
         <div class="ft"><span class="tag t-a">$2k–$5k perceived</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="responder.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M8 12h32v20H20l-8 7v-7H8z"/><circle cx="19" cy="22" r="1.6" fill="#ffb347" stroke="none"/>
-        <circle cx="25" cy="22" r="1.6" fill="#ffb347" stroke="none"/><circle cx="31" cy="22" r="1.6" fill="#ffb347" stroke="none"/></svg></div>
+    <a class="dc mag rv" data-d="1" data-mag-r="330" data-mag-pull="7" href="responder.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.5">
+        <path d="M7 12h34v20H21l-9 7.5V32H7z"/>
+        <circle cx="19" cy="22" r="1.9" fill="#ffb347" stroke="none"/>
+        <circle cx="25" cy="22" r="1.9" fill="#ffb347" stroke="none"/>
+        <circle cx="31" cy="22" r="1.9" fill="#ffb347" stroke="none"/></svg></div>
       <div class="bd">
         <h3>After-Hours Responder</h3>
-        <p>Type at it like a collector at 11pm. Watch the intent score climb on the right until the escalation
+        <p>Type at it like a collector at 11pm. Watch the intent meter climb on the right until the escalation
           rule fires and it books the call. Never say "chatbot" again.</p>
         <div class="ft"><span class="tag t-a">Reframed, not renamed</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="build-page.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <rect x="7" y="9" width="24" height="30" rx="2"/><rect x="17" y="14" width="24" height="30" rx="2" fill="#0d0f12"/>
-        <path d="M23 24h12M23 31h12M23 38h7" stroke="#ffb347"/></svg></div>
+    <a class="dc mag rv" data-d="2" data-mag-r="330" data-mag-pull="7" href="build-page.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.2">
+        <rect x="6" y="9" width="23" height="29" rx="2.5"/>
+        <rect x="18" y="15" width="24" height="29" rx="2.5" fill="#0a0c10"/>
+        <path d="M24 25h12M24 31h12M24 37h7" stroke="#ffb347"/></svg></div>
       <div class="bd">
         <h3>Build-Page Content Engine</h3>
         <p>Every finished car becomes a page that ranks for project-intent searches. Five sample builds, the
@@ -134,38 +164,37 @@
       </div>
     </a>
 
-    <a class="dc" href="review-engine.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M24 7l5 10 11 1.6-8 7.6 2 11L24 32l-10 5.2 2-11-8-7.6L19 17z" stroke="#ffb347"/>
-        <path d="M24 41v2" /></svg></div>
+    <a class="dc mag rv" data-mag-r="330" data-mag-pull="7" href="review-engine.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ffb347" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.6">
+        <path d="M24 7l5.2 10.4L41 19l-8.4 8 2 11.6L24 33l-10.6 5.6 2-11.6L7 19l11.8-1.6z"/></svg></div>
       <div class="bd">
         <h3>GBP + Review Engine</h3>
-        <p>Live profile audit the owner can check on his own phone while you're still talking, the search-intent
-          map, and the review automation triggered at the one moment it works.</p>
+        <p>A live profile audit scoring to 100 as you tick it, the search-intent map, and review automation
+          triggered at the one moment it actually works.</p>
         <div class="ft"><span class="tag t-a">Best first deliverable</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="performance.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M8 32a16 16 0 0 1 32 0"/><path d="M24 32l9-9" stroke="#ffb347"/>
-        <circle cx="24" cy="32" r="2.6" fill="#ffb347" stroke="none"/><path d="M8 38h32"/></svg></div>
+    <a class="dc mag rv" data-d="1" data-mag-r="330" data-mag-pull="7" href="performance.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.3">
+        <path d="M7 32a17 17 0 0 1 34 0"/><path d="M24 32l9.5-9.5" stroke="#ffb347"/>
+        <circle cx="24" cy="32" r="2.8" fill="#ffb347" stroke="none"/><path d="M7 38h34"/></svg></div>
       <div class="bd">
         <h3>Core Web Vitals Warranty</h3>
-        <p>Measures this page's real LCP, CLS and INP in the prospect's own browser, then shows the contract
-          clause. The cheapest premium differentiator you own.</p>
+        <p>Measures the prospect's real LCP, CLS and INP in his own browser, then shows the contract clause
+          that nobody else in this niche will sign.</p>
         <div class="ft"><span class="tag t-a">Category of one</span><span class="go">Open →</span></div>
       </div>
     </a>
 
-    <a class="dc" href="price-anchor.html">
-      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#e0541f" stroke-width="2" stroke-linecap="round">
-        <path d="M13 7h22v34H13z"/><path d="M19 17h10M19 24h10M19 31h6" stroke="#ffb347"/>
-        <path d="M30 31l4 4 6-7" stroke="#3fb950"/></svg></div>
+    <a class="dc mag rv" data-d="2" data-mag-r="330" data-mag-pull="7" href="price-anchor.html">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-idle="1.1">
+        <path d="M13 6h22v36H13z"/><path d="M19 16h10M19 23h10M19 30h6" stroke="#ffb347"/>
+        <path d="M29 31l4.4 4.4L41 27" stroke="#45d67a"/></svg></div>
       <div class="bd">
         <h3>Price-Anchor Lead Magnet</h3>
-        <p>"What a $150k build actually buys you in 2026" — with an interactive budget slider. Written once from
-          public data, reskinned per client, and the thing unqualified leads get instead of the owner.</p>
+        <p>"What a $150k build actually buys you in 2026", with a budget slider that gives the honest answer.
+          Written once from public data, reskinned per client.</p>
         <div class="ft"><span class="tag t-a">Filter + authority</span><span class="go">Open →</span></div>
       </div>
     </a>
@@ -173,22 +202,25 @@
   </div>
 
   <!-- ===== RUNNING ORDER ===== -->
-  <h2 style="margin:46px 0 4px">How to run these on a call</h2>
-  <p class="sm mute" style="margin-bottom:16px">Twelve minutes, in this order. Don't show all nine — show three
-    and mention the rest.</p>
+  <div style="margin:62px 0 0">
+    <div class="lbl e rv">On the call</div>
+    <h2 class="rv" data-d="1" style="margin:10px 0 6px">Twelve minutes, in this order</h2>
+    <p class="sm mute rv" data-d="2" style="max-width:62ch">Don't show all nine. Show three and mention the rest.
+      The silence after you open the configurator is doing more work than anything you could say over it.</p>
+  </div>
 
-  <div class="card">
+  <div class="glass pad l rv" data-d="3" style="margin-top:20px">
     <ol class="order">
       <li><div><b>Open the Configurator. Say nothing for ten seconds.</b>
-        <span>Let him click a paint swatch himself. The silence is doing the work. Then: "that's your buyer,
-        on his phone, at eleven at night, spending your money for you."</span></div><span class="t">3 min</span></li>
+        <span>Let him click a paint swatch himself and drag the car around. Then: "that's your buyer, on his
+        phone, at eleven at night, spending your money for you."</span></div><span class="t">3 min</span></li>
 
-      <li><div><b>Hit Shop view.</b>
-        <span>"And that's what lands in your inbox. Budget band, full spec, timeline, lead score. Before you've
-        picked up a phone."</span></div><span class="t">1 min</span></li>
+      <li><div><b>Hit Shop inbox.</b>
+        <span>"And that's what lands in your inbox. Budget band, full spec, timeline, lead score — before
+        you've picked up a phone."</span></div><span class="t">1 min</span></li>
 
-      <li><div><b>Open the Application, turn on the shop logic panel.</b>
-        <span>Run it as a tyre-kicker on purpose — research, no timeline, don't know the budget. Let him watch
+      <li><div><b>Open the Application, leave the shop logic panel on.</b>
+        <span>Run it as a tyre-kicker on purpose — research, no timeline, won't name a budget. Let him watch
         the score go negative and the honest decline fire. "That call never reached you."</span></div><span class="t">3 min</span></li>
 
       <li><div><b>Open the Portal, go straight to Costs &amp; billing.</b>
@@ -196,42 +228,43 @@
         show a client anything."</span></div><span class="t">2 min</span></li>
 
       <li><div><b>If he raises 3D or speed: open the Performance page.</b>
-        <span>Let it measure live in front of him. Then read him the contract clause. This is the objection
+        <span>Let it measure live in front of him, then read him the contract clause. This is the objection
         killer, not an opener — keep it in your pocket.</span></div><span class="t">2 min</span></li>
 
       <li><div><b>Close on the Proposal Generator.</b>
-        <span>Change the dropdown to his platform, print it. "That's four seconds. Right now that takes you a
-        weekend, if it happens at all."</span></div><span class="t">1 min</span></li>
+        <span>Change the dropdown to his platform and print it. "That's four seconds. Right now that takes you
+        a weekend, if it happens at all."</span></div><span class="t">1 min</span></li>
     </ol>
   </div>
 
-  <div class="grid g2" style="margin-top:18px">
-    <div class="card p2">
-      <div class="lbl" style="margin-bottom:8px">Before you show these to anyone</div>
-      <ul class="sm mute" style="margin:0;padding-left:18px">
-        <li>Swap "Revenant Motorworks" for the prospect's shop name — ten minutes, and it changes the whole call.</li>
-        <li>Put a car they actually build in the configurator's platform list.</li>
-        <li>Every number in here is a plausible model, not a measured result. Say so out loud. It buys you more
+  <div class="grid g2" style="margin-top:20px">
+    <div class="glass pad mag rv">
+      <div class="lbl e" style="margin-bottom:10px">Before you show these to anyone</div>
+      <ul class="sm mute" style="margin:0;padding-left:18px;line-height:1.75">
+        <li>Swap "Revenant Motorworks" for the prospect's shop name — ten minutes, and it changes the call.</li>
+        <li>Put a platform he actually builds into the configurator.</li>
+        <li>Every number here is a plausible model, not a measured result. Say so out loud — it buys more
           credibility than the number does.</li>
-        <li>Host them at a real URL. "Let me send you a link" beats "let me share my screen".</li>
+        <li>Send the link rather than sharing your screen. It survives the call.</li>
       </ul>
     </div>
-    <div class="card p2">
-      <div class="lbl" style="margin-bottom:8px">What these are not</div>
-      <ul class="sm mute" style="margin:0;padding-left:18px">
+    <div class="glass pad mag rv" data-d="1">
+      <div class="lbl e" style="margin-bottom:10px">What these are not</div>
+      <ul class="sm mute" style="margin:0;padding-left:18px;line-height:1.75">
         <li>Not production software. No database, no auth, no payments — demos, built to be clicked.</li>
-        <li>The configurator is SVG, not WebGL, so it loads instantly on any phone on any connection. For a
-          client build, this is the fallback layer under the real 3D.</li>
-        <li>Nothing here sends data anywhere. You can hand the laptop over safely.</li>
+        <li>The 3D models are stand-ins from our own library. A client build gets his platforms modelled.</li>
+        <li>Nothing here sends data anywhere, so you can hand the laptop over safely.</li>
       </ul>
     </div>
   </div>
 
-  <div class="hair"></div>
-  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-    <p class="note" style="margin:0">Built from <em>Webber — Offer Architecture</em>, 21 Nov 2026.</p>
+  <hr class="hair" style="margin-top:34px">
+  <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center">
+    <p class="note" style="margin:0">Built from <em>Webber — Offer Architecture</em>.</p>
     <a class="btn pri" href="cold-call-script.html">Cold call script →</a>
   </div>
 </div>
+</div>
+<script src="system.js"></script>
 </body>
 </html>

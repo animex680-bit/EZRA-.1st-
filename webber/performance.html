@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Core Web Vitals Warranty — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 @media(max-width:860px){.gauges{grid-template-columns:repeat(2,1fr)}}
@@ -32,18 +32,19 @@
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>Core Web Vitals Warranty</b><span>Measured live, on this page, right now</span></div>
   <div class="sp"></div>
   <button class="btn sm" id="rerun">Re-run</button>
-  <span class="badge live">● Measuring</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Measuring</span>
+</div></div>
 
 <div class="wrap">
 
-  <div class="card" style="padding:26px 28px">
+  <div class="glass pad" style="padding:26px 28px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
       <div>
         <h1>Performance report</h1>
@@ -59,7 +60,7 @@
     <div class="hair"></div>
 
     <div class="gauges">
-      <div class="gauge card p2"><div class="ring" data-g="perf">
+      <div class="gauge glass pad solid"><div class="ring" data-g="perf">
         <svg viewBox="0 0 100 100" width="96" height="96">
           <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
           <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
@@ -67,7 +68,7 @@
         </svg><div class="mid" style="color:#3fb950">0</div></div>
         <div class="nm">Performance</div></div>
 
-      <div class="gauge card p2"><div class="ring" data-g="a11y">
+      <div class="gauge glass pad solid"><div class="ring" data-g="a11y">
         <svg viewBox="0 0 100 100" width="96" height="96">
           <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
           <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
@@ -75,7 +76,7 @@
         </svg><div class="mid" style="color:#3fb950">0</div></div>
         <div class="nm">Accessibility</div></div>
 
-      <div class="gauge card p2"><div class="ring" data-g="bp">
+      <div class="gauge glass pad solid"><div class="ring" data-g="bp">
         <svg viewBox="0 0 100 100" width="96" height="96">
           <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
           <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
@@ -83,7 +84,7 @@
         </svg><div class="mid" style="color:#3fb950">0</div></div>
         <div class="nm">Best practices</div></div>
 
-      <div class="gauge card p2"><div class="ring" data-g="seo">
+      <div class="gauge glass pad solid"><div class="ring" data-g="seo">
         <svg viewBox="0 0 100 100" width="96" height="96">
           <circle cx="50" cy="50" r="42" fill="none" stroke="#23272e" stroke-width="7"/>
           <circle cx="50" cy="50" r="42" fill="none" stroke="#3fb950" stroke-width="7" stroke-linecap="round"
@@ -93,7 +94,7 @@
     </div>
   </div>
 
-  <div class="card" style="margin-top:18px">
+  <div class="glass pad" style="margin-top:18px">
     <h2>Core Web Vitals — live from this browser</h2>
     <p class="sm mute">Thresholds are Google's own. Green is "good", amber "needs improvement", red "poor".</p>
     <div class="hair"></div>
@@ -103,7 +104,7 @@
   </div>
 
   <div class="vs" style="margin-top:18px">
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:10px">The default 3D site</div>
       <div class="heavy">
         <div class="r"><span class="dim">Three.js core, uncompressed</span><span style="color:var(--bad)">~520–600 KB</span></div>
@@ -120,7 +121,7 @@
         Gorgeous on the designer's laptop, unrankable on an iPhone.</div>
     </div>
 
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="margin-bottom:10px">What the fix actually is</div>
       <ul class="sm mute" style="margin:0;padding-left:18px">
         <li><b>Defer the 3D bundle past first paint.</b> Real HTML renders and the LCP element is an image or
@@ -136,7 +137,7 @@
     </div>
   </div>
 
-  <div class="card" style="margin-top:18px">
+  <div class="glass pad" style="margin-top:18px">
     <h2>The clause that goes in the contract</h2>
     <p class="sm mute">This is the whole differentiator. It costs one optimisation pass you should be doing
       anyway, and nobody else in this niche will put it in writing.</p>
@@ -168,6 +169,8 @@
   client at handover.</p>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const V = {lcp:null, cls:0, inp:null, fcp:null, ttfb:null};

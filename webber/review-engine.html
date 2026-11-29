@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GBP + Review Engine — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
 @media(max-width:1020px){.layout{grid-template-columns:1fr}}
@@ -39,21 +39,22 @@
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>GBP + Review Engine</b><span>The front door most shops leave shut</span></div>
   <div class="sp"></div>
   <span class="badge acc" id="scoreBadge">—</span>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="wrap">
 <div class="layout">
 
   <div>
     <!-- PROFILE AUDIT -->
-    <div class="card">
+    <div class="glass pad">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
         <div><h2 style="margin-bottom:3px">Google Business Profile audit</h2>
           <p class="sm mute" style="margin:0">Tick items to see what each one is worth. This is the live audit
@@ -64,7 +65,7 @@
     </div>
 
     <!-- SEARCH INTENT MAP -->
-    <div class="card" style="margin-top:18px">
+    <div class="glass pad" style="margin-top:18px">
       <h2 style="margin-bottom:3px">Search-intent map</h2>
       <p class="sm mute">Automotive search splits four ways. Most shop sites are one page, so three of these
         land nowhere. Each one needs its own answering page.</p>
@@ -76,7 +77,7 @@
     </div>
 
     <!-- REVIEW AUTOMATION -->
-    <div class="card" style="margin-top:18px">
+    <div class="glass pad" style="margin-top:18px">
       <h2 style="margin-bottom:3px">Review request automation</h2>
       <p class="sm mute">One trigger, one moment, one message. The moment matters more than the message.</p>
       <div class="flow" style="margin-top:14px">
@@ -120,7 +121,7 @@ If you've got 30 seconds, a line on Google about how the build went would mean a
     </div>
 
     <!-- REVIEWS -->
-    <div class="card" style="margin-top:18px">
+    <div class="glass pad" style="margin-top:18px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
         <h2>Reviews &amp; replies</h2>
         <div><span class="mono" style="font-size:20px;color:var(--acc2)">4.9</span>
@@ -133,7 +134,7 @@ If you've got 30 seconds, a line on Google about how the build went would mean a
 
   <!-- SIDEBAR -->
   <div style="position:sticky;top:62px">
-    <div class="card">
+    <div class="glass pad">
       <div class="lbl" style="text-align:center;margin-bottom:12px">Profile strength</div>
       <div class="ring">
         <svg viewBox="0 0 120 120" width="118" height="118">
@@ -150,7 +151,7 @@ If you've got 30 seconds, a line on Google about how the build went would mean a
       <p class="note" id="verdict" style="text-align:center;margin:8px 0 0"></p>
     </div>
 
-    <div class="card" style="margin-top:14px">
+    <div class="glass pad" style="margin-top:14px">
       <div class="lbl" style="margin-bottom:10px">Monthly report — what actually goes in it</div>
       <table style="font-size:12.5px">
         <tr><td style="border:0;padding:5px 0">Profile views</td><td class="n" style="border:0;padding:5px 0;text-align:right">3,418 <span style="color:var(--good)">+22%</span></td></tr>
@@ -164,7 +165,7 @@ If you've got 30 seconds, a line on Google about how the build went would mean a
         activity. Report inquiry counts and rankings, not hours worked.</p>
     </div>
 
-    <div class="card p2" style="margin-top:14px">
+    <div class="glass pad solid" style="margin-top:14px">
       <div class="lbl" style="margin-bottom:8px">The cheap part of the stack</div>
       <p class="sm mute" style="margin:0">Half a day once, then automated. Perceived value $800–$2,000, and it's
         the thing a shop owner can verify himself on his phone while you're still on the call — which is exactly
@@ -177,6 +178,8 @@ If you've got 30 seconds, a line on Google about how the build went would mean a
 <p class="note">Demo build. Metrics are illustrative.</p>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CK = [

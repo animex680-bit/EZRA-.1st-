@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build-Page Content Engine — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
@@ -54,17 +54,30 @@
 .serp .d{font-size:13.5px;color:#4d5156;line-height:1.5}
 .gen{display:flex;align-items:center;gap:12px;padding:14px;background:var(--panel2);
   border:1px dashed var(--line2);border-radius:10px}
+
+[data-r3d]{position:relative;overflow:hidden}
+[data-r3d] canvas{display:block;width:100%;height:100%;cursor:grab}
+[data-r3d] canvas:active{cursor:grabbing}
+[data-r3d].r3d-loading:after{content:"Loading render\2026";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;
+  color:#6a7380;background:rgba(10,12,16,.8)}
+[data-r3d].r3d-fail:after{content:"Render unavailable offline";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.1em;color:#ffc247;
+  background:rgba(10,12,16,.8)}
+
+.phero{min-height:330px}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>Build-Page Content Engine</b><span>Every finished car becomes a page that ranks</span></div>
   <div class="sp"></div>
   <span class="badge acc">20 pages · 11 on page 1</span>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="wrap wide">
 <div class="layout">
@@ -97,6 +110,8 @@
 <p class="note">Demo build. Ranking positions are illustrative.</p>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const SHELL = "M120 258 L120 182 L128 116 L540 116 L640 182 L872 190 L884 214 L884 258 L808 258 A64 64 0 0 0 680 258 L352 258 A64 64 0 0 0 224 258 Z";
@@ -128,50 +143,59 @@ function scene(kind, c, shape){
 }
 
 const BUILDS = [
- {s:"1968-bronco-ridgeline", t:"1968 Ford Bronco — \"Ridgeline\"", c:"#2d5f93", sh:"bro", pos:2,
-  q:"frame off bronco restoration", yr:"1968", eng:"5.0 Coyote · 460hp", tr:"10R80 automatic",
-  pt:"Brittany Blue / Wimbledon White", wh:'18" forged mesh', hrs:"1,620", mo:"14", band:"$266,000 – $289,000",
-  sum:"A Colorado client shipped us a largely original '68 on the strength of a phone call. Fourteen months later it left on the same truck with a Coyote under the hood, a coilover chassis and a cabin that will embarrass most new SUVs. The rockers were the only unwelcome surprise, and we documented that one in full.",
+ {model:"chevrolet-camaro-pro.glb", s:"1969-camaro-ridgeline", t:"1969 Chevrolet Camaro \u2014 \"Ridgeline\"",
+  c:"#27568c", sh:"fast", pos:2, q:"frame off camaro restoration", yr:"1969",
+  eng:"LS3 6.2 \u00b7 495hp", tr:"4L80E automatic", pt:"Brittany Blue / Wimbledon White",
+  wh:'18" forged mesh', hrs:"1,620", mo:"14", band:"$266,000 \u2013 $289,000",
+  sum:"A Colorado client shipped us a largely original first-gen on the strength of a phone call. Fourteen months later it left on the same truck with an LS3 under the hood, a coilover chassis and a cabin that will embarrass most new cars. The rockers were the only unwelcome surprise, and we documented that one in full.",
   notes:[["Week 1","Arrived on the enclosed truck. Rust mapped, compression numbers taken, build sheet filed."],
          ["Week 22","Teardown complete. 1,840 parts catalogued, bagged and tagged."],
-         ["Week 28","Media blast found worse rockers than the pre-purchase photos suggested. Both sides let in — change order CO-01, approved in two days."],
+         ["Week 28","Media blast found worse rockers than the pre-purchase photos suggested. Both sides let in \u2014 change order CO-01, approved in two days."],
          ["Week 34","Chassis back from powdercoat. Coilovers mocked at 1.5\" under stock."],
-         ["Week 39","Coyote on the stand, short-runner intake for hood clearance, standalone harness."],
+         ["Week 39","LS3 on the stand, cooling package sized for a Texas summer, standalone harness."],
          ["Week 52","Colour on. Six-stage cut and polish."],
          ["Week 61","Shakedown: 400 miles, three return-to-shop items, all minor."]]},
- {s:"1967-fastback-cinder", t:"1967 Mustang Fastback — \"Cinder\"", c:"#9d1f1f", sh:"fast", pos:1,
-  q:"1967 mustang fastback restomod", yr:"1967", eng:"427 stroker · 600hp", tr:"Tremec TKX 5-speed",
-  pt:"Guardsman Red", wh:'17" period mag', hrs:"1,880", mo:"17", band:"$298,000 – $324,000",
-  sum:"The owner wanted something that looked untouched from twenty feet and behaved like a modern car from the driver's seat. Everything that makes it quick is hidden. Everything you can see is period.",
+
+ {model:"ford-mustang-gt500.glb", s:"1967-fastback-cinder", t:"1967 Mustang Fastback \u2014 \"Cinder\"",
+  c:"#9c1a1a", sh:"fast", pos:1, q:"1967 mustang fastback restomod", yr:"1967",
+  eng:"427 stroker \u00b7 600hp", tr:"Tremec TKX 5-speed", pt:"Guardsman Red",
+  wh:'17" period mag', hrs:"1,880", mo:"17", band:"$298,000 \u2013 $324,000",
+  sum:"The owner wanted something that looked untouched from twenty feet and behaved like a modern car from the driver\u2019s seat. Everything that makes it quick is hidden. Everything you can see is period.",
   notes:[["Week 1","Solid California shell, one previous repaint, no structural rot."],
          ["Week 18","Full teardown. Original sheet metal retained except one quarter."],
-         ["Week 30","427 dyno'd at 604hp on pump fuel."],
+         ["Week 30","427 dyno\u2019d at 604hp on pump fuel."],
          ["Week 44","Colour on. Single-stage look over modern basecoat."],
          ["Week 68","Delivered. Four shows in the first season."]]},
- {s:"1972-c10-foreman", t:"1972 Chevrolet C10 — \"Foreman\"", c:"#1d3b2a", sh:"bro", pos:4,
-  q:"c10 restomod builder", yr:"1972", eng:"LS3 6.2 · 495hp", tr:"4L80E automatic",
-  pt:"Highland Green", wh:'20" billet', hrs:"1,240", mo:"11", band:"$198,000 – $214,000",
-  sum:"A daily-driveable shop truck with air ride, a bed you can actually use and enough power to make it interesting. The brief was \"nothing precious\" and we built to it.",
+
+ {model:"chevrolet-malibu-65.glb", s:"1965-chevelle-foreman", t:"1965 Chevelle \u2014 \"Foreman\"",
+  c:"#173524", sh:"fast", pos:4, q:"chevelle restomod builder", yr:"1965",
+  eng:"LS3 6.2 \u00b7 455hp", tr:"T56 6-speed", pt:"Highland Green",
+  wh:'18" billet', hrs:"1,240", mo:"11", band:"$198,000 \u2013 $214,000",
+  sum:"A daily-driveable A-body with air conditioning that works, a boot you can actually use and enough power to make it interesting. The brief was \u201cnothing precious\u201d and we built to it.",
   notes:[["Week 1","Running, driving, rough. Perfect candidate."],
-         ["Week 14","Cab off, frame boxed, air ride mocked."],
+         ["Week 14","Body off, frame boxed, suspension mocked."],
          ["Week 34","LS3 in, cooling package sorted for Texas summers."],
          ["Week 48","Delivered. Owner has put 6,000 miles on it since."]]},
- {s:"1970-chevelle-anvil", t:"1970 Chevelle SS — \"Anvil\"", c:"#15171a", sh:"fast", pos:3,
-  q:"chevelle pro touring build", yr:"1970", eng:"LT4 supercharged · 650hp", tr:"T56 Magnum 6-speed",
-  pt:"Raven Black", wh:'19/20" staggered forged', hrs:"2,040", mo:"19", band:"$340,000 – $372,000",
+
+ {model:"pontiac-firebird-trans.glb", s:"1970-trans-am-anvil", t:"1970 Trans Am \u2014 \"Anvil\"",
+  c:"#0e0f11", sh:"fast", pos:3, q:"trans am pro touring build", yr:"1970",
+  eng:"LT4 supercharged \u00b7 650hp", tr:"T56 Magnum 6-speed", pt:"Raven Black",
+  wh:'19/20" staggered forged', hrs:"2,040", mo:"19", band:"$340,000 \u2013 $372,000",
   sum:"Our heaviest build to date and the one that taught us the most about parts lead times. Nineteen months, and eleven weeks of that was waiting on trim.",
   notes:[["Week 1","Numbers-matching car. Documented before anything was touched."],
          ["Week 26","Tube front end, full cage integrated into the structure."],
          ["Week 52","LT4 installed. Supercharger clearance drove the entire cowl design."],
-         ["Week 76","Delivered. Trim delay cost eleven weeks — now quoted up front on every proposal."]]},
- {s:"1965-land-cruiser-sable", t:"1965 FJ40 Land Cruiser — \"Sable\"", c:"#b79564", sh:"bro", pos:7,
-  q:"fj40 restomod", yr:"1965", eng:"Vortec 5.3 · 355hp", tr:"4L60E + Atlas transfer",
-  pt:"Sahara Tan", wh:'17" steel + beadlock ring', hrs:"1,420", mo:"13", band:"$224,000 – $241,000",
-  sum:"Built to be used. Lockers front and rear, a cabin that hoses out, and paint we told the owner to stop worrying about.",
+         ["Week 76","Delivered. Trim delay cost eleven weeks \u2014 now quoted up front on every proposal."]]},
+
+ {model:"nissan-skyline-gt-r.glb", s:"1971-hakosuka-sable", t:"1971 Skyline GT-R \u2014 \"Sable\"",
+  c:"#17555c", sh:"fast", pos:7, q:"hakosuka restomod", yr:"1971",
+  eng:"RB26 \u00b7 480hp", tr:"Getrag 6-speed", pt:"Petrol Teal",
+  wh:'15" Hayashi Street', hrs:"1,420", mo:"13", band:"$224,000 \u2013 $241,000",
+  sum:"Built to be driven hard on a Sunday and parked outside a cafe afterwards. Period-correct where it shows, thoroughly modern where it doesn\u2019t.",
   notes:[["Week 1","Imported shell, significant floor rot."],
-         ["Week 20","New floors, tub sections, fresh tub mounts."],
-         ["Week 40","Drivetrain in, 4.88 gears, twin lockers."],
-         ["Week 54","Delivered. Already been to Moab."]]}
+         ["Week 20","New floors, inner sills, fresh suspension mounts."],
+         ["Week 40","RB26 built and mapped, 480hp on pump fuel."],
+         ["Week 54","Delivered. Already done two track days."]]}
 ];
 
 let cur = 0, tab = "page";
@@ -182,7 +206,7 @@ function pagePane(){
   <div class="pv">
     <div class="pvbar"><span class="dots"><i></i><i></i><i></i></span>
       <span class="url">revenantmotorworks.com/builds/${b.s}</span></div>
-    <div class="phero">${scene("final", b.c, b.sh)}
+    <div class="phero" data-r3d data-model="${b.model}" data-color="${b.c}" data-finish="metallic">
       <div class="cap">
         <div class="lbl" style="color:var(--acc2)">Completed build · ${b.mo} months · ${b.hrs} hours</div>
         <h1 style="margin:6px 0 4px;font-size:27px">${b.t}</h1>
@@ -206,11 +230,13 @@ function pagePane(){
       <h3 style="margin:22px 0 2px">The teardown</h3>
       <p class="sm dim" style="margin:0 0 4px">In-progress shots convert serious inquiries better than finished
         hero shots. Most shop sites do the opposite.</p>
-      <div class="gal">
-        ${[["tear","Shell on the rotisserie"],["blast","Media blasted, bare"],["prime","In epoxy primer"],
-           ["final","Finished, delivered"]].map(([k,c])=>
-          `<div>${scene(k,b.c,b.sh)}<span>${c}</span></div>`).join("")}
+      <div class="chips" style="margin:12px 0 0">
+        ${[["strip","Shell on the rotisserie"],["bare","Media blasted, bare"],["primer","In epoxy primer"],
+           ["final","Finished, delivered"]].map(([k,c],i)=>
+          `<button class="chip ${i===3?"on":""}" data-stage="${k}">${c}</button>`).join("")}
       </div>
+      <p class="note" style="margin:8px 0 0">Same car, four stages — the hero above re-renders live. On a
+      client build these are his real photographs.</p>
 
       <h3 style="margin:22px 0 2px">Build log</h3>
       <div class="tl">${b.notes.map(n=>`<div class="e"><b style="font-size:13px;color:var(--acc2)">${n[0]}</b>
@@ -231,7 +257,7 @@ function seoPane(){
   const title = `${b.t.replace(/—.*/,"").trim()} Restomod Build — ${b.eng.split("·")[0].trim()} | Revenant Motorworks`;
   const desc = `${b.mo}-month frame-off ${b.yr} build: ${b.eng}, ${b.tr}, ${b.pt}. Full teardown photos, hours logged and the commission band. Built in Austin, TX.`;
   return `
-  <div class="card">
+  <div class="glass pad">
     <div class="lbl" style="margin-bottom:10px">How it shows up in search</div>
     <div class="serp">
       <div class="u">revenantmotorworks.com › builds › ${b.s}</div>
@@ -240,7 +266,7 @@ function seoPane(){
     </div>
   </div>
 
-  <div class="card" style="margin-top:14px">
+  <div class="glass pad" style="margin-top:14px">
     <div class="lbl" style="margin-bottom:10px">Target queries this page answers</div>
     <table>
       <thead><tr><th>Query</th><th>Intent</th><th class="n" style="text-align:right">Position</th></tr></thead>
@@ -253,7 +279,7 @@ function seoPane(){
     </table>
   </div>
 
-  <div class="card" style="margin-top:14px">
+  <div class="glass pad" style="margin-top:14px">
     <div class="lbl" style="margin-bottom:10px">Structured data emitted automatically</div>
     <div class="code">{
   <span class="s">"@context"</span>: <span class="t">"https://schema.org"</span>,
@@ -275,18 +301,18 @@ function seoPane(){
   </div>
 
   <div class="grid g3" style="margin-top:14px">
-    <div class="card"><div class="lbl">Words on page</div><span class="kpi">1,180</span>
+    <div class="glass pad"><div class="lbl">Words on page</div><span class="kpi">1,180</span>
       <p class="note" style="margin:6px 0 0">Shop sites average under 300.</p></div>
-    <div class="card"><div class="lbl">Images, captioned</div><span class="kpi">41</span>
+    <div class="glass pad"><div class="lbl">Images, captioned</div><span class="kpi">41</span>
       <p class="note" style="margin:6px 0 0">Alt text generated from the spec.</p></div>
-    <div class="card"><div class="lbl">Internal links out</div><span class="kpi">9</span>
+    <div class="glass pad"><div class="lbl">Internal links out</div><span class="kpi">9</span>
       <p class="note" style="margin:6px 0 0">To the application, two sibling builds, the process page.</p></div>
   </div>`;
 }
 
 function whyPane(){
   return `
-  <div class="card">
+  <div class="glass pad">
     <h2>The maths a shop owner understands</h2>
     <p class="sm mute">One finished car is one page. Twenty finished cars is twenty pages, each answering a
       different long-tail project query that the shop's single homepage could never target.</p>
@@ -305,7 +331,7 @@ function whyPane(){
       conversation at month four.</div>
   </div>
 
-  <div class="card" style="margin-top:14px">
+  <div class="glass pad" style="margin-top:14px">
     <h2>What it costs you to produce one</h2>
     <div class="grid g2" style="margin-top:12px">
       <div>
@@ -340,9 +366,18 @@ function paint(){
       <b>${b.t.split("—")[0].trim()}</b>
       <em>${b.q}</em></div>`).join("");
   $("pane").innerHTML = P[tab]();
+  if(window.R3D) setTimeout(()=>R3D.boot(), 30);
   $("pane").classList.add("fade"); setTimeout(()=>$("pane").classList.remove("fade"),420);
 }
 document.addEventListener("click", e=>{
+  const sg = e.target.closest("[data-stage]");
+  if(sg){
+    document.querySelectorAll("[data-stage]").forEach(x=>x.classList.remove("on"));
+    sg.classList.add("on");
+    const host = document.querySelector("[data-r3d]");
+    if(host && window.R3D) R3D.set(host, {stage: sg.dataset.stage});
+    return;
+  }
   const b = e.target.closest(".bi");
   if(b){ cur = +b.dataset.i; paint(); window.scrollTo({top:0,behavior:"smooth"}); }
 });
@@ -362,5 +397,12 @@ $("gen").onclick = ()=>{
 };
 paint();
 </script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="render3d.js"></script>
 </body>
 </html>

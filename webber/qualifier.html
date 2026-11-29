@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commission Application — Webber Demo</title>
-<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="system.css">
 <style>
 .layout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
@@ -35,27 +35,28 @@
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="bar">
+<div class="bar"><div class="in">
   <a class="back" href="index.html">← All demos</a>
   <div class="who"><b>Commission Application</b><span>Replaces "Contact Us" · Revenant Motorworks</span></div>
   <div class="sp"></div>
   <button class="btn sm gho" id="toggleLogic">Hide shop logic</button>
-  <span class="badge live">● Live</span>
-</div>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
 
 <div class="wrap">
 <div class="layout">
 
   <!-- ============== FORM ============== -->
-  <div class="card" style="padding:26px 28px">
+  <div class="glass pad" style="padding:26px 28px">
     <div class="steps" id="steps"></div>
     <div id="stage"></div>
   </div>
 
   <!-- ============== SHOP LOGIC ============== -->
   <div class="logic" id="logicCol">
-    <div class="card p2">
+    <div class="glass pad solid">
       <div class="lbl" style="margin-bottom:10px">Live routing — what the shop sees</div>
       <div class="lg" id="log"><div class="ln"><b>waiting for input…</b></div></div>
       <div style="margin:14px 0 8px;display:flex;justify-content:space-between;align-items:baseline">
@@ -65,7 +66,7 @@
       <div class="meter"><i id="scoreBar" style="width:0%"></i></div>
       <div style="margin-top:14px" id="routeBox"></div>
     </div>
-    <div class="card" style="margin-top:14px">
+    <div class="glass pad" style="margin-top:14px">
       <div class="lbl" style="margin-bottom:9px">This month</div>
       <table style="font-size:12.5px">
         <tr><td style="padding:6px 0;border:0">Applications started</td><td class="n" style="padding:6px 0;border:0;text-align:right">64</td></tr>
@@ -80,7 +81,7 @@
 </div>
 
 <div class="hair"></div>
-<div class="card p2">
+<div class="glass pad solid">
   <h3 style="margin-bottom:6px">The point of this component</h3>
   <p class="sm mute" style="margin:0">A contact form sends everyone to the same place: the owner's phone. This sends
   three different people to three different places. Only the one who is budget-and-timeline qualified ever reaches
@@ -88,6 +89,8 @@
 </div>
 </div>
 
+</div>
+<script src="system.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const Q = [
@@ -239,7 +242,7 @@ function outcome(){
       <h2 style="margin-bottom:6px">Here's the honest version</h2>
       <p class="qs">Based on what you've told us, a build like this sits in a band we should talk through properly
         before anyone's time goes into a quote. So here's the breakdown first.</p>
-      <div class="card p2" style="display:flex;gap:14px;align-items:center">
+      <div class="glass pad solid" style="display:flex;gap:14px;align-items:center">
         <div style="font-size:30px">📄</div>
         <div style="flex:1">
           <b>What a $150k build actually buys you in 2026</b>
@@ -257,7 +260,7 @@ function outcome(){
       <h2 style="margin-bottom:6px">We're probably not your shop — yet</h2>
       <p class="qs">Straight answer, because you gave us straight answers. Our builds start at $150,000 and run
         12–24 months. Below that you're better served by a specialist restorer, and we'll name three.</p>
-      <div class="card p2" style="display:flex;gap:14px;align-items:center">
+      <div class="glass pad solid" style="display:flex;gap:14px;align-items:center">
         <div style="font-size:30px">📄</div>
         <div style="flex:1">
           <b>What a $150k build actually buys you in 2026</b>
