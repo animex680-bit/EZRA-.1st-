@@ -92,3 +92,82 @@ This file is the memory of the pipeline. Read it at the start of every 3D web pr
 - Perf debt (TODO before any real delivery): ~48MB total media across 10 clips, 8 video pins all created up-front. Add preload=none / lazy attach for offscreen pins; still need a real 2K hero to ever do a fullscreen stretch.
 - No ffmpeg/ffprobe in sandbox: cannot transcode/resize; fully dependent on user-supplied correctly-sized assets. Reinforces ASK-FOR-ASSETS rule.
 - SKILL EDITS made (f): none to craft skills (wiring + assets round only).
+
+---
+
+## 2026-11-30 · HOLLIS & VANE — commissioned-restomod template
+
+**What it is.** A 3D interactive shop site that *is* the Webber restomod offer
+system (configurator, commission application, cost ledger, build log, delivered
+register, night desk), mixed from mechanics proven in OLDSOUL, OVERHAUL WORKS,
+MOTORSOUL and the Webber ad film. Shipped as a rebrandable template with a
+generator and a second proving brand (`pike-dray`).
+
+**Stack chosen: vanilla three.js in a single self-contained page + CFG block.
+This is a deliberate deviation from the R3F/Vite default — recorded here as the
+skill requires.** Reason: the user's production line rebrands sites by swapping
+one `window.CFG` block in one HTML file and running a Node generator — about a
+minute per brand, no build step, output committed straight into the deploy repo.
+A Vite/R3F project cannot slot into that: every brand would need `npm run build`,
+and the artifact stops being a single rebrandable file. The user was asked
+directly and chose the single-file route with the conflict stated plainly.
+**Lesson for the pipeline: the "retired single-file HTML" rule is about *slop*
+— CSS fake-3D, autoplay video walls, no concept — not about file count. A
+single file carrying real WebGL, a custom shader and a concept is not the thing
+that rule was written against. The rule should be restated as a quality bar, not
+a packaging bar, or it will keep colliding with the rebrand line.**
+
+### Anti-slop bar — honest self-assessment
+
+| check | verdict |
+|---|---|
+| Real 3D | ✅ three.js r169, GLB, PMREM/IBL |
+| Signature moment | ✅ the car never moves; the *room* crossfades espresso↔cream and the frame shifts around it |
+| Custom shader | ✅ metallic-flake + fresnel sheen injected into MeshPhysicalMaterial via `onBeforeCompile` |
+| Original art direction | ✅ Fraunces + Space Grotesk, brass italic second clause, ledger/register typography |
+| Motion system | ⚠️ **partial** — one coherent lerped pose/luminance engine, but no GSAP/ScrollTrigger scrubbed assembly. Scroll *repositions*, it does not *build* content |
+| No stagnant tiles | ⚠️ **partial** — car has idle drift, content reveals once; MOTORSOUL's per-tile cursor magnetism was not carried over |
+| No hard section edges | ✅ continuous luminance crossfade, no dividers |
+| Type is hero | ✅ |
+| Perf budget | ⚠️ **not measured** — DPR capped, shadows off on small screens, but no mid-tier phone profiling |
+| Accessible fallback | ⚠️ **partial** — `prefers-reduced-motion` honoured; no no-WebGL fallback |
+| Doesn't look tool-generated | ✅ |
+
+Six clean, four partial. Do not claim a clean pass.
+
+### Technical lessons worth encoding
+
+1. **Move the frame, not the subject.** To place a 3D hero off-centre, use
+   `camera.setViewOffset(W,H,-fx*W,0,W,H)`. Translating the rig *and* the camera
+   together is a no-op because the camera orbits the rig — this cost a cycle.
+   Shifting the frustum also keeps the subject centred in world space, so the key
+   light stays correct, which satisfies the "featured subject always large and
+   centred" standing rule for free.
+2. **Pick a car's paint material by body geometry, never by summed area.**
+   Summed bounding-box area picks the *wheels* on dense models — a Camaro with 58
+   wheel meshes on one material beat 6 body panels, so the wheels turned yellow
+   and the body stayed blue. Score
+   `(h/carH)*(l/carL)*(cy/carH+.25)`, reject `h < carH*.42` or `l < carL*.5`.
+3. **Wheel topology is not consistent.** Some GLBs ship one mesh set per AXLE
+   spanning the track at x≈0; others ship one per CORNER. Cluster low, round
+   (|sizeY−sizeZ| small), outboard-or-track-spanning meshes by centre proximity.
+   Re-parent each cluster to a pivot outside the body group so ride height drops
+   the body only.
+4. **Never run a CSS transition on top of a per-frame JS lerp.** Both smoothing
+   the same property reads as lag, and the CSS timeline freezes in a background
+   tab so the value gets stuck mid-way. Pick one. Here: JS only.
+5. **Seed animated counters with their real value on first paint.** A throttled
+   or backgrounded first paint otherwise sits on "$0".
+6. **Verification: a hidden preview pane freezes rAF *and* CSS transition
+   timelines.** Screenshots show half-finished fades that are not bugs. Ship a
+   `settle()` debug hook that snaps every lerped value and renders one frame, then
+   measure — do not read art direction off a frozen screenshot.
+7. **Two-column sections and a centred 3D hero always fight.** Do not pixel-nudge.
+   Give each section a luminance-style `dim` value and scrim the canvas behind
+   dense copy, so the car is a *subject* where it is the subject and a *ghost*
+   where the words are.
+
+### Pipeline edits made from this entry
+- None yet. The stack-rule restatement in the bolded lesson above is the one
+  change worth making to `web3d/SKILL.md` and the repo `CLAUDE.md`; it needs the
+  user's agreement first because it loosens a rule they wrote deliberately.
