@@ -615,7 +615,9 @@ function buildRing(){
 }
 function spinRing(dt){
   if(reduce) return;
-  ringAng += dt * 0.000085;
+  /* 6 reviews over one revolution: 0.0000925 rad/ms = ~11.3s a review
+     (was 0.000085 = ~12.3s). Tuned by dwell, not by rotation speed. */
+  ringAng += dt * 0.0000925;
   $$('#owRing .oc').forEach(el=>{
     const a = +el.dataset.a + ringAng, r = +el.dataset.r;
     const z = Math.cos(a)*r, x = Math.sin(a)*r;
@@ -646,6 +648,8 @@ const KB = [
   {k:['ready','start','book','call','apply','slot','yes'], a:
    "Good. The application on this page is six questions and it takes about two minutes. Answer them honestly — if we are not the right shop it will say so, and you still leave with the cost breakdown."}
 ];
+/* a brand may add its own answers — they take precedence over the stock set */
+if(Array.isArray(C.desk.kb)) KB.unshift(...C.desk.kb);
 const FALL = "I would rather not guess at that one. It will have a proper answer in the morning.\n\nThe three things people ask next are usually cost, lead time and how the payments work — happy to take any of those now.";
 function deskSay(who, txt){
   const d = document.createElement('div');
