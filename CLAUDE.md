@@ -1,3 +1,10 @@
+> # ⛔ READ `Claude build website/WEBSITE-RULES.md` FIRST
+> Before building ANY website, read that file and follow all 8 rules.
+> Rule 1: the client's real **logo**, full screen, before the audience sees anything else.
+> Then: parallax · words assemble on scroll · numbers always count · everything cursor-reactive ·
+> contrast ≥4.5:1 · fast on a cheap phone · gradients that glow and move.
+> Run its checklist before delivering. Report any rule you could not meet.
+
 # Claude Code — Project Instructions
 
 ## PRIMARY DIRECTIVE: the web3d pipeline
