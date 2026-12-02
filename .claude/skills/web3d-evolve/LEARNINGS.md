@@ -171,3 +171,61 @@ Six clean, four partial. Do not claim a clean pass.
 - None yet. The stack-rule restatement in the bolded lesson above is the one
   change worth making to `web3d/SKILL.md` and the repo `CLAUDE.md`; it needs the
   user's agreement first because it loosens a rule they wrote deliberately.
+
+## 2026-12-02 · MOTORSOUL — seven French restomod prospect sites
+
+**What it is.** Seven rebrands of the MOTORSOUL template for shops taken from
+`WORK/COLD CALLING/Scrapes/cloudtalk_restomod_france.csv` (Garage Dayraut,
+ODS Automobiles, Atelier Ares, Art Restoration, The Speedshop, GT Label,
+Atelier Storico), plus three structural changes to the master: the 3D showroom
+moved below the reviews and pre-warmed, phone galleries cut to two tiles behind
+a View-all, and the brand block widened so a rebrand no longer leaks the
+master's country, currency or name.
+
+### Technical lessons worth encoding
+
+1. **"Below the fold" and "loaded late" are separate decisions, and a heavy
+   section wants both.** Moving the 6 MB showroom below `#reviews` only helps if
+   something still fetches it early. The pattern that worked: `load` → idle →
+   fetch every GLB at `priority:'low'` → *then* boot the renderer and
+   `loader.parse()` straight from those ArrayBuffers. Nothing is on the critical
+   path, and arriving at the section costs zero. Verified by polling
+   `window.__b3.state()` while `scrollY` stayed at 0: `ready:true, loaded:3`.
+   **An IntersectionObserver, even at `rootMargin:'300% 0px'`, is the wrong
+   trigger for this** — it still waits for the visitor.
+2. **A "lean device" rule that skips assets silently removes features.** The old
+   warm start pulled one car on mobile and marked the other two "tap to load",
+   so a phone showroom advertised three cars and offered one. Gate on
+   `saveData`/`effectiveType` (a real cost to the visitor), not on
+   `deviceMemory`/`isMob` (a guess), and where the device *is* weak, serialise
+   the parse rather than dropping the asset.
+3. **Rebranding leaks hide in generated strings, not in the markup.** A grep of
+   the HTML found the brand name in 6 nav/footer places; the ones that actually
+   shipped to a French prospect were inside JS template literals — WhatsApp
+   message bodies, the assistant's suggestion chips (`Try "under R100k"`), the
+   reserve-deposit copy, the paint upcharge, the number-plate country. Rule:
+   **after a rebrand, grep the generated output for the master's currency symbol,
+   country name and brand name — not the template's.**
+4. **A single accent token is usually spelled four ways.** `#c9a25e`,
+   `rgba(201,162,94,…)`, `0xc9a25e` and `%23c9a25e` all mean the same colour and
+   a CSS-variable refactor catches only the first. Swapping them at build time in
+   the generator (65 refs here) is cheaper and more complete than hunting them
+   into variables, and it keeps the master readable.
+5. **Hoisting bites when you move work earlier in the file.** Binding brand
+   values at the top of the script meant the binder ran before `const fmtK` was
+   declared — a TDZ `ReferenceError`, not an `undefined`. Moving a formatter up
+   next to `fmt` was the fix. Same class of bug as removing a DOM node another
+   module holds a reference to (`#fab` → `syncDock` threw on `null.classList`):
+   **hide and rebind, do not remove.**
+6. **Two-up cards on a phone break layouts sized for one-up.** The sort `<select>`
+   sat on top of the filter chips (a horizontally scrolling flex child with
+   negative gutters and no `min-width:0`), and the condition badge collided with
+   the grade pill at ~170px of card. Both only appear once the gallery is cut
+   down — so **re-shoot the phone screenshots after any density change**, don't
+   assume the existing mobile CSS still holds.
+
+### Pipeline edits made from this entry
+- None to the skill files. Lessons 1 and 2 belong in `web3d-perf` (the
+  "preload heavy sections up front" pattern and the saveData-not-deviceMemory
+  gate) and lesson 3 in `web3d-build`; left for the next pass so the edit can be
+  made once with the user's agreement, as the 2026-11-30 entry also noted.
