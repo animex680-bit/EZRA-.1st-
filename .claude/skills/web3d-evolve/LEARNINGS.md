@@ -229,3 +229,58 @@ master's country, currency or name.
   "preload heavy sections up front" pattern and the saveData-not-deviceMemory
   gate) and lesson 3 in `web3d-build`; left for the next pass so the edit can be
   made once with the user's agreement, as the 2026-11-30 entry also noted.
+
+## 2026-12-02 · MOTORSOUL — map window, hero stacking, phone framing
+
+Master template only (`motorsoul/index.html`); the seven French client sites
+were deliberately left on the previous build.
+
+1. **A `position:fixed` layer masked by a JS `clip-path` WILL leak, and no
+   amount of care in the handler fixes it.** The compositor scrolls a fixed
+   layer without running script, so a clip recomputed in `requestAnimationFrame`
+   after `scroll` lands one frame late and the hero car paints over the first
+   pixels of the next section. Proof it was late, not wrong: scroll
+   synchronously and read `getComputedStyle(gl).clipPath` before any rAF — it
+   still holds the old inset. **The structural fix is `isolation:isolate` on the
+   host**, which folds the whole shadow hero (canvas, ghost word, and the z-30
+   pill) into one stacking context painted with in-flow content, i.e. before
+   every positioned section that follows. It creates a stacking context without
+   creating a containing block, so unlike `transform`/`contain` it does not
+   re-anchor anything inside. Clip synchronously on `scroll` and round the band
+   inward as well, but treat that as polish — the stacking order is the fix.
+2. **Headless cannot reproduce a compositor-lag bug.** `scrollTo` + rAF never
+   produces the fling the user sees, so the before/after pixel diff came back
+   identical with the fix *disabled*. A regression test that cannot fail is not
+   a passing test — say so rather than claiming the symptom was reproduced and
+   cured. What headless *can* prove is the mechanism (the stale clip read) and
+   the absence of regression.
+3. **`elementFromPoint` is blind to `pointer-events:none`,** which is exactly
+   what an overlay canvas is. The first "is the hero on top of #scan?" probe
+   reported `scanPin` at every sample and proved nothing. Compare pixels.
+4. **A phone runs out of *horizontal* field of view first.** The showroom's
+   camera was tuned on a 16:9 stage; on 390×658 the horizontal FOV collapses to
+   ~32° and the outer two of three cars are cropped off the sides with a floor
+   nobody needs filling the bottom. Two levers, and you need both: shorten the
+   stage (aspect 0.59 → 0.85 buys more hFOV than any camera move) **and** stand
+   the camera back. Watch for the ceiling — lowering the camera to centre the
+   cars tilted the lights into frame as two hard white bars.
+5. **A CSS breakpoint that drives 3D must equal the JS one.** `isMob` is
+   `max-width:820px`; a phone block written at 620px left a 700px screen with
+   the wide-framed camera in a desktop-sized box. Split deliberately: framing
+   rules at 820 to match `isMob`, copy trims at 620.
+6. **Decks of absolutely-positioned cards read as broken text on a phone.** The
+   six-checks deck overlaps by design and lands one card on top; at 390px two
+   cards' worth of body copy are legible at once. Collapse it to a static list
+   (the `prefers-reduced-motion` rules were already the right answer) and cut
+   the pinned section's height, or you leave two screens of empty scroll.
+7. **Give a block after a display heading its own top margin.** Cormorant at
+   `line-height:1` overruns `.sec-head`'s box, so the Maps window landed 12px
+   inside the heading's descenders even with the heading's margin intact.
+
+### Pipeline edits made from this entry
+- None yet. Lessons 1 and 3 belong in `web3d-build` (fixed-layer masking, and
+  how to probe an overlay), 4 and 5 in `web3d-perf`/`web3d-motion` (phone
+  framing of a 3D stage), 2 in `web3d-evolve` itself (what a headless check can
+  and cannot prove). Still queued behind the same unmade edit the 2026-11-30 and
+  2026-12-02 entries both flag — this is now three entries deep and should be
+  the next thing done to the skills.

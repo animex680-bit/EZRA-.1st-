@@ -1598,6 +1598,7 @@ setTimeout(function(){["pointerdown","wheel","keydown","touchstart"].forEach(fun
     <a href="#build" data-panel="build" data-close-menu>Builds <span>Custom builds</span></a>
     <a href="#parts" data-close-menu>Parts <span>Fitted</span></a>
     <a href="#reviews" data-close-menu>Reviews <span>4.9 ★</span></a>
+    <a href="#where" data-close-menu>Visit us <span data-hoursshort></span></a>
   </nav>
   <div class="menu-ctas">
     <button class="btn btn-gold" data-panel="visit" data-close-menu>Book a test drive</button>
@@ -1729,6 +1730,117 @@ select.inp option,select.inp optgroup{background:#1f1a16;color:#f4efe4}
   .scan-list{height:auto;display:grid;gap:6px}
   .scan-list .sl{position:static;transform:none;opacity:1;box-shadow:none}
   .scan-list .sl.land::after,.prsec .pr-grid .tile.land::after{animation:none}
+}
+/* ── the hero can never paint over the section below it ──────────────────────
+   The hero lives in a shadow root and its canvas is position:fixed, so the
+   compositor scrolls it for free while the JS clip-path catches up a frame
+   later - that one frame was the car slipping over the top of #scan.
+   isolation:isolate collapses the whole shadow hero into ONE stacking context
+   painted with in-flow content, i.e. BEFORE any positioned section that
+   follows it. No z-index, no position change, so nothing inside the hero
+   re-anchors. The clip-path still does the work; this just makes a late clip
+   impossible to see. */
+#osHost{isolation:isolate}
+
+/* ── WHERE · the shop's address, shown as a Maps window on a desktop ──────── */
+.mapsec{padding-top:0}
+/* Cormorant at line-height:1 puts its descenders outside the h2's line box, and
+   a margin here would only collapse with .sec-head's. Padding on the heading
+   does not collapse, and the looser line-height keeps the glyphs inside. */
+.mapsec .sec-head{margin-bottom:0;padding-bottom:clamp(22px,3.4vw,34px)}
+.mapsec .sec-head .h2{line-height:1.08}
+.mapwin{max-width:1060px;margin:0 auto;border-radius:14px;overflow:hidden;
+  background:#101114;border:1px solid var(--line2);box-shadow:var(--sh2)}
+.mw-bar{display:flex;align-items:center;gap:11px;padding:9px 13px;
+  background:linear-gradient(#24262b,#1a1c20);border-bottom:1px solid rgba(0,0,0,.55)}
+.mw-dots{display:flex;gap:7px;flex:0 0 auto}
+.mw-dots i{width:11px;height:11px;border-radius:50%;background:#3d4047}
+.mw-dots i:nth-child(1){background:#ff5f57}
+.mw-dots i:nth-child(2){background:#febc2e}
+.mw-dots i:nth-child(3){background:#28c840}
+.mw-ttl{font-family:var(--ff);font-size:12px;font-weight:600;letter-spacing:.02em;color:#9aa0ab;flex:0 0 auto}
+.mw-pill{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:0;max-width:64%;
+  padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.34);
+  border:1px solid rgba(255,255,255,.08);font-family:var(--ff);font-size:11.5px;color:#c6ccd6}
+.mw-pill .i{width:12px;height:12px;flex:0 0 auto;fill:var(--gold2)}
+.mw-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.mw-body{display:grid;grid-template-columns:1fr minmax(240px,.42fr)}
+.mw-canvas{position:relative;aspect-ratio:16/10;background:#15171c;overflow:hidden}
+.mw-canvas>svg,.mw-canvas>iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0}
+.mw-sch{transition:opacity .5s var(--ease)}
+.mw-canvas.live .mw-sch,.mw-canvas.live .mw-pin{opacity:0;pointer-events:none}
+/* the pin, where the drawn roads cross */
+.mw-pin{position:absolute;left:50%;top:50%;width:0;height:0;transition:opacity .4s var(--ease)}
+.mw-pin::before{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;
+  background:var(--gold2);box-shadow:0 0 0 3px rgba(13,12,11,.8),0 6px 16px -4px rgba(0,0,0,.9)}
+.mw-pin i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;
+  border:1.5px solid var(--gold);opacity:.5;animation:mwPulse 2.8s var(--ease) infinite}
+@keyframes mwPulse{0%{transform:scale(.45);opacity:.65}70%{transform:scale(1);opacity:0}100%{opacity:0}}
+.mw-load{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  padding:9px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;cursor:pointer;
+  background:rgba(10,11,13,.82);color:var(--ink);font-family:var(--ff);font-size:12.5px;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mw-load:hover{border-color:var(--gold)}
+
+.mw-card{padding:clamp(18px,2vw,26px);display:flex;flex-direction:column;gap:9px;
+  background:linear-gradient(#16171b,#101114);border-left:1px solid var(--line)}
+.mw-card b{font-family:var(--ff-d);font-weight:600;font-size:clamp(21px,2vw,27px);line-height:1.08;
+  letter-spacing:-.01em;color:var(--ink)}
+.mw-card .ad{font-family:var(--ff);font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.mw-card .hr{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold2)}
+.mw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+
+@media(max-width:860px){
+  /* the card stops being a sidebar and goes under the map, so no copy ever
+     sits on top of it */
+  .mw-body{grid-template-columns:1fr}
+  .mw-canvas{aspect-ratio:auto;height:clamp(190px,42vw,250px)}
+  .mw-card{border-left:0;border-top:1px solid var(--line);gap:7px}
+  .mw-pill{display:none}
+  .mw-acts .btn{flex:1 1 140px}
+}
+@media(prefers-reduced-motion:reduce){.mw-pin i{animation:none;opacity:.3}}
+
+/* ── phone: let the cars be the thing you see ─────────────────────────────── */
+/* 820px, NOT 620 - it has to match `isMob` (line ~3175), which is what picks
+   the pulled-back camera in the b3 module. Split the two and a 700px screen
+   gets the wide framing in a box sized for the desktop one. */
+@media(max-width:820px){
+  /* the showroom was a tall letterbox of empty floor with the Porsche and the
+     McLaren cropped off the sides. Shorter box, wider frame (see OV in the b3
+     module), and nothing written across the paintwork. */
+  .b3-stage{height:clamp(340px,54vh,470px);min-height:0}
+  /* standing the camera back to fit all three cars brings the showroom's
+     ceiling strip-lights into frame as two hard white bars across the top.
+     Fade them out rather than re-aim and crop a car again - it also gives the
+     "Tap a car to build it" line something to sit on. */
+  .b3-stage::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;
+    z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,#0b0a09 14%,rgba(11,10,9,.72) 48%,rgba(11,10,9,0))}
+  .b3-tag{display:none}
+}
+@media(max-width:620px){
+  /* the standing section ledes are a paragraph each on a 390px screen - the
+     heading already says it, so the paragraph goes */
+  .showroom .sec-head .lede,.stock .sec-head .lede,#parts .sec-head .lede{display:none}
+  /* The six checks are a 3D deck: one card lands on top of the last, crossfading
+     as it goes. At 390px the two cards' body copy is legible at the same time
+     and reads as broken text. Cutting the transition makes the swap instant, so
+     exactly one card is ever readable. (A static list is NOT the answer - the
+     deck only keeps a couple of cards in the DOM, so it leaves a hole.) */
+  .scan{height:210vh}
+  .scan-list{perspective:none}
+  .scan-list .sl{transition:none!important}
+  .scan-list .sl.land::after{animation:none}
+  .scan .scan-copy .lede{font-size:14px;line-height:1.5}
+  /* and a long heading should not run to four lines */
+  .h2{font-size:clamp(29px,8.6vw,37px)}
+  .sec-head{margin-bottom:18px}
+  /* two-up cards are ~170px wide: the condition badge ran under the grade pill.
+     Cap it so the ellipsis lands before the pill instead of behind it. */
+  .badge{font-size:9.5px;padding:4px 7px;max-width:calc(100% - 112px)}
+  .grade{font-size:10px;padding:3px 7px 3px 3px;gap:4px}
 }
 </style>
 <!-- the video's first 7.5s: oldsoul's hero + strip-down, in a shadow root -->
@@ -2238,6 +2350,90 @@ canvas.classList.add("on");requestAnimationFrame(tick);
   </div>
 </section>
 
+<!-- ============ WHERE · the map, as a Maps window on a desktop ============ -->
+<section class="sec mapsec" id="where" aria-labelledby="whereH">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="kick">Where to find us</p>
+      <h2 class="h2" id="whereH">Come and <em>see it in person.</em></h2>
+    </div>
+
+    <div class="mapwin rv">
+      <div class="mw-bar">
+        <span class="mw-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mw-ttl">Maps</span>
+        <span class="mw-pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span data-city></span></span>
+      </div>
+
+      <div class="mw-body">
+        <div class="mw-canvas" id="mwCanvas">
+          <!-- drawn, not fetched: the window has something to show instantly and
+               still looks right with no network. The real map loads over it. -->
+          <svg class="mw-sch" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="800" height="500" fill="#15171c"/>
+            <path d="M34 368q58-72 168-56 94 14 98 94 4 74-98 82-122 10-168-50z" fill="#18251d"/>
+            <path d="M648 0q-42 122 18 212 56 86 8 288h126V0z" fill="#11202c"/>
+            <g fill="#1b1e24">
+              <rect x="96" y="150" width="104" height="66" rx="3"/><rect x="232" y="150" width="78" height="66" rx="3"/>
+              <rect x="96" y="246" width="78" height="80" rx="3"/><rect x="206" y="246" width="104" height="80" rx="3"/>
+              <rect x="386" y="150" width="112" height="66" rx="3"/><rect x="386" y="246" width="112" height="80" rx="3"/>
+              <rect x="530" y="246" width="86" height="80" rx="3"/><rect x="386" y="384" width="112" height="74" rx="3"/>
+              <rect x="530" y="384" width="86" height="74" rx="3"/>
+            </g>
+            <g fill="none" stroke="#23262d" stroke-linecap="round">
+              <path d="M0 132h800M0 232h800M0 352h800M0 470h800" stroke-width="11"/>
+              <path d="M78 0v500M322 0v500M510 0v500M628 0v500" stroke-width="11"/>
+              <path d="M0 186h800M0 300h800M0 414h800" stroke-width="5"/>
+              <path d="M190 0v500M372 0v500M572 0v500M706 0v500" stroke-width="5"/>
+            </g>
+            <path d="M-20 60q240 40 400 116 180 86 440 54" fill="none" stroke="#3a3228" stroke-width="17" stroke-linecap="round"/>
+            <path d="M-20 60q240 40 400 116 180 86 440 54" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="14 13" opacity=".5"/>
+          </svg>
+          <span class="mw-pin" aria-hidden="true"><i></i></span>
+          <button class="mw-load" id="mwLoad" type="button">Show the live map</button>
+        </div>
+
+        <aside class="mw-card">
+          <b data-brand></b>
+          <p class="ad" data-city></p>
+          <p class="hr" data-hours></p>
+          <div class="mw-acts">
+            <a class="btn btn-gold btn-sm" id="mwGo" href="#" target="_blank" rel="noopener">Get directions</a>
+            <a class="btn btn-line btn-sm" data-tel href="#">Call the shop</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+/* The window paints its own drawn map at once, then swaps in the real one just
+   before the visitor gets there. Nothing is fetched up front, and a shop with
+   no address on file loses the section instead of showing an empty map. */
+(function(){
+  var sec=document.getElementById('where'); if(!sec) return;
+  var B=window.BRAND||{}, where=B.city?((B.name?B.name+' ':'')+B.city):'';
+  if(!where){ sec.hidden=true; sec.style.display='none'; return; }
+  var go=document.getElementById('mwGo');
+  if(go) go.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(where);
+  var cv=document.getElementById('mwCanvas'), btn=document.getElementById('mwLoad'), done=false;
+  function live(){ if(done) return; done=true;
+    var f=document.createElement('iframe');
+    f.title='Map showing '+where; f.loading='lazy'; f.referrerPolicy='no-referrer-when-downgrade';
+    f.src='https://maps.google.com/maps?q='+encodeURIComponent(where)+'&z=15&output=embed';
+    f.addEventListener('load',function(){ cv.classList.add('live'); });
+    cv.appendChild(f); if(btn) btn.remove(); }
+  if(btn) btn.addEventListener('click',live);
+  /* a data-saver or 2G visitor keeps the drawn map and the button */
+  var c=navigator.connection||{};
+  if(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')) return;
+  if(!('IntersectionObserver' in window)) return live();
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ io.disconnect(); live(); } }); },{rootMargin:'500px 0px'});
+  io.observe(sec);
+})();
+</script>
+
 <!-- ============ FAQ ============ -->
 <section class="sec" id="faq" style="padding-top:0">
   <div class="wrap faq-grid">
@@ -2324,7 +2520,7 @@ canvas.classList.add("on");requestAnimationFrame(tick);
 <footer>
   <div class="wrap ft">
     <span class="logo"><span>MOTOR<b>D</b>EAL</span></span>
-    <nav aria-label="Footer"><a href="#stock">Stock</a><a href="#value">Value my ride</a><a href="#build" data-panel="build">Builds</a><a href="#parts">Parts</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Footer"><a href="#stock">Stock</a><a href="#value">Value my ride</a><a href="#build" data-panel="build">Builds</a><a href="#parts">Parts</a><a href="#where">Visit us</a><a href="#faq">FAQ</a></nav>
     <span>© <span id="yr"></span> <span data-brand></span> · <span data-foottag></span></span>
   </div>
 </footer>
@@ -4572,7 +4768,11 @@ async function boot(){
     o.PG=PG; car.position.copy(sp); car.rotation.y=sr; o.body.position.y=bry; car.updateMatrixWorld(true); }
 
   /* ---------- camera: the floor overview, and an orbit round the stage ---------- */
-  const RAD=Math.PI/180, OV={x:0,y:mob?4.9:5.6,z:mob?11.5:13.6,tx:0,ty:.25,tz:-1.4,pan:0,pv:0};
+  /* A phone viewport is narrow and tall, so the horizontal field of view is the
+     one that runs out - at the old distance the Porsche and the McLaren were
+     half out of frame with a floor nobody needs filling the bottom. Stand the
+     camera further back and lower, and lift the aim onto the cars. */
+  const RAD=Math.PI/180, OV={x:0,y:mob?4.3:5.6,z:mob?12.6:13.6,tx:0,ty:mob?.45:.25,tz:-1.4,pan:0,pv:0};
   let camT=null; const camTo=(pos,tgt,dur,done)=>{ camT={p0:cam.position.clone(),p1:pos.clone(),t0g:ctl.target.clone(),t1:tgt.clone(),t0:performance.now(),dur,done}; };
   const ovPos=()=>new THREE.Vector3(OV.x+OV.pan,OV.y,OV.z), ovTgt=()=>new THREE.Vector3(OV.tx+OV.pan*.8,OV.ty,OV.tz);
   cam.position.copy(ovPos()); ctl.target.copy(ovTgt()); cam.lookAt(ctl.target);
@@ -5146,12 +5346,18 @@ main{padding:0}
      leave once the story is behind us or they would sit over the dark page */
   var layers=["gl","bgword","pill"].map(function(id){return root.getElementById(id)}).filter(Boolean);
   var nav=document.getElementById("nav");
-  function clip(){ var r=host.getBoundingClientRect(), off=r.bottom<=0||r.top>=innerHeight;
-    var top=Math.max(0,r.top), bot=Math.max(0,innerHeight-r.bottom);
-    layers.forEach(function(el){ el.style.visibility=off?"hidden":"";
-      /* fixed to the viewport, so it has to be clipped to the hero band or
-         it keeps drawing over everything underneath */
-      el.style.clipPath=off?"":"inset("+top.toFixed(1)+"px 0 "+bot.toFixed(1)+"px 0)"; });
+  var lastTop=-1e9,lastBot=-1e9,lastOff=null;
+  function clip(){ var r=host.getBoundingClientRect(), off=r.bottom<=1||r.top>=innerHeight;
+    /* round the band INWARD on both edges - a half pixel of slack here is a
+       visible sliver of car sitting on the section below */
+    var top=Math.max(0,Math.ceil(r.top)), bot=Math.max(0,Math.ceil(innerHeight-r.bottom)+1);
+    if(off!==lastOff||top!==lastTop||bot!==lastBot){
+      lastOff=off; lastTop=top; lastBot=bot;
+      layers.forEach(function(el){ el.style.visibility=off?"hidden":"";
+        /* fixed to the viewport, so it has to be clipped to the hero band or
+           it keeps drawing over everything underneath */
+        el.style.clipPath=off?"":"inset("+top+"px 0 "+bot+"px 0)"; });
+    }
     var over=r.top<=64 && r.bottom>64;
     if(nav) nav.classList.toggle("onlight", over);
     document.documentElement.classList.toggle("os-top", over); }
@@ -5160,7 +5366,10 @@ main{padding:0}
   if(cta[0]){ cta[0].removeAttribute("data-go"); cta[0].setAttribute("href","#build");
     cta[0].addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation();
       var t=document.getElementById("build"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },true); }
-  addEventListener("scroll",function(){requestAnimationFrame(clip)},{passive:true});
+  /* synchronous, NOT deferred to rAF: scroll fires before the frame is painted,
+     so clipping here lands in the same frame the car moves in. Deferring it by
+     one rAF is exactly what let the car show over the section below. */
+  addEventListener("scroll",clip,{passive:true});
   addEventListener("resize",clip); clip();
 })();
 </script>
