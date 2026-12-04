@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build-Page Content Engine — Webber Demo</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.layout{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.side{position:sticky;top:62px;max-height:calc(100vh - 86px);overflow-y:auto}
+.bi{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  cursor:pointer;margin-bottom:8px;transition:.14s}
+.bi:hover{border-color:var(--faint);background:var(--panel2)}
+.bi.on{border-color:var(--acc);background:rgba(224,84,31,.08)}
+.bi b{display:block;font-size:13.5px}
+.bi em{display:block;font-style:normal;font-size:11.5px;color:var(--dim);margin-top:2px}
+.bi .pos{float:right;font-family:var(--mono);font-size:11px;color:var(--good)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);
+  font:600 13.5px var(--sans);padding:11px 14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--acc2);border-bottom-color:var(--acc)}
+/* page preview */
+.pv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.pvbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0c0e11;border-bottom:1px solid var(--line)}
+.pvbar .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line2);margin-right:5px}
+.pvbar .url{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;
+  font-family:var(--mono);font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phero{position:relative;background:linear-gradient(160deg,#1a1f26,#0d0f12)}
+.phero svg{display:block;width:100%;height:auto}
+.phero .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 26px 22px;
+  background:linear-gradient(transparent,rgba(5,6,8,.92))}
+.pc{padding:24px 26px 30px}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:16px 0}
+.spec div{background:var(--panel);padding:12px 13px}
+.spec .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.spec .v{font-size:13.5px;font-weight:600;margin-top:3px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.gal>div{border-radius:7px;overflow:hidden;border:1px solid var(--line);position:relative}
+.gal svg{display:block;width:100%;height:auto}
+.gal span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:10px;font-family:var(--mono);
+  color:#c8d0d8;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.tl{border-left:2px solid var(--line);padding-left:18px;margin:14px 0 0}
+.tl .e{position:relative;padding:0 0 16px}
+.tl .e:before{content:"";position:absolute;left:-24px;top:6px;width:9px;height:9px;border-radius:50%;
+  background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.code{background:#0c0e11;border:1px solid var(--line);border-radius:9px;padding:14px 16px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.7;color:#9aa8b4;overflow-x:auto;white-space:pre}
+.code .s{color:#79c0ff}.code .t{color:#a5d6a3}.code .k2{color:#ffb347}
+.serp{background:#fff;color:#202124;border-radius:9px;padding:18px 20px;font-family:arial,sans-serif}
+.serp .u{font-size:12.5px;color:#4d5156}
+.serp .t2{font-size:19px;color:#1a0dab;margin:4px 0 3px;line-height:1.3}
+.serp .d{font-size:13.5px;color:#4d5156;line-height:1.5}
+.gen{display:flex;align-items:center;gap:12px;padding:14px;background:var(--panel2);
+  border:1px dashed var(--line2);border-radius:10px}
+
+[data-r3d]{position:relative;overflow:hidden}
+[data-r3d] canvas{display:block;width:100%;height:100%;cursor:grab}
+[data-r3d] canvas:active{cursor:grabbing}
+[data-r3d].r3d-loading:after{content:"Loading render\2026";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;
+  color:#6a7380;background:rgba(10,12,16,.8)}
+[data-r3d].r3d-fail:after{content:"Render unavailable offline";position:absolute;inset:0;display:grid;
+  place-items:center;font:500 11px var(--mono,monospace);letter-spacing:.1em;color:#ffc247;
+  background:rgba(10,12,16,.8)}
+
+.phero{min-height:330px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>Build-Page Content Engine</b><span>Every finished car becomes a page that ranks</span></div>
+  <div class="sp"></div>
+  <span class="badge acc">20 pages · 11 on page 1</span>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
+
+<div class="wrap wide">
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="side scroll">
+    <div class="lbl" style="margin-bottom:10px">Published builds</div>
+    <div id="list"></div>
+    <div class="gen" style="margin-top:12px">
+      <div style="flex:1"><b style="font-size:13px">Add a build</b>
+        <div class="xs dim">Template + their photos</div></div>
+      <button class="btn sm pri" id="gen">Generate</button>
+    </div>
+    <p class="note" style="margin:10px 0 0">This is the one recurring task that's genuinely delegatable to a VA
+      the day you can afford one. Four pages a month is the BUILD LOG retainer.</p>
+  </div>
+
+  <!-- MAIN -->
+  <div>
+    <div class="tabs">
+      <button class="on" data-t="page">The page</button>
+      <button data-t="seo">What Google sees</button>
+      <button data-t="why">Why it compounds</button>
+    </div>
+    <div id="pane"></div>
+  </div>
+</div>
+
+<div class="hair"></div>
+<p class="note">Demo build. Ranking positions are illustrative.</p>
+</div>
+
+</div>
+<script src="system.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SHELL = "M120 258 L120 182 L128 116 L540 116 L640 182 L872 190 L884 214 L884 258 L808 258 A64 64 0 0 0 680 258 L352 258 A64 64 0 0 0 224 258 Z";
+const FAST = "M78 266 L78 206 Q80 192 100 188 L212 180 Q300 176 360 160 Q442 120 542 108 L640 110 Q662 112 674 128 L714 186 L880 194 Q902 196 904 214 L904 266 L800 266 A64 64 0 0 0 672 266 L318 266 A64 64 0 0 0 190 266 Z";
+
+function scene(kind, c, shape){
+  const P = shape==="fast" ? FAST : SHELL;
+  const wy = shape==="fast" ? 278 : 278, f = shape==="fast"?735:742, r = shape==="fast"?255:288;
+  const defs = `<defs><linearGradient id="q${kind}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient></defs>`;
+  const bg = `<rect x="40" y="56" width="900" height="384" fill="#0d0f12"/>
+    <rect x="40" y="302" width="900" height="138" fill="#15181c"/>
+    <ellipse cx="500" cy="322" rx="340" ry="24" fill="#000" opacity=".5"/>`;
+  const WH = cx => `<g transform="translate(${cx} ${wy})"><circle r="62" fill="#101316"/><circle r="50" fill="#1b2026"/><circle r="41" fill="#b2bac1"/><rect x=\"-6\" y=\"-36\" width=\"12\" height=\"30\" rx=\"5\" fill=\"#000\" fill-opacity=\".32\" transform=\"rotate(0)\"/><rect x=\"-6\" y=\"-36\" width=\"12\" height=\"30\" rx=\"5\" fill=\"#000\" fill-opacity=\".32\" transform=\"rotate(72)\"/><rect x=\"-6\" y=\"-36\" width=\"12\" height=\"30\" rx=\"5\" fill=\"#000\" fill-opacity=\".32\" transform=\"rotate(144)\"/><rect x=\"-6\" y=\"-36\" width=\"12\" height=\"30\" rx=\"5\" fill=\"#000\" fill-opacity=\".32\" transform=\"rotate(216)\"/><rect x=\"-6\" y=\"-36\" width=\"12\" height=\"30\" rx=\"5\" fill=\"#000\" fill-opacity=\".32\" transform=\"rotate(288)\"/><circle r="13" fill="#8d959c"/></g>`;
+  const wheels = `<g>${WH(f)}${WH(r)}</g>`;
+  const stands = `<g fill="#3a424a"><path d="M250 302 L266 302 L274 258 L242 258 Z"/>
+    <path d="M750 302 L766 302 L774 258 L742 258 Z"/></g>`;
+  const glass = shape==="fast"
+    ? `<path d="M398 168 Q470 132 548 122 L636 124 L650 136 L420 176 Z" fill="#7d94a6" opacity=".55"/>`
+    : `<path d="M148 174 L158 126 L300 126 L290 174 Z" fill="#7d94a6" opacity=".55"/>
+       <path d="M314 174 L325 126 L508 126 L508 174 Z" fill="#7d94a6" opacity=".55"/>`;
+  let body;
+  if(kind==="tear")      body = stands + `<path d="${P}" fill="#5b4a3c"/>`;
+  else if(kind==="blast")body = stands + `<path d="${P}" fill="#9aa3ab"/>`;
+  else if(kind==="prime")body = stands + `<path d="${P}" fill="#4d5560"/>`;
+  else                   body = wheels + `<path d="${P}" fill="${c}"/>` + glass + `<path d="${P}" fill="url(#q${kind})"/>`;
+  return `<svg viewBox="40 56 900 384" xmlns="http://www.w3.org/2000/svg">${defs}${bg}${body}</svg>`;
+}
+
+const BUILDS = [
+ {model:"chevrolet-camaro-pro.glb", s:"1969-camaro-ridgeline", t:"1969 Chevrolet Camaro \u2014 \"Ridgeline\"",
+  c:"#27568c", sh:"fast", pos:2, q:"frame off camaro restoration", yr:"1969",
+  eng:"LS3 6.2 \u00b7 495hp", tr:"4L80E automatic", pt:"Brittany Blue / Wimbledon White",
+  wh:'18" forged mesh', hrs:"1,620", mo:"14", band:"$266,000 \u2013 $289,000",
+  sum:"A Colorado client shipped us a largely original first-gen on the strength of a phone call. Fourteen months later it left on the same truck with an LS3 under the hood, a coilover chassis and a cabin that will embarrass most new cars. The rockers were the only unwelcome surprise, and we documented that one in full.",
+  notes:[["Week 1","Arrived on the enclosed truck. Rust mapped, compression numbers taken, build sheet filed."],
+         ["Week 22","Teardown complete. 1,840 parts catalogued, bagged and tagged."],
+         ["Week 28","Media blast found worse rockers than the pre-purchase photos suggested. Both sides let in \u2014 change order CO-01, approved in two days."],
+         ["Week 34","Chassis back from powdercoat. Coilovers mocked at 1.5\" under stock."],
+         ["Week 39","LS3 on the stand, cooling package sized for a Texas summer, standalone harness."],
+         ["Week 52","Colour on. Six-stage cut and polish."],
+         ["Week 61","Shakedown: 400 miles, three return-to-shop items, all minor."]]},
+
+ {model:"ford-mustang-gt500.glb", s:"1967-fastback-cinder", t:"1967 Mustang Fastback \u2014 \"Cinder\"",
+  c:"#9c1a1a", sh:"fast", pos:1, q:"1967 mustang fastback restomod", yr:"1967",
+  eng:"427 stroker \u00b7 600hp", tr:"Tremec TKX 5-speed", pt:"Guardsman Red",
+  wh:'17" period mag', hrs:"1,880", mo:"17", band:"$298,000 \u2013 $324,000",
+  sum:"The owner wanted something that looked untouched from twenty feet and behaved like a modern car from the driver\u2019s seat. Everything that makes it quick is hidden. Everything you can see is period.",
+  notes:[["Week 1","Solid California shell, one previous repaint, no structural rot."],
+         ["Week 18","Full teardown. Original sheet metal retained except one quarter."],
+         ["Week 30","427 dyno\u2019d at 604hp on pump fuel."],
+         ["Week 44","Colour on. Single-stage look over modern basecoat."],
+         ["Week 68","Delivered. Four shows in the first season."]]},
+
+ {model:"chevrolet-malibu-65.glb", s:"1965-chevelle-foreman", t:"1965 Chevelle \u2014 \"Foreman\"",
+  c:"#173524", sh:"fast", pos:4, q:"chevelle restomod builder", yr:"1965",
+  eng:"LS3 6.2 \u00b7 455hp", tr:"T56 6-speed", pt:"Highland Green",
+  wh:'18" billet', hrs:"1,240", mo:"11", band:"$198,000 \u2013 $214,000",
+  sum:"A daily-driveable A-body with air conditioning that works, a boot you can actually use and enough power to make it interesting. The brief was \u201cnothing precious\u201d and we built to it.",
+  notes:[["Week 1","Running, driving, rough. Perfect candidate."],
+         ["Week 14","Body off, frame boxed, suspension mocked."],
+         ["Week 34","LS3 in, cooling package sorted for Texas summers."],
+         ["Week 48","Delivered. Owner has put 6,000 miles on it since."]]},
+
+ {model:"pontiac-firebird-trans.glb", s:"1970-trans-am-anvil", t:"1970 Trans Am \u2014 \"Anvil\"",
+  c:"#0e0f11", sh:"fast", pos:3, q:"trans am pro touring build", yr:"1970",
+  eng:"LT4 supercharged \u00b7 650hp", tr:"T56 Magnum 6-speed", pt:"Raven Black",
+  wh:'19/20" staggered forged', hrs:"2,040", mo:"19", band:"$340,000 \u2013 $372,000",
+  sum:"Our heaviest build to date and the one that taught us the most about parts lead times. Nineteen months, and eleven weeks of that was waiting on trim.",
+  notes:[["Week 1","Numbers-matching car. Documented before anything was touched."],
+         ["Week 26","Tube front end, full cage integrated into the structure."],
+         ["Week 52","LT4 installed. Supercharger clearance drove the entire cowl design."],
+         ["Week 76","Delivered. Trim delay cost eleven weeks \u2014 now quoted up front on every proposal."]]},
+
+ {model:"nissan-skyline-gt-r.glb", s:"1971-hakosuka-sable", t:"1971 Skyline GT-R \u2014 \"Sable\"",
+  c:"#17555c", sh:"fast", pos:7, q:"hakosuka restomod", yr:"1971",
+  eng:"RB26 \u00b7 480hp", tr:"Getrag 6-speed", pt:"Petrol Teal",
+  wh:'15" Hayashi Street', hrs:"1,420", mo:"13", band:"$224,000 \u2013 $241,000",
+  sum:"Built to be driven hard on a Sunday and parked outside a cafe afterwards. Period-correct where it shows, thoroughly modern where it doesn\u2019t.",
+  notes:[["Week 1","Imported shell, significant floor rot."],
+         ["Week 20","New floors, inner sills, fresh suspension mounts."],
+         ["Week 40","RB26 built and mapped, 480hp on pump fuel."],
+         ["Week 54","Delivered. Already done two track days."]]}
+];
+
+let cur = 0, tab = "page";
+
+function pagePane(){
+  const b = BUILDS[cur];
+  return `
+  <div class="pv">
+    <div class="pvbar"><span class="dots"><i></i><i></i><i></i></span>
+      <span class="url">revenantmotorworks.com/builds/${b.s}</span></div>
+    <div class="phero" data-r3d data-model="${b.model}" data-color="${b.c}" data-finish="metallic">
+      <div class="cap">
+        <div class="lbl" style="color:var(--acc2)">Completed build · ${b.mo} months · ${b.hrs} hours</div>
+        <h1 style="margin:6px 0 4px;font-size:27px">${b.t}</h1>
+        <p class="sm mute" style="margin:0">${b.eng} · ${b.tr} · ${b.pt}</p>
+      </div>
+    </div>
+    <div class="pc">
+      <p class="mute" style="font-size:15px">${b.sum}</p>
+
+      <div class="spec">
+        <div><div class="k">Year</div><div class="v">${b.yr}</div></div>
+        <div><div class="k">Engine</div><div class="v">${b.eng}</div></div>
+        <div><div class="k">Transmission</div><div class="v">${b.tr}</div></div>
+        <div><div class="k">Paint</div><div class="v">${b.pt}</div></div>
+        <div><div class="k">Wheels</div><div class="v">${b.wh}</div></div>
+        <div><div class="k">Shop hours</div><div class="v">${b.hrs}</div></div>
+        <div><div class="k">Build time</div><div class="v">${b.mo} months</div></div>
+        <div><div class="k">Commission band</div><div class="v" style="color:var(--acc2)">${b.band}</div></div>
+      </div>
+
+      <h3 style="margin:22px 0 2px">The teardown</h3>
+      <p class="sm dim" style="margin:0 0 4px">In-progress shots convert serious inquiries better than finished
+        hero shots. Most shop sites do the opposite.</p>
+      <div class="chips" style="margin:12px 0 0">
+        ${[["strip","Shell on the rotisserie"],["bare","Media blasted, bare"],["primer","In epoxy primer"],
+           ["final","Finished, delivered"]].map(([k,c],i)=>
+          `<button class="chip ${i===3?"on":""}" data-stage="${k}">${c}</button>`).join("")}
+      </div>
+      <p class="note" style="margin:8px 0 0">Same car, four stages — the hero above re-renders live. On a
+      client build these are his real photographs.</p>
+
+      <h3 style="margin:22px 0 2px">Build log</h3>
+      <div class="tl">${b.notes.map(n=>`<div class="e"><b style="font-size:13px;color:var(--acc2)">${n[0]}</b>
+        <p class="sm mute" style="margin:3px 0 0">${n[1]}</p></div>`).join("")}</div>
+
+      <div class="callout" style="margin-top:18px">
+        <b>Want one built?</b> ${b.t.split("—")[0].trim()} commissions start around
+        ${b.band.split("–")[0].trim()}. Start a commission application — four minutes, and you'll have our
+        cost breakdown before anyone calls you.
+        <div style="margin-top:11px"><a class="btn sm pri" href="qualifier.html">Start an application →</a></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function seoPane(){
+  const b = BUILDS[cur];
+  const title = `${b.t.replace(/—.*/,"").trim()} Restomod Build — ${b.eng.split("·")[0].trim()} | Revenant Motorworks`;
+  const desc = `${b.mo}-month frame-off ${b.yr} build: ${b.eng}, ${b.tr}, ${b.pt}. Full teardown photos, hours logged and the commission band. Built in Austin, TX.`;
+  return `
+  <div class="glass pad">
+    <div class="lbl" style="margin-bottom:10px">How it shows up in search</div>
+    <div class="serp">
+      <div class="u">revenantmotorworks.com › builds › ${b.s}</div>
+      <div class="t2">${title}</div>
+      <div class="d"><b>★★★★★ Rating: 4.9 · 47 reviews</b> — ${desc}</div>
+    </div>
+  </div>
+
+  <div class="glass pad" style="margin-top:14px">
+    <div class="lbl" style="margin-bottom:10px">Target queries this page answers</div>
+    <table>
+      <thead><tr><th>Query</th><th>Intent</th><th class="n" style="text-align:right">Position</th></tr></thead>
+      <tbody>
+        <tr><td>${b.q}</td><td><span class="tag t-g">Project</span></td><td class="n" style="text-align:right;color:var(--good)">#${b.pos}</td></tr>
+        <tr><td>${b.yr} ${b.t.split("—")[0].replace(/\\d+/,"").trim().toLowerCase()} restomod cost</td><td><span class="tag t-g">Project</span></td><td class="n" style="text-align:right;color:var(--good)">#${b.pos+3}</td></tr>
+        <tr><td>${b.eng.split("·")[0].trim().toLowerCase()} swap ${b.t.split("—")[0].replace(/\\d+/,"").trim().toLowerCase()}</td><td><span class="tag t-a">Technical</span></td><td class="n" style="text-align:right">#${b.pos+6}</td></tr>
+        <tr><td>restomod shop austin tx</td><td><span class="tag t-b">Local</span></td><td class="n" style="text-align:right;color:var(--good)">#2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="glass pad" style="margin-top:14px">
+    <div class="lbl" style="margin-bottom:10px">Structured data emitted automatically</div>
+    <div class="code">{
+  <span class="s">"@context"</span>: <span class="t">"https://schema.org"</span>,
+  <span class="s">"@type"</span>: <span class="t">"Vehicle"</span>,
+  <span class="s">"name"</span>: <span class="t">"${b.t}"</span>,
+  <span class="s">"vehicleModelDate"</span>: <span class="t">"${b.yr}"</span>,
+  <span class="s">"vehicleEngine"</span>: { <span class="s">"@type"</span>: <span class="t">"EngineSpecification"</span>,
+                      <span class="s">"name"</span>: <span class="t">"${b.eng}"</span> },
+  <span class="s">"vehicleTransmission"</span>: <span class="t">"${b.tr}"</span>,
+  <span class="s">"color"</span>: <span class="t">"${b.pt}"</span>,
+  <span class="s">"manufacturer"</span>: { <span class="s">"@type"</span>: <span class="t">"AutoBodyShop"</span>,
+                      <span class="s">"name"</span>: <span class="t">"Revenant Motorworks"</span>,
+                      <span class="s">"areaServed"</span>: <span class="t">"US"</span> },
+  <span class="s">"offers"</span>: { <span class="s">"@type"</span>: <span class="t">"Offer"</span>,
+               <span class="s">"priceSpecification"</span>: { <span class="s">"minPrice"</span>: <span class="k2">${b.band.split("–")[0].replace(/[^0-9]/g,"")}</span>,
+                                      <span class="s">"maxPrice"</span>: <span class="k2">${b.band.split("–")[1].replace(/[^0-9]/g,"")}</span>,
+                                      <span class="s">"priceCurrency"</span>: <span class="t">"USD"</span> } }
+}</div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="glass pad"><div class="lbl">Words on page</div><span class="kpi">1,180</span>
+      <p class="note" style="margin:6px 0 0">Shop sites average under 300.</p></div>
+    <div class="glass pad"><div class="lbl">Images, captioned</div><span class="kpi">41</span>
+      <p class="note" style="margin:6px 0 0">Alt text generated from the spec.</p></div>
+    <div class="glass pad"><div class="lbl">Internal links out</div><span class="kpi">9</span>
+      <p class="note" style="margin:6px 0 0">To the application, two sibling builds, the process page.</p></div>
+  </div>`;
+}
+
+function whyPane(){
+  return `
+  <div class="glass pad">
+    <h2>The maths a shop owner understands</h2>
+    <p class="sm mute">One finished car is one page. Twenty finished cars is twenty pages, each answering a
+      different long-tail project query that the shop's single homepage could never target.</p>
+    <div class="hair"></div>
+    <table>
+      <thead><tr><th>Month</th><th class="n">Pages live</th><th class="n">Queries covered</th><th>What that means</th></tr></thead>
+      <tbody>
+        <tr><td>Launch</td><td class="n">5</td><td class="n">~20</td><td class="dim">Seeded from their archive photos</td></tr>
+        <tr><td>Month 3</td><td class="n">17</td><td class="n">~68</td><td class="dim">First page-one rankings appear</td></tr>
+        <tr><td>Month 6</td><td class="n">29</td><td class="n">~116</td><td>Project-intent traffic starts converting</td></tr>
+        <tr><td>Month 12</td><td class="n">53</td><td class="n">~212</td><td style="color:var(--acc2)">Cancelling the retainer means this stops growing</td></tr>
+      </tbody>
+    </table>
+    <div class="callout g" style="margin-top:16px"><b>This is the retention mechanic.</b> Hosting is a cost they
+      resent. A library of ranking build pages is an asset they'd lose. Same monthly fee, completely different
+      conversation at month four.</div>
+  </div>
+
+  <div class="glass pad" style="margin-top:14px">
+    <h2>What it costs you to produce one</h2>
+    <div class="grid g2" style="margin-top:12px">
+      <div>
+        <div class="lbl" style="margin-bottom:8px">Inputs — from the shop, free</div>
+        <ul class="sm mute" style="margin:0;padding-left:18px">
+          <li>30–50 phone photos they already took</li>
+          <li>The spec sheet from the build</li>
+          <li>Hours logged, already in the portal</li>
+          <li>Three sentences from the owner, voice-noted</li>
+        </ul>
+      </div>
+      <div>
+        <div class="lbl" style="margin-bottom:8px">Your side — after the template exists</div>
+        <ul class="sm mute" style="margin:0;padding-left:18px">
+          <li>Crop and caption: 25 minutes</li>
+          <li>Copy from the voice note: 20 minutes</li>
+          <li>Schema and links: automatic</li>
+          <li><b style="color:var(--acc2)">Fully delegatable to a VA</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">Four pages a month is the BUILD LOG retainer at $3,500. The
+      work is roughly three hours once you have the template and someone else doing the crops.</div>
+  </div>`;
+}
+
+const P = {page:pagePane, seo:seoPane, why:whyPane};
+function paint(){
+  $("list").innerHTML = BUILDS.map((b,i)=>`
+    <div class="bi ${i===cur?"on":""}" data-i="${i}">
+      <span class="pos">#${b.pos}</span>
+      <b>${b.t.split("—")[0].trim()}</b>
+      <em>${b.q}</em></div>`).join("");
+  $("pane").innerHTML = P[tab]();
+  if(window.R3D) setTimeout(()=>R3D.boot(), 30);
+  $("pane").classList.add("fade"); setTimeout(()=>$("pane").classList.remove("fade"),420);
+}
+document.addEventListener("click", e=>{
+  const sg = e.target.closest("[data-stage]");
+  if(sg){
+    document.querySelectorAll("[data-stage]").forEach(x=>x.classList.remove("on"));
+    sg.classList.add("on");
+    const host = document.querySelector("[data-r3d]");
+    if(host && window.R3D) R3D.set(host, {stage: sg.dataset.stage});
+    return;
+  }
+  const b = e.target.closest(".bi");
+  if(b){ cur = +b.dataset.i; paint(); window.scrollTo({top:0,behavior:"smooth"}); }
+});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); tab = b.dataset.t; paint();
+});
+$("gen").onclick = ()=>{
+  const btn = $("gen"); btn.disabled = true;
+  const steps = ["Reading spec…","Cropping 41 photos…","Writing copy…","Emitting schema…","Published"];
+  let i = 0;
+  const t = setInterval(()=>{
+    btn.textContent = steps[i];
+    if(++i >= steps.length){ clearInterval(t);
+      setTimeout(()=>{ btn.textContent = "Generate"; btn.disabled = false; }, 900); }
+  }, 520);
+};
+paint();
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="render3d.js"></script>
+</body>
+</html>

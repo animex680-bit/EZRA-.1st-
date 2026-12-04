@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commission Application — Webber Demo</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.layout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.steps{display:flex;gap:6px;margin:0 0 20px}
+.steps i{flex:1;height:3px;background:var(--panel3);border-radius:99px;transition:background .3s}
+.steps i.done{background:var(--acc)}
+.steps i.now{background:var(--acc2)}
+.q{font-size:23px;letter-spacing:-.02em;font-weight:650;margin:0 0 6px}
+.qs{color:var(--mute);font-size:14px;margin:0 0 20px}
+.nav{display:flex;gap:10px;margin-top:22px}
+.logic{position:sticky;top:62px}
+.lg{font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--mute)}
+.lg .ln{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed #1c2026}
+.lg .ln b{color:var(--dim);font-weight:400;flex:1}
+.lg .ln span{color:var(--acc2)}
+.lg .ln.neg span{color:var(--bad)}
+.lg .ln.pos span{color:var(--good)}
+.route{border-radius:9px;padding:12px 13px;font-size:13px;line-height:1.5;border:1px solid var(--line)}
+.route.a{background:#0d2818;border-color:#1d4a2b;color:#8ee39b}
+.route.b{background:#2a2410;border-color:#4a3f1a;color:var(--acc2)}
+.route.c{background:#2c1113;border-color:#4d1f22;color:#ff9b93}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;transition:.14s}
+.slot:hover{border-color:var(--acc);background:var(--panel3)}
+.slot.on{border-color:var(--acc);background:rgba(224,84,31,.1)}
+.big-ok{width:58px;height:58px;border-radius:50%;background:#0d2818;border:2px solid #1d4a2b;
+  display:grid;place-items:center;font-size:26px;color:#56d364;margin:0 auto 14px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>Commission Application</b><span>Replaces "Contact Us" · Revenant Motorworks</span></div>
+  <div class="sp"></div>
+  <button class="btn sm gho" id="toggleLogic">Hide shop logic</button>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
+
+<div class="wrap">
+<div class="layout">
+
+  <!-- ============== FORM ============== -->
+  <div class="glass pad" style="padding:26px 28px">
+    <div class="steps" id="steps"></div>
+    <div id="stage"></div>
+  </div>
+
+  <!-- ============== SHOP LOGIC ============== -->
+  <div class="logic" id="logicCol">
+    <div class="glass pad solid">
+      <div class="lbl" style="margin-bottom:10px">Live routing — what the shop sees</div>
+      <div class="lg" id="log"><div class="ln"><b>waiting for input…</b></div></div>
+      <div style="margin:14px 0 8px;display:flex;justify-content:space-between;align-items:baseline">
+        <span class="lbl">Qualification score</span>
+        <span class="mono" id="scoreN" style="font-size:18px;color:var(--acc2)">0</span>
+      </div>
+      <div class="meter"><i id="scoreBar" style="width:0%"></i></div>
+      <div style="margin-top:14px" id="routeBox"></div>
+    </div>
+    <div class="glass pad" style="margin-top:14px">
+      <div class="lbl" style="margin-bottom:9px">This month</div>
+      <table style="font-size:12.5px">
+        <tr><td style="padding:6px 0;border:0">Applications started</td><td class="n" style="padding:6px 0;border:0;text-align:right">64</td></tr>
+        <tr><td style="padding:6px 0;border:0">Reached the calendar</td><td class="n" style="padding:6px 0;border:0;text-align:right;color:var(--good)">9</td></tr>
+        <tr><td style="padding:6px 0;border:0">Auto-answered with the PDF</td><td class="n" style="padding:6px 0;border:0;text-align:right">41</td></tr>
+        <tr><td style="padding:6px 0;border:0">Owner hours not spent</td><td class="n" style="padding:6px 0;border:0;text-align:right;color:var(--acc2)">~17</td></tr>
+      </table>
+      <p class="note" style="margin:10px 0 0">Illustrative numbers for the demo.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="hair"></div>
+<div class="glass pad solid">
+  <h3 style="margin-bottom:6px">The point of this component</h3>
+  <p class="sm mute" style="margin:0">A contact form sends everyone to the same place: the owner's phone. This sends
+  three different people to three different places. Only the one who is budget-and-timeline qualified ever reaches
+  the calendar. Everyone else gets an honest, useful answer — and the shop gets its week back.</p>
+</div>
+</div>
+
+</div>
+<script src="system.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const Q = [
+  {k:"intent", q:"What are you looking to have built?", s:"So the right person reads this.",
+   o:[
+    {t:"A full restomod commission", d:"Frame-off, built to my spec", p:30},
+    {t:"Specific work on a car I own", d:"Drivetrain, paint, interior, chassis", p:16},
+    {t:"Buy something you've already built", d:"Finished or in-progress car", p:12},
+    {t:"I'm researching what this costs", d:"No project yet", p:-14}
+   ]},
+  {k:"donor", q:"Where's the car?", s:"Donor condition drives half the quote.",
+   o:[
+    {t:"I own it and it's ready to ship", d:"Title in hand", p:26},
+    {t:"I own it, it needs assessing", d:"Running or not", p:20},
+    {t:"I've found one, not bought yet", d:"Under offer or watching", p:12},
+    {t:"I'd need you to source it", d:"Sourcing fee applies", p:10},
+    {t:"No car involved yet", d:"", p:-6}
+   ]},
+  {k:"budget", q:"What's the budget you've set aside?", s:"Honest answers get honest numbers back. Nothing here is binding.",
+   o:[
+    {t:"Under $75,000", d:"Below our minimum build", p:-30},
+    {t:"$75,000 – $150,000", d:"Driver-grade build territory", p:10},
+    {t:"$150,000 – $250,000", d:"Where most commissions land", p:30},
+    {t:"$250,000 – $400,000", d:"Full custom", p:36},
+    {t:"$400,000+", d:"Concours / one-off", p:40},
+    {t:"I genuinely don't know yet", d:"We'll send you the cost breakdown", p:-16}
+   ]},
+  {k:"when", q:"When would you want to start?", s:"Our build bay books 4–7 months out.",
+   o:[
+    {t:"As soon as you have a slot", d:"Deposit ready", p:28},
+    {t:"Next 3 months", d:"", p:18},
+    {t:"6–12 months", d:"Planning ahead", p:8},
+    {t:"No timeline — someday", d:"", p:-20}
+   ]},
+  {k:"ship", q:"Where are you?", s:"We handle enclosed transport in and out.",
+   o:[
+    {t:"Same state", d:"Drive it in", p:8},
+    {t:"Elsewhere in the US", d:"Enclosed transport, ~$1,800–3,400", p:6},
+    {t:"International", d:"We've shipped to AU, UK, UAE", p:6}
+   ]},
+  {k:"ref", q:"How did you find us?", s:"Last one.",
+   o:[
+    {t:"A build on your site", d:"", p:10},
+    {t:"Instagram / YouTube", d:"", p:4},
+    {t:"Google search", d:"", p:6},
+    {t:"Another owner referred me", d:"", p:14},
+    {t:"Car show or event", d:"", p:8}
+   ]}
+];
+const A = {};
+let step = 0;
+
+function score(){
+  let s = 0;
+  Q.forEach(q => { if(A[q.k]!==undefined) s += q.o[A[q.k]].p; });
+  return s;
+}
+function route(){
+  const s = score();
+  const hard = A.budget===0 || (A.intent===3 && A.when===3);
+  if(hard) return "c";
+  if(s>=75) return "a";
+  if(s>=35) return "b";
+  return "c";
+}
+function renderSteps(){
+  $("steps").innerHTML = Q.map((_,i)=>
+    `<i class="${i<step?"done":i===step?"now":""}"></i>`).join("") +
+    `<i class="${step>=Q.length?"now":""}"></i>`;
+}
+function renderLog(){
+  const lines = [];
+  Q.forEach(q=>{
+    if(A[q.k]===undefined) return;
+    const o = q.o[A[q.k]];
+    lines.push(`<div class="ln ${o.p>0?"pos":o.p<0?"neg":""}"><b>${q.k}: ${o.t.toLowerCase()}</b>
+      <span>${o.p>0?"+":""}${o.p}</span></div>`);
+  });
+  if(A.budget===0) lines.push(`<div class="ln neg"><b>rule: below shop minimum</b><span>HARD STOP</span></div>`);
+  if(A.intent===3 && A.when===3) lines.push(`<div class="ln neg"><b>rule: research + no timeline</b><span>HARD STOP</span></div>`);
+  $("log").innerHTML = lines.length ? lines.join("") : `<div class="ln"><b>waiting for input…</b></div>`;
+  const s = score();
+  $("scoreN").textContent = s;
+  $("scoreBar").style.width = Math.max(0, Math.min(100, (s/120)*100)) + "%";
+  const r = route(), done = Object.keys(A).length;
+  const txt = {
+    a:"<b>Route A — Calendar.</b> Owner's booking link released. Spec sheet + score emailed to the shop.",
+    b:"<b>Route B — Nurture.</b> Price-anchor PDF sent, added to the collector list, 30-day follow-up task created.",
+    c:"<b>Route C — Honest decline.</b> Cost breakdown sent automatically. The owner's phone never rings."
+  };
+  $("routeBox").innerHTML = done ? `<div class="route ${r}">${txt[r]}</div>`
+    : `<div class="route" style="color:var(--dim)">Routing decided once the application is submitted.</div>`;
+}
+function render(){
+  renderSteps();
+  if(step < Q.length){
+    const q = Q[step];
+    $("stage").innerHTML = `
+      <div class="fade">
+        <div class="lbl" style="margin-bottom:10px">Step ${step+1} of ${Q.length}</div>
+        <div class="q">${q.q}</div>
+        <p class="qs">${q.s}</p>
+        <div class="opts">${q.o.map((o,i)=>`
+          <div class="opt ${A[q.k]===i?"on":""}" data-i="${i}">
+            <span class="dot"></span>
+            <span class="tx"><b>${o.t}</b>${o.d?`<em>${o.d}</em>`:""}</span>
+          </div>`).join("")}</div>
+        <div class="nav">
+          ${step>0?`<button class="btn gho" id="back">← Back</button>`:""}
+          <button class="btn pri" id="next" ${A[q.k]===undefined?"disabled":""}>
+            ${step===Q.length-1?"Submit application":"Continue"} →</button>
+        </div>
+      </div>`;
+    $("stage").querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
+      A[q.k] = +el.dataset.i; render(); renderLog();
+      setTimeout(()=>{ if(step<Q.length-1){ step++; render(); } }, 260);
+    });
+    if($("back")) $("back").onclick = ()=>{ step--; render(); };
+    $("next").onclick = ()=>{ step++; render(); renderLog(); };
+  } else {
+    outcome();
+  }
+  renderLog();
+}
+function outcome(){
+  const r = route();
+  if(r==="a"){
+    $("stage").innerHTML = `
+    <div class="fade">
+      <div class="big-ok">✓</div>
+      <h2 style="text-align:center;margin-bottom:6px">You're through to the build calendar</h2>
+      <p class="qs" style="text-align:center">Nathan builds three to six cars a year, so these are real slots —
+        45 minutes, screen share, we walk your car.</p>
+      <div class="opts" style="margin-top:20px">
+        <div class="slot"><div><b>Tuesday 25 Nov</b><div class="xs dim">9:30am CST · 45 min</div></div>
+          <span class="tag t-g">2 left</span></div>
+        <div class="slot"><div><b>Wednesday 26 Nov</b><div class="xs dim">2:00pm CST · 45 min</div></div>
+          <span class="tag t-g">1 left</span></div>
+        <div class="slot"><div><b>Friday 28 Nov</b><div class="xs dim">11:00am CST · 45 min</div></div>
+          <span class="tag t-n">3 left</span></div>
+      </div>
+      <div class="callout g" style="margin-top:20px">Before the call you'll get: a build-cost breakdown for your
+        platform, two reference builds in your band, and the milestone billing schedule. Nothing to prepare.</div>
+      <div class="nav"><button class="btn gho" id="again">Run it again</button></div>
+    </div>`;
+  } else if(r==="b"){
+    $("stage").innerHTML = `
+    <div class="fade">
+      <h2 style="margin-bottom:6px">Here's the honest version</h2>
+      <p class="qs">Based on what you've told us, a build like this sits in a band we should talk through properly
+        before anyone's time goes into a quote. So here's the breakdown first.</p>
+      <div class="glass pad solid" style="display:flex;gap:14px;align-items:center">
+        <div style="font-size:30px">📄</div>
+        <div style="flex:1">
+          <b>What a $150k build actually buys you in 2026</b>
+          <div class="xs dim">18 pages · real line items · no email wall after this one</div>
+        </div>
+        <a class="btn sm" href="price-anchor.html">Open</a>
+      </div>
+      <div class="callout" style="margin-top:16px">We'll check in once in 30 days. If your plans firm up before
+        then, reply to that email and you go straight to the calendar.</div>
+      <div class="nav"><button class="btn gho" id="again">Run it again</button></div>
+    </div>`;
+  } else {
+    $("stage").innerHTML = `
+    <div class="fade">
+      <h2 style="margin-bottom:6px">We're probably not your shop — yet</h2>
+      <p class="qs">Straight answer, because you gave us straight answers. Our builds start at $150,000 and run
+        12–24 months. Below that you're better served by a specialist restorer, and we'll name three.</p>
+      <div class="glass pad solid" style="display:flex;gap:14px;align-items:center">
+        <div style="font-size:30px">📄</div>
+        <div style="flex:1">
+          <b>What a $150k build actually buys you in 2026</b>
+          <div class="xs dim">So the next quote you read, you can price-check yourself</div>
+        </div>
+        <a class="btn sm" href="price-anchor.html">Open</a>
+      </div>
+      <div class="callout w" style="margin-top:16px">No call booked. No follow-up sequence. The owner was never
+        interrupted — and the person on the other end still got something useful.</div>
+      <div class="nav"><button class="btn gho" id="again">Run it again</button></div>
+    </div>`;
+  }
+  $("again").onclick = ()=>{ Object.keys(A).forEach(k=>delete A[k]); step=0; render(); };
+}
+$("toggleLogic").onclick = ()=>{
+  const h = $("logicCol").classList.toggle("hide");
+  $("toggleLogic").textContent = h ? "Show shop logic" : "Hide shop logic";
+  document.querySelector(".layout").style.gridTemplateColumns = h ? "1fr" : "";
+};
+render();
+</script>
+</body>
+</html>

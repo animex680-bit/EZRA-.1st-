@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After-Hours Responder — Webber Demo</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.layout{display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}}
+.chatwrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);
+  display:flex;flex-direction:column;height:640px}
+.chead{display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(135deg,#191d23,#101317)}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#8f3312);
+  display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:0 0 auto}
+.msgs{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:80%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.m.bot{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.m.you{background:var(--acc);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.m.sys{align-self:center;background:transparent;border:1px dashed var(--line2);color:var(--dim);
+  font-size:11.5px;font-family:var(--mono);padding:6px 12px;max-width:none}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:13px 16px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.cfoot{border-top:1px solid var(--line);padding:12px 14px;background:var(--panel2)}
+.qr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.inrow{display:flex;gap:9px}
+.inrow input{flex:1}
+.kb{display:flex;flex-wrap:wrap;gap:6px}
+.kb span{font-size:11.5px;padding:5px 9px;border:1px solid var(--line2);border-radius:6px;
+  color:var(--mute);background:var(--panel2)}
+.tr{font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--mute)}
+.tr div{padding:4px 0;border-bottom:1px dashed #1c2026;display:flex;gap:8px}
+.tr b{color:var(--dim);font-weight:400;flex:0 0 52px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>After-Hours Responder</b><span>Not a chatbot — a night-shift sales assistant</span></div>
+  <div class="sp"></div>
+  <span class="badge" id="clock">11:42 PM</span>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
+
+<div class="wrap">
+<div class="layout">
+
+  <div>
+    <div class="chatwrap">
+      <div class="chead">
+        <div class="av">RM</div>
+        <div style="flex:1;min-width:0">
+          <b style="font-size:14px">Revenant Motorworks</b>
+          <div class="xs" style="color:var(--good)">● Answering now · Nathan replies in the morning</div>
+        </div>
+        <span class="badge">After hours</span>
+      </div>
+      <div class="msgs scroll" id="msgs"></div>
+      <div class="cfoot">
+        <div class="qr" id="qr"></div>
+        <div class="inrow">
+          <input id="inp" placeholder="Ask anything about a build…" autocomplete="off">
+          <button class="btn pri" id="send">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass pad solid" style="margin-top:16px">
+      <div class="lbl" style="margin-bottom:8px">Reframe it on the call</div>
+      <p class="sm mute" style="margin:0">Don't say "24/7 chatbot" — every agency says that and it prices like a
+      commodity. Say: <em>"It answers the four questions every collector asks at 11pm, in your words, using your
+      lead times and your warranty — and it books the ones worth booking. You wake up to a qualified calendar
+      instead of nine voicemails."</em></p>
+    </div>
+  </div>
+
+  <div>
+    <div class="glass pad">
+      <div class="lbl" style="margin-bottom:10px">Trained on this shop's own facts</div>
+      <div class="kb">
+        <span>Build cost bands</span><span>Current lead time: 5 months</span><span>Deposit terms</span>
+        <span>Milestone billing</span><span>12-mo workmanship warranty</span><span>Enclosed transport partners</span>
+        <span>Platforms built</span><span>Shop visit policy</span><span>Who does the fabrication</span>
+        <span>Finance partners</span><span>Insurance in-build</span><span>Last 6 completed builds</span>
+      </div>
+      <p class="note" style="margin:12px 0 0">No generic answers. It will say "I don't have that — Nathan will
+        confirm in the morning" rather than invent something a shop has to walk back.</p>
+    </div>
+
+    <div class="glass pad" style="margin-top:14px">
+      <div class="lbl" style="margin-bottom:10px">What the shop reads at 7am</div>
+      <div class="tr" id="tr"><div><b>—</b><span>No activity yet.</span></div></div>
+      <div class="hair" style="margin:14px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="lbl">Intent</span><span class="mono" id="intent" style="color:var(--acc2)">cold</span>
+      </div>
+      <div class="meter" style="margin-top:8px"><i id="ib" style="width:8%"></i></div>
+      <div id="outcome" style="margin-top:14px"></div>
+    </div>
+
+    <div class="glass pad solid" style="margin-top:14px">
+      <div class="lbl" style="margin-bottom:8px">Last 30 nights</div>
+      <table style="font-size:12.5px">
+        <tr><td style="border:0;padding:5px 0">Conversations after 6pm</td><td class="n" style="border:0;padding:5px 0;text-align:right">87</td></tr>
+        <tr><td style="border:0;padding:5px 0">Answered without the owner</td><td class="n" style="border:0;padding:5px 0;text-align:right;color:var(--good)">79</td></tr>
+        <tr><td style="border:0;padding:5px 0">Calls booked overnight</td><td class="n" style="border:0;padding:5px 0;text-align:right;color:var(--acc2)">6</td></tr>
+        <tr><td style="border:0;padding:5px 0">Escalated to Nathan</td><td class="n" style="border:0;padding:5px 0;text-align:right">8</td></tr>
+      </table>
+      <p class="note" style="margin:9px 0 0">Illustrative.</p>
+    </div>
+  </div>
+</div>
+
+<div class="hair"></div>
+<p class="note">Demo build. Responses are scripted from a fixed knowledge base to show the shape of the thing —
+a client build runs on the shop's real numbers.</p>
+</div>
+
+</div>
+<script src="system.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let score = 8, turns = 0, booked = false, clk = 42;
+function fmtClk(){ clk += 2; const h=(23+Math.floor(clk/60))%24, m=clk%60;
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"); }
+
+const KB = [
+ {k:["cost","price","much","budget","expensive","afford","$"], w:22, a:
+  "Straight answer: our builds start at $150,000 and most land between $180,000 and $280,000 depending on drivetrain and interior.\n\nThe three things that move it most are the engine package, whether the body needs metal let in, and how far you go on the cabin.\n\nI can send you the full breakdown — \"What a $150k build actually buys you in 2026\" — it's 18 pages of real line items. Want it?",
+  q:["Send the breakdown","How long does a build take?","What's the deposit?"]},
+ {k:["long","time","timeline","months","wait","lead","slot","queue","when"], w:18, a:
+  "Two numbers you need:\n\n• Wait for a slot — about 5 months right now.\n• Build itself — 12 to 24 months, typically 14 for a frame-off.\n\nParts lead times have gone from days to weeks across this industry, sometimes two months on specific trim. We tell you in your build log the week we find out, not at handover.",
+  q:["What's the deposit?","Can I see a build in progress?","I'm ready to start"]},
+ {k:["deposit","pay","payment","finance","instal","upfront","schedule","billing"], w:24, a:
+  "20% deposit to secure the slot, then five milestone payments tied to completed stages — teardown, metalwork, paint, assembly, delivery.\n\nYou never pay against a date. You pay when a stage is signed off and photographed in your portal.\n\nIf a shop wants 50% upfront with no milestone schedule, that's worth asking hard questions about. We built ours the opposite way on purpose.",
+  q:["Show me the portal","I'm ready to start","What's not included?"]},
+ {k:["warranty","guarantee","cover","insured","insurance","after"], w:14, a:
+  "12-month workmanship warranty from the day you accept the car, and component warranties passed through at manufacturer terms — the crate engine carries its own 3-year/36,000.\n\nWhile the car's with us it's insured at agreed value, and we'll send you the certificate before it ships.",
+  q:["What's the deposit?","Can I visit the shop?"]},
+ {k:["ship","transport","where","located","far","state","country","international","australia","uk"], w:12, a:
+  "We're in Austin, Texas, and roughly two-thirds of our builds come from out of state. Enclosed transport runs about $1,800–$3,400 a leg domestically and we book it for you.\n\nWe've delivered to Australia, the UK and the UAE — international adds freight, duty and about six weeks.",
+  q:["Can I visit the shop?","How much does a build cost?"]},
+ {k:["visit","see","tour","come","shop","person","facility"], w:16, a:
+  "Yes — and we'd rather you did. Tuesdays and Thursdays, by appointment, so there's someone free to walk you around rather than shouting over a grinder.\n\nIf you can't get here, every client gets a private build log with weekly photos and hours logged. Most out-of-state owners watch the whole build from their phone.",
+  q:["Show me the portal","I'm ready to start"]},
+ {k:["who","nathan","fabric","work","team","staff","outsource","subcontract"], w:10, a:
+  "Nathan owns the shop and does the fabrication and final assembly himself — that's deliberate, and it's why we only take three to six cars a year.\n\nPaint is in-house. Upholstery goes to a trimmer we've used for eleven years. Nothing else leaves the building.",
+  q:["How much does a build cost?","Can I visit the shop?"]},
+ {k:["bronco","mustang","camaro","chevelle","defender","land cruiser","c10","porsche","f100","build","platform","do you"], w:12, a:
+  "Early Broncos and first-gen Mustangs are the bulk of what we do, plus C10s and the occasional Land Cruiser.\n\nIf it's steel, pre-1980 and you want it to drive like a modern car, it's in scope. If it's a full one-off coachbuilt body, it isn't — and we'll tell you who does that properly.",
+  q:["How much does a build cost?","How long does a build take?"]},
+ {k:["not included","exclude","extra","hidden","surprise","change order","overrun"], w:14, a:
+  "Not included: transport, the donor car itself, registration and titling, and anything you change after contract.\n\nChanges get a numbered change order with the cost and the schedule impact in writing, and we don't start it until you approve it. That's the mechanism that stops a $200k build quietly becoming a $260k build.",
+  q:["What's the deposit?","I'm ready to start"]},
+ {k:["portal","log","photos","updates","progress","track"], w:16, a:
+  "Every build gets a private page: weekly photos, hours logged, milestone tracker, every document, and the running cost against contract.\n\nIt's the single thing owners say they'd miss most. It also means you're not calling Nathan on a Saturday to ask where your car is.",
+  q:["I'm ready to start","What's the deposit?"]},
+ {k:["ready","start","book","call","talk","speak","slot","begin","yes"], w:34, a:
+  "Good. Nathan keeps three slots a week for build calls — 45 minutes, screen share, we go through your car properly.\n\nDrop your email and I'll hold Tuesday 9:30am CST. You'll get the cost breakdown and two reference builds in your band before the call, so we're not spending it on basics.",
+  q:[], book:true},
+ {k:["breakdown","send","pdf","guide","report"], w:12, a:
+  "Sending it now — check your inbox in a minute or two.\n\nIt covers what the metal work actually costs, where the money goes on a drivetrain, and the three line items that blow up most budgets. No sales pitch in it.",
+  q:["I'm ready to start","How long does a build take?"]}
+];
+const FALLBACK = {a:"I don't want to guess on that one — Nathan will have a proper answer for you first thing.\n\nIn the meantime, the three things people usually ask next are cost, lead time and how the payments work. Want any of those?",
+  q:["How much does a build cost?","How long does a build take?","What's the deposit?"]};
+
+function match(t){
+  const s = t.toLowerCase();
+  let best = null, bs = 0;
+  KB.forEach(e=>{
+    const hits = e.k.filter(k=>s.includes(k)).length;
+    if(hits > bs){ bs = hits; best = e; }
+  });
+  return bs ? best : null;
+}
+function log(who, txt){
+  const d = document.createElement("div");
+  d.className = "m " + who;
+  d.textContent = txt;
+  $("msgs").appendChild(d);
+  $("msgs").scrollTop = 1e9;
+}
+function sys(txt){
+  const d = document.createElement("div");
+  d.className = "m sys"; d.textContent = txt;
+  $("msgs").appendChild(d); $("msgs").scrollTop = 1e9;
+}
+function trace(tag, txt){
+  const t = $("tr");
+  if(t.dataset.v !== "1"){ t.innerHTML=""; t.dataset.v="1"; }
+  t.innerHTML += `<div><b>${tag}</b><span>${txt}</span></div>`;
+}
+function setScore(n){
+  score = Math.max(0, Math.min(100, score + n));
+  $("ib").style.width = score + "%";
+  $("intent").textContent = score>=70?"hot — book it":score>=45?"warm":score>=22?"curious":"cold";
+  $("intent").style.color = score>=70?"var(--good)":score>=45?"var(--acc2)":"var(--mute)";
+  if(score>=70 && !booked){
+    $("outcome").innerHTML = `<div class="callout g"><b>Escalation rule fired.</b> Calendar link released,
+      cost breakdown queued, Nathan notified with the full transcript.</div>`;
+  } else if(score<22 && turns>2){
+    $("outcome").innerHTML = `<div class="callout">Low intent. Answered, PDF offered, no calendar link,
+      no notification. The owner never knows this happened — which is the point.</div>`;
+  }
+}
+function quick(list){
+  $("qr").innerHTML = list.map(q=>`<button class="chip" data-q="${q.replace(/"/g,"&quot;")}">${q}</button>`).join("");
+}
+function bot(entry){
+  const t = document.createElement("div");
+  t.className = "typing"; t.innerHTML = "<i></i><i></i><i></i>";
+  $("msgs").appendChild(t); $("msgs").scrollTop = 1e9;
+  setTimeout(()=>{
+    t.remove();
+    log("bot", entry.a);
+    quick(entry.q && entry.q.length ? entry.q : ["How much does a build cost?","Can I visit the shop?","I'm ready to start"]);
+    if(entry.book && !booked){
+      booked = true;
+      setTimeout(()=>{
+        sys("visitor left email · dale.whitmore@…");
+        log("bot","Held: Tuesday 25 Nov, 9:30am CST. Calendar invite sent.\n\nNathan will have your car's platform pulled up when he dials in. See you then.");
+        trace(fmtClk(),"BOOKED — Tue 25 Nov 9:30am · owner notified");
+        $("outcome").innerHTML = `<div class="callout g"><b>Call booked at 11:46pm.</b> The owner was asleep.
+          He'll see a calendar invite, a transcript and a qualified lead before his first coffee.</div>`;
+      }, 1400);
+    }
+  }, 620 + Math.random()*420);
+}
+function ask(txt){
+  if(!txt.trim()) return;
+  log("you", txt);
+  turns++;
+  const m = match(txt);
+  trace(fmtClk(), m ? "intent: " + m.k[0] : "intent: unmatched → honest deflect");
+  setScore(m ? m.w : -4);
+  bot(m || FALLBACK);
+  $("inp").value = "";
+}
+$("send").onclick = ()=>ask($("inp").value);
+$("inp").addEventListener("keydown", e=>{ if(e.key==="Enter") ask($("inp").value); });
+document.addEventListener("click", e=>{ const c = e.target.closest("[data-q]"); if(c) ask(c.dataset.q); });
+
+bot({a:"Evening — you've got the Revenant build desk. Nathan's off the floor until 7am, but I can answer most things properly in the meantime.\n\nWhat are you thinking about building?",
+     q:["How much does a build cost?","How long does a build take?","Do you build Broncos?","Can I visit the shop?"]});
+setScore(0);
+</script>
+</body>
+</html>

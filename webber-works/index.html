@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webber — The Commission Engine</title>
+<meta name="description" content="A selling system for shops that build six-figure cars. The buyer configures his own commission, qualifies himself, and watches the build happen. Live in twenty-one days or you take ten per cent off for every week I am late.">
+<meta name="theme-color" content="#08090c">
+<meta property="og:title" content="Webber — The Commission Engine">
+<meta property="og:description" content="You are not buying a website. You are buying the part that does the selling.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://webber.works/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090c'/%3E%3Cpath d='M6 10l3.4 12L16 12l6.6 10L26 10' fill='none' stroke='%23ff8a3d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<style>
+/* ============================================================
+   WEBBER.WORKS — the agency's own site
+   Interface language shared with the demo suite at /systems/.
+   Motion channels that never fight:
+     assemble -> transform: translateY()      (scroll-progress, reversible)
+     magnet   -> translate: var(--tx) var(--ty)
+     idle     -> rotate: / scale:
+   ============================================================ */
+:root{
+  --void:#060709; --bg:#08090c; --bg2:#0b0d11;
+  --ink:#f2f4f7;        /* 17.4:1 on --bg */
+  --mute:#9fa8b4;       /*  8.3:1 on --bg — body copy */
+  --dim:#767f8c;        /*  4.9:1 on --bg — small meta, still clears 4.5 */
+  --faint:#4d555f;      /* decoration only, never text that must be read */
+  --e1:#ff5e1a; --e2:#ffb347; --e3:#ff8a3d;
+  --ember:linear-gradient(135deg,var(--e1),var(--e2));
+  --good:#45d67a;
+  --g-bg:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.016) 58%,rgba(255,255,255,.028));
+  --g-br:rgba(255,255,255,.085);
+  --g-sh:0 1px 0 rgba(255,255,255,.05) inset,0 20px 50px -20px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.4);
+  --ui:'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --disp:'Instrument Serif',Georgia,serif;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px; --r2:20px; --r3:28px;
+  --ease:cubic-bezier(.19,1,.22,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--void)}
+html{scroll-behavior:smooth}
+body{
+  color:var(--ink); font:400 16px/1.62 var(--ui);
+  font-feature-settings:'ss01','cv11';
+  -webkit-font-smoothing:antialiased; letter-spacing:-.005em;
+  overflow-x:clip;
+}
+::selection{background:rgba(255,94,26,.32)}
+a{color:var(--e2);text-decoration:none}
+img,svg,canvas{display:block;max-width:100%}
+[hidden]{display:none!important}
+
+/* ---------- AMBIENT: gradient + glow that moves (rule 8) ---------- */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.amb .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.amb .b1{width:62vw;height:62vw;left:-18vw;top:-22vw;
+  background:radial-gradient(circle,rgba(255,94,26,.30),transparent 68%)}
+.amb .b2{width:54vw;height:54vw;right:-16vw;top:16vh;
+  background:radial-gradient(circle,rgba(95,168,255,.16),transparent 68%)}
+.amb .b3{width:48vw;height:48vw;left:22vw;bottom:-26vw;
+  background:radial-gradient(circle,rgba(255,179,71,.14),transparent 70%)}
+.amb .grid{position:absolute;inset:-20% 0;opacity:.5;will-change:transform;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 120% 60% at 50% 0%,#000 20%,transparent 78%)}
+.amb .noise{position:absolute;inset:0;opacity:.2;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.amb .vig{position:absolute;inset:0;
+  background:radial-gradient(ellipse 100% 80% at 50% 38%,transparent 42%,rgba(3,4,6,.74) 100%)}
+
+/* ---------- SPLASH: the logo, alone, first (rule 1) ---------- */
+#splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--void);
+  transition:opacity .7s var(--ease),visibility .7s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sg{position:absolute;width:70vw;height:70vw;max-width:760px;max-height:760px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,94,26,.17),transparent 66%);filter:blur(60px);
+  animation:sgb 5.2s ease-in-out infinite}
+@keyframes sgb{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+#splash .mk{position:relative;text-align:center;padding:0 24px}
+#splash .wm{font-family:var(--disp);font-size:clamp(50px,13vw,148px);line-height:.92;letter-spacing:.055em;
+  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;transform:translateY(16px);animation:wmIn .95s var(--ease) .16s forwards}
+@keyframes wmIn{to{opacity:1;transform:none}}
+#splash .ln{height:1px;margin:20px auto 0;width:0;background:linear-gradient(90deg,transparent,var(--e3),transparent);
+  animation:lnIn .95s var(--ease) .5s forwards}
+@keyframes lnIn{to{width:min(360px,74vw)}}
+#splash .tg{margin-top:17px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);
+  opacity:0;animation:wmIn .9s var(--ease) .72s forwards}
+#splash .sk{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:10.5px;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--faint);
+  opacity:0;animation:wmIn .8s var(--ease) 1.5s forwards}
+body.lock{overflow:hidden}
+
+/* ---------- LAYOUT ---------- */
+.shell{position:relative;z-index:1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.wrap.narrow{max-width:880px}
+section{position:relative;padding:clamp(80px,11vw,146px) 0}
+section+section{padding-top:0}
+
+/* ---------- NAV ---------- */
+header.nav{position:sticky;top:0;z-index:90;padding:12px 0;
+  background:linear-gradient(180deg,rgba(6,7,9,.92),rgba(6,7,9,.55) 70%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header.nav .in{display:flex;align-items:center;gap:20px}
+header.nav .bm{font-family:var(--disp);font-size:21px;letter-spacing:.2em;
+  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.nav nav{margin-left:auto;display:flex;align-items:center;gap:7px}
+header.nav nav a{font-size:13px;font-weight:500;color:var(--mute);padding:9px 13px;border-radius:10px;
+  transition:.22s var(--ease)}
+header.nav nav a:hover{color:var(--ink);background:rgba(255,255,255,.055)}
+@media(max-width:780px){header.nav nav a.hid{display:none}}
+
+/* ---------- TYPE ---------- */
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.08}
+h1{font-size:clamp(38px,6.6vw,86px);letter-spacing:-.04em}
+h2{font-size:clamp(28px,4vw,52px);letter-spacing:-.034em}
+h3{font-size:clamp(19px,1.6vw,23px);letter-spacing:-.022em}
+p{margin:0 0 13px}
+.ser{font-family:var(--disp);font-weight:400;letter-spacing:-.012em}
+.ser.it{font-style:italic}
+.grad{background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbl{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.lbl.e{color:var(--e2)}
+.lede{font-size:clamp(17px,1.65vw,20px);line-height:1.6;color:var(--mute);max-width:64ch}
+.mute{color:var(--mute)}.dim{color:var(--dim)}
+.sm{font-size:14px}.xs{font-size:12.5px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font-size:13px;line-height:1.56;color:var(--dim)}
+strong{color:var(--ink);font-weight:600}
+.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13) 18%,rgba(255,255,255,.13) 82%,transparent)}
+
+/* ---------- ASSEMBLY (rule 3): pure function of scroll, reversible, no blur ---- */
+.asm>.w{display:inline-block;opacity:0;transform:translateY(.46em);will-change:transform,opacity}
+.av{opacity:0;transform:translateY(26px);will-change:transform,opacity}
+
+/* ---------- GLASS + MAGNET (rule 5) ---------- */
+.glass{position:relative;border-radius:var(--r2);background:var(--g-bg);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--g-br);box-shadow:var(--g-sh)}
+.glass:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);opacity:.65;pointer-events:none}
+.pad{padding:26px 28px}
+.pad.l{padding:34px 36px}
+.mag{--tx:0px;--ty:0px;--prox:0;translate:var(--tx) var(--ty);
+  transition:translate .45s var(--ease),border-color .3s,box-shadow .4s;will-change:translate}
+.mag:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),
+    rgba(255,138,61,calc(.18*var(--prox))),transparent 62%);
+  opacity:var(--prox);transition:opacity .35s}
+.mag[data-prox-on]{border-color:rgba(255,138,61,calc(.085 + .34*var(--prox)))}
+[data-idle]{will-change:rotate,scale}
+
+/* ---------- BUTTONS ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font:600 14.5px/1 var(--ui);padding:15px 24px;border-radius:13px;cursor:pointer;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);color:var(--ink);
+  background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  transition:.22s var(--ease);-webkit-tap-highlight-color:transparent}
+.btn:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px);
+  background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.btn:active{transform:translateY(0) scale(.986)}
+.btn:focus-visible{outline:2px solid var(--e2);outline-offset:3px}
+.btn:before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+  transform:skewX(-18deg);transition:left .6s var(--ease)}
+.btn:hover:before{left:150%}
+.btn.pri{background:var(--ember);border-color:transparent;color:#1a0b03;font-weight:700;
+  box-shadow:0 6px 24px -8px rgba(255,94,26,.9),0 1px 0 rgba(255,255,255,.3) inset}
+.btn.pri:hover{box-shadow:0 11px 32px -8px rgba(255,94,26,1),0 1px 0 rgba(255,255,255,.4) inset}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- HERO ---------- */
+#hero{padding-top:clamp(26px,4vw,52px)}
+.hgrid{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:1000px){.hgrid{grid-template-columns:1fr;gap:30px}}
+#hero h1{margin:18px 0 0;max-width:15ch}
+#hero .lede{margin-top:24px}
+.hmeta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.028);
+  padding:8px 14px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--e2);font-family:var(--mono);font-weight:500}
+.dotg{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 9px var(--good)}
+
+/* ---------- 3D STAGE ---------- */
+.stage{position:relative;aspect-ratio:1/1;max-height:min(62vh,580px);border-radius:var(--r3);overflow:hidden;
+  background:radial-gradient(120% 100% at 50% 116%,#222936 0%,#121620 46%,#090b0f 100%);
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 40px 90px -40px #000}
+.stage .bl{position:absolute;inset:0;z-index:0;opacity:.46;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 50% 108%,#000 12%,transparent 70%)}
+.stage .pool{position:absolute;left:50%;bottom:-16%;width:76%;height:34%;transform:translateX(-50%);
+  z-index:0;border-radius:50%;background:radial-gradient(circle,rgba(255,94,26,.5),transparent 68%);
+  filter:blur(26px);animation:sgb 6.5s ease-in-out infinite}
+.stage .r3d{position:absolute;inset:0;z-index:2}
+.stage .r3d canvas{width:100%;height:100%;cursor:grab}
+.stage .r3d canvas:active{cursor:grabbing}
+/* --mute, not --dim: the stage's own gradient is lighter than the page floor,
+   so --dim measures 3.6:1 here and fails rule 6. --mute holds ~6:1. */
+.stage .hint{position:absolute;left:0;right:0;bottom:15px;z-index:3;text-align:center;font-size:10.5px;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--mute);pointer-events:none;
+  transition:opacity .5s}
+.stage.grabbed .hint{opacity:0}
+.stage .fb{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:30px}
+.stage .fb svg{width:min(84%,440px);height:auto;overflow:visible}
+.stage .fb .cl{fill:none;stroke:var(--e3);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 6px 22px rgba(255,94,26,.55))}
+.stage .fb .wh{fill:none;stroke:var(--e2);stroke-width:1.7}
+.stage .fbnote{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-size:10.5px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.stage.lit .fb{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.sw{width:30px;height:30px;border-radius:9px;cursor:pointer;border:1px solid rgba(255,255,255,.18);
+  transition:.22s var(--ease);padding:0;-webkit-tap-highlight-color:transparent}
+.sw:hover{transform:translateY(-2px) scale(1.07)}
+.sw:focus-visible{outline:2px solid var(--e2);outline-offset:3px}
+.sw.on{box-shadow:0 0 0 2px var(--e2),0 7px 20px -6px rgba(255,94,26,.8);transform:translateY(-2px)}
+
+/* ---------- STAT ROW (rule 4: numbers count) ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+@media(max-width:880px){.stats{grid-template-columns:repeat(2,1fr)}}
+.st{padding:24px 22px}
+.st .v{font-family:var(--disp);font-size:clamp(34px,4.2vw,54px);line-height:1;letter-spacing:-.028em;
+  font-variant-numeric:tabular-nums;display:block}
+.st .v sup{font-size:.44em;vertical-align:super;letter-spacing:0}
+.st .k{margin-top:11px;font-size:13px;color:var(--mute);line-height:1.5}
+
+/* ---------- MECHANISMS ---------- */
+.mech{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+@media(max-width:1000px){.mech{grid-template-columns:1fr}}
+.mc{display:flex;flex-direction:column;overflow:hidden}
+.mc .art{height:150px;position:relative;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(120% 100% at 50% 118%,#232a36 0%,#121620 48%,#0a0c10 100%);
+  border-bottom:1px solid rgba(255,255,255,.06)}
+.mc .art:before{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:26px 26px;mask-image:radial-gradient(circle at 50% 110%,#000 10%,transparent 72%)}
+.mc .art:after{content:"";position:absolute;left:50%;bottom:-54px;width:200px;height:116px;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,94,26,.55),transparent 68%);filter:blur(22px);
+  opacity:calc(.42 + .58*var(--prox,0));transition:opacity .4s}
+.mc .art svg{width:62px;height:62px;position:relative;z-index:2;
+  filter:drop-shadow(0 6px 18px rgba(255,94,26,.5))}
+.mc .bd{padding:24px 25px 26px;display:flex;flex-direction:column;flex:1}
+.mc .no{font-family:var(--mono);font-size:10.5px;color:var(--e2);letter-spacing:.14em;margin-bottom:9px}
+.mc p{font-size:14.5px;color:var(--mute);line-height:1.62;flex:1;margin:9px 0 0}
+.mc .out{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);
+  font-size:13.5px;color:var(--ink);line-height:1.5}
+.mc .out b{color:var(--e2)}
+
+/* ---------- TIERS ---------- */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;align-items:start}
+@media(max-width:1040px){.tiers{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}}
+.tr{display:flex;flex-direction:column;padding:30px 28px}
+.tr.pick{border-color:rgba(255,138,61,.42);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 30px 70px -28px rgba(255,94,26,.3),0 20px 50px -20px #000}
+.tr .bg{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--e2);border:1px solid rgba(255,179,71,.34);background:rgba(255,179,71,.1);
+  padding:5px 10px;border-radius:7px;margin-bottom:15px}
+.tr h3{font-family:var(--disp);font-weight:400;font-size:25px;letter-spacing:-.01em}
+.tr .pr{font-family:var(--disp);font-size:48px;line-height:1;letter-spacing:-.03em;margin:13px 0 0;
+  font-variant-numeric:tabular-nums}
+.tr .who{font-size:13.5px;color:var(--dim);margin-top:12px;line-height:1.5;min-height:3em}
+.tr ul{list-style:none;margin:20px 0 0;padding:0;flex:1}
+.tr li{position:relative;padding:11px 0 11px 20px;font-size:14px;color:var(--mute);line-height:1.55;
+  border-bottom:1px solid rgba(255,255,255,.055)}
+.tr li:last-child{border-bottom:0}
+.tr li:before{content:"";position:absolute;left:2px;top:19px;width:6px;height:6px;border-radius:2px;
+  background:var(--e3);opacity:.6}
+.tr li b{color:var(--ink)}
+.tr .btn{margin-top:22px}
+
+/* ---------- GUARANTEES ---------- */
+.gl{margin-top:40px}
+.gt{display:grid;grid-template-columns:62px 1fr;gap:24px;padding:28px 0;
+  border-top:1px solid rgba(255,255,255,.085);align-items:start}
+.gt .no{font-family:var(--disp);font-size:27px;color:var(--e2);line-height:1}
+.gt .t{font-size:clamp(17px,1.7vw,21px);line-height:1.5;color:var(--ink)}
+.gt .t span{color:var(--mute)}
+@media(max-width:620px){.gt{grid-template-columns:40px 1fr;gap:15px}}
+
+/* ---------- SPLIT / NOT ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+@media(max-width:940px){.two{grid-template-columns:1fr}}
+.asks{list-style:none;margin:30px 0 0;padding:0;counter-reset:a}
+.asks li{counter-increment:a;position:relative;padding:17px 0 17px 50px;color:var(--mute);
+  border-top:1px solid rgba(255,255,255,.07);font-size:15px;line-height:1.6}
+.asks li:before{content:counter(a,decimal-leading-zero);position:absolute;left:0;top:17px;
+  font-family:var(--mono);font-size:11.5px;color:var(--e2);width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;border:1px solid rgba(255,179,71,.28);background:rgba(255,179,71,.09)}
+
+/* ---------- CLOSE ---------- */
+#start .box{padding:clamp(32px,5vw,58px);text-align:center;overflow:hidden}
+#start h2{max-width:22ch;margin:16px auto 0}
+#start .lede{margin:22px auto 0;text-align:center}
+#start .cta{justify-content:center;margin-top:30px}
+
+/* ---------- FOOTER ---------- */
+footer{padding:46px 0 60px;border-top:1px solid rgba(255,255,255,.07);margin-top:clamp(70px,9vw,110px)}
+footer .in{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer .bm{font-family:var(--disp);font-size:19px;letter-spacing:.2em;
+  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
+footer .sp{flex:1}
+footer a{color:var(--mute);font-size:13.5px}
+footer a:hover{color:var(--ink)}
+footer .lg{font-size:12.5px;color:var(--dim)}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .amb .blob{display:none}
+  .asm>.w,.av{opacity:1!important;transform:none!important}
+  #splash{display:none}
+}
+@media(max-width:620px){
+  .wrap{padding:0 16px}
+  .pad,.pad.l{padding:20px 18px}
+  .tr{padding:24px 20px}
+}
+</style>
+</head>
+<body class="lock">
+
+<!-- ========== 1 · THE LOGO, ALONE, FIRST ========== -->
+<div id="splash" role="presentation">
+  <div class="sg"></div>
+  <div class="mk">
+    <div class="wm">WEBBER</div>
+    <div class="ln"></div>
+    <div class="tg">The part that does the selling</div>
+  </div>
+  <div class="sk">Tap or scroll to continue</div>
+</div>
+
+<div class="amb" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grid" id="pgrid"></div><div class="noise"></div><div class="vig"></div>
+</div>
+
+<div class="shell">
+
+<header class="nav"><div class="wrap in">
+  <a class="bm" href="#hero" aria-label="Webber — home">WEBBER</a>
+  <nav>
+    <a class="hid" href="#mech">The system</a>
+    <a class="hid" href="#price">Pricing</a>
+    <a href="systems/">Live demos</a>
+    <a href="offer.html">Proposal</a>
+  </nav>
+</div></header>
+
+<!-- ========== HERO ========== -->
+<section id="hero"><div class="wrap">
+  <div class="hgrid">
+    <div>
+      <div class="lbl e av">For shops that build six-figure cars</div>
+      <h1 class="asm" data-split>You are not buying a website.</h1>
+      <p class="lede av">You are buying the part that does the selling: a system that keeps the dreamers
+        off your phone, lets a buyer configure and see his car before he commits, and shows him the
+        build happening while he waits. The three-dimensional work is how it is delivered.
+        <strong>It is not the thing you are paying for.</strong></p>
+      <div class="hmeta av">
+        <span class="pill"><span class="dotg"></span> Live in <b>21</b> days, or you take 10% off per week</span>
+        <span class="pill">From <b>$6,500</b></span>
+      </div>
+      <div class="cta av" style="margin-top:28px">
+        <a class="btn pri" href="#start">Start a commission engine</a>
+        <a class="btn" href="systems/">Open the live demos →</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage mag" id="stage" data-mag-r="400" data-mag-pull="5" data-idle=".5" data-idle-mode="breathe">
+        <div class="bl"></div><div class="pool"></div>
+        <!-- real HTML/SVG renders first; WebGL replaces it on intersection (rule 7) -->
+        <div class="fb" id="fb">
+          <svg viewBox="0 0 440 170" role="img" aria-label="Line drawing of a classic restomod coupe">
+            <g data-idle="1.1">
+              <path class="cl" d="M18 122h404"/>
+              <path class="cl" d="M44 122c-6-30 4-44 16-48 24-8 44-30 62-36 24-8 76-9 104 0 22 7 44 24 64 32 18 7 38 10 48 18 8 7 10 22 6 34"/>
+              <path class="cl" d="M118 44c22-7 68-8 96 0 16 5 32 16 44 23-44 6-140 6-180 2 12-9 26-20 40-25z"/>
+              <path class="cl" d="M196 41v28"/>
+              <path class="cl" d="M62 96h58M300 96h66"/>
+              <circle class="wh" cx="124" cy="122" r="25"/><circle class="wh" cx="124" cy="122" r="10"/>
+              <circle class="wh" cx="312" cy="122" r="25"/><circle class="wh" cx="312" cy="122" r="10"/>
+            </g>
+          </svg>
+          <div class="fbnote">Interactive render loads on wider screens</div>
+        </div>
+        <div class="r3d" id="r3d" data-r3d data-model="chevrolet-malibu-65.glb"
+             data-color="#8d2f22" data-finish="metallic" data-az="-0.72" data-dist="10.9"></div>
+        <div class="hint" id="hint">Drag to turn · pick a colour below</div>
+      </div>
+      <div class="swatches" id="sw">
+        <button class="sw on" data-c="#8d2f22" style="background:#8d2f22" aria-label="Oxblood" title="Oxblood"></button>
+        <button class="sw" data-c="#14233c" style="background:#14233c" aria-label="Midnight" title="Midnight"></button>
+        <button class="sw" data-c="#1d4034" style="background:#1d4034" aria-label="British racing green" title="British racing green"></button>
+        <button class="sw" data-c="#b8842a" style="background:#b8842a" aria-label="Bronze" title="Bronze"></button>
+        <button class="sw" data-c="#cfd3d6" style="background:#cfd3d6" aria-label="Silver" title="Silver"></button>
+        <button class="sw" data-c="#141619" style="background:#141619" aria-label="Graphite" title="Graphite"></button>
+      </div>
+      <p class="note" style="text-align:center;margin-top:13px">A stand-in platform from our own library.
+        Your client's build gets his own.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== THE COST OF THE PHONE ========== -->
+<section id="cost"><div class="wrap">
+  <div class="lbl e av">What the phone is costing you</div>
+  <h2 class="asm ser" data-split>Twenty full working weeks, answering people who were never going to buy.</h2>
+  <p class="lede av" style="margin-top:22px">You already know which calls those are. You take them anyway,
+    because the one in thirty is real and you cannot tell which one until you have spent the hour.
+    <strong>That hour has a rate, and you are paying it.</strong></p>
+
+  <div class="stats">
+    <div class="st glass mag av"><span class="v grad" data-count="780">780</span>
+      <span class="k">Hours a year lost to tyre-kicker leads — about twenty full working weeks.</span></div>
+    <div class="st glass mag av"><span class="v grad"><sup>$</sup><span data-count="132">132</span></span>
+      <span class="k">Average shop rate for independent restoration work, per hour.</span></div>
+    <div class="st glass mag av"><span class="v grad"><sup>$</sup><span data-count="34000" data-fmt="k">34,000</span></span>
+      <span class="k">Recovered from just five hours a week back — $660 a week of capacity.</span></div>
+    <div class="st glass mag av"><span class="v grad"><span data-count="9">9</span><sup>%</sup></span>
+      <span class="k">More options selected per vehicle when the buyer configures it himself.</span></div>
+  </div>
+  <p class="note av" style="margin-top:20px">Shop-rate and lost-hour figures from the Webber offer
+    architecture; the 9% option-take and 66% engagement lift are Audi's own measured results on
+    self-configuration. Every number here is a model, not a promise.</p>
+</div></section>
+
+<!-- ========== THREE MECHANISMS ========== -->
+<section id="mech"><div class="wrap">
+  <div class="lbl e av">What it actually does</div>
+  <h2 class="asm ser" data-split>Three mechanisms, one system.</h2>
+
+  <div class="mech">
+    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" data-idle="1.4">
+        <path d="M5 29h38M10 29l5-11h18l5 11"/><circle cx="16" cy="33" r="4.2"/><circle cx="32" cy="33" r="4.2"/>
+        <path d="M20 18v-5M28 18v-5" stroke="#ffb347"/></svg></div>
+      <div class="bd">
+        <div class="no">01</div>
+        <h3>The Build Configurator</h3>
+        <p>He picks the platform, then works through six option groups — drivetrain, stance, wheels,
+          finish, interior, modern comforts — watching the car change and an indicative band move with
+          it. He leaves with a branded specification sheet. You receive the full configuration, the
+          band and his contact details.</p>
+        <div class="out">Nine per cent more option take on a $200,000 commission is roughly
+          <b>$18,000</b> on a car you were already building.</div>
+      </div>
+    </div>
+
+    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" data-idle="1.2">
+        <rect x="10" y="7" width="28" height="34" rx="3"/><path d="M17 17h14M17 24h14M17 31h8" stroke="#ffb347"/>
+        <circle cx="34" cy="34" r="7.5" fill="#0a0c10"/><path d="M30.6 34l2.4 2.4 4.4-4.6" stroke="#45d67a"/></svg></div>
+      <div class="bd">
+        <div class="no">02</div>
+        <h3>The Commission Application</h3>
+        <p>What replaces “Contact Us”. Six questions, then routing. A qualified buyer books your
+          calendar himself with his budget band already on the screen. Anyone under your minimum never
+          reaches the phone — he receives an honest price-anchor document and a note on where your
+          builds start.</p>
+        <div class="out">You are not blocking customers. <b>You are blocking the ones who were never
+          customers</b> — and sending them away better informed than they arrived.</div>
+      </div>
+    </div>
+
+    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
+      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" data-idle="1.1">
+        <rect x="6" y="10" width="36" height="28" rx="3.5"/><path d="M6 19h36"/>
+        <circle cx="16" cy="29" r="4.2" stroke="#ffb347"/><path d="M25 27h12M25 33h8" stroke="#ffb347"/></svg></div>
+      <div class="bd">
+        <div class="no">03</div>
+        <h3>The Build-Log Portal</h3>
+        <p>A private page per project: photographic timeline, milestone tracker, documents, and what
+          happens next. You drop the week's photographs in and type one line. He gets the digest.
+          Deliberately thin — this is not a shop management system, and the boundaries below say why.</p>
+        <div class="out"><b>The Friday afternoon call stops happening.</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta av" style="margin-top:34px">
+    <a class="btn" href="systems/">All nine components, as working demos →</a>
+  </div>
+</div></section>
+
+<!-- ========== PRICING ========== -->
+<section id="price"><div class="wrap">
+  <div class="lbl e av">Pricing</div>
+  <h2 class="asm ser" data-split>Three ways to buy it.</h2>
+
+  <div class="tiers">
+    <div class="tr glass mag av">
+      <h3>The Showroom</h3>
+      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="3500">3,500</span></div>
+      <div class="who">Shops not yet doing six-figure builds.</div>
+      <ul>
+        <li>Five pages, built on build-log architecture rather than as a portfolio grid</li>
+        <li>One hero 3D scroll sequence</li>
+        <li>The Commission Application with full routing, plus the price-anchor document</li>
+        <li>Google Business Profile build-out and review automation</li>
+        <li>Core Web Vitals warranty with a Lighthouse report at handover</li>
+        <li>Three build pages seeded · thirty days of revisions</li>
+        <li><em>No configurator. That absence is the upgrade path.</em></li>
+      </ul>
+      <a class="btn" href="#start">Start here</a>
+    </div>
+
+    <div class="tr glass mag pick av">
+      <span class="bg">Recommended</span>
+      <h3>The Commission Engine</h3>
+      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="6500">6,500</span></div>
+      <div class="who">A shop taking three to six cars a year at six figures each.</div>
+      <ul>
+        <li>Everything in the Showroom</li>
+        <li><b>The Build Configurator</b> — one platform, up to six option categories, indicative banding</li>
+        <li>Specification capture, so every configuration arrives as a lead with a budget attached</li>
+        <li><b>The Build-Log Portal</b> — up to five active projects, weekly digest automation</li>
+        <li>The proposal generator, with configured renders</li>
+        <li>After-hours responder trained on your process, lead times and minimum build value</li>
+        <li>Eight build pages seeded · sixty days of revisions</li>
+        <li><b>First sixty days of the Build Log retainer included</b>, then $3,500/month unless cancelled</li>
+      </ul>
+      <a class="btn pri" href="#start">Start a commission engine</a>
+    </div>
+
+    <div class="tr glass mag av">
+      <h3>The Marque</h3>
+      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="12500">12,500</span></div>
+      <div class="who">Established shops with a deep back catalogue and more than one platform.</div>
+      <ul>
+        <li>Everything in the Commission Engine</li>
+        <li><b>Three platforms</b> in the configurator</li>
+        <li>Unlimited portal projects</li>
+        <li><b>A render library</b> — twelve renders across configured specifications</li>
+        <li>Milestone-billing transparency page and documented build-process page</li>
+        <li>Collector email capture with a five-part nurture sequence</li>
+        <li>Twenty build pages migrated and optimised</li>
+        <li>Ninety days of revisions, plus a quarterly strategy call</li>
+      </ul>
+      <a class="btn" href="#start">Talk about the Marque</a>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="glass pad mag av">
+      <div class="lbl e" style="margin-bottom:11px">Payment — standard</div>
+      <p class="sm mute" style="margin:0"><strong>60% on signature, 40% on launch approval.</strong>
+        Higher than the usual 30–50%, for a specific reason: the three-dimensional assets are produced
+        and paid for before anything appears on your screen.</p>
+    </div>
+    <div class="glass pad mag av">
+      <div class="lbl e" style="margin-bottom:11px">Payment — alternative</div>
+      <p class="sm mute" style="margin:0"><strong>50% on signature, 25% on approval of the design
+        direction, 25% at launch.</strong> Sits inside the market norm and gives you a checkpoint
+        before the larger half is spent. Say the word and we use this one.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== GUARANTEES ========== -->
+<section id="gtee"><div class="wrap narrow">
+  <div class="lbl e av">Risk</div>
+  <h2 class="asm ser" data-split>Three guarantees — and all three are mine to keep.</h2>
+
+  <div class="gl">
+    <div class="gt av"><div class="no">01</div>
+      <div class="t">Live twenty-one days from the day I receive your assets —
+        <span>or you take ten per cent off for every week I am late.</span></div></div>
+    <div class="gt av"><div class="no">02</div>
+      <div class="t">It passes a mobile Core Web Vitals assessment at handover, verified by Lighthouse —
+        <span>or the balance is not due.</span></div></div>
+    <div class="gt av"><div class="no">03</div>
+      <div class="t">If the configurator does not produce a single completed specification inquiry
+        within sixty days of launch —
+        <span>I rebuild the funnel, intake, copy and traffic path, at no charge.</span></div></div>
+    <div class="hr"></div>
+  </div>
+
+  <div class="glass pad l mag av" style="margin-top:30px">
+    <h3 class="ser" style="font-weight:400">What I will not guarantee</h3>
+    <p class="mute sm" style="margin-top:13px">How many cars you sell. Your close rate depends on your
+      reputation, your pricing, your region and your follow-up — none of which I control. Anyone who
+      guarantees you a number of signed commissions is either guessing or about to go out of business.
+      <strong>What I guarantee is that my work functions, on my clock, to a measurable standard.</strong></p>
+  </div>
+</div></section>
+
+<!-- ========== BOUNDARIES ========== -->
+<section id="not"><div class="wrap narrow">
+  <div class="lbl e av">Boundaries</div>
+  <h2 class="asm ser" data-split>What this is not.</h2>
+  <p class="lede av" style="margin-top:22px">It is not a shop management system. Parts inventory,
+    technician time tracking, line-item authorisation, inspection findings, invoicing and internal
+    notes are a software product — months of work, permanent support obligations, and at the end of it
+    I am your IT department on a fixed fee. <strong>I will say no to that, and I would rather say it
+    now than in month four.</strong> The portal delivers the part your client actually sees, which is
+    the part that wins you the job.</p>
+  <p class="lede av">There are no unlimited revisions, unlimited variants, unlimited pages or unlimited
+    projects. Every one of those is an uncapped liability sitting behind a fixed fee, and the shops
+    that get hurt by them are the ones whose agency quietly stops answering.</p>
+</div></section>
+
+<!-- ========== SCHEDULE A ========== -->
+<section id="need"><div class="wrap narrow">
+  <div class="lbl e av">Schedule A</div>
+  <h2 class="asm ser" data-split>What I need from you to start the clock.</h2>
+  <ol class="asks">
+    <li class="av">Your real option list for one platform, and the indicative price bands that go with
+      it. If you cannot produce bands, we fix that first — I will not publish invented figures under
+      your name.</li>
+    <li class="av">Your minimum build value, and your honest answer on what share of callers can
+      actually commission one.</li>
+    <li class="av">Photographs of your own completed builds — ideally the teardown and mid-build
+      frames, not only the finished hero shots.</li>
+    <li class="av">Written confirmation that you hold the rights to every image, video and vehicle
+      likeness you send me.</li>
+    <li class="av">Access to your Google Business Profile, or the authority to claim it.</li>
+    <li class="av">One named person who can approve the design direction. One.</li>
+  </ol>
+  <p class="note av" style="margin-top:22px">The twenty-one day window starts when I have all six.
+    A delay in supplying them extends the window by the length of the delay and suspends the
+    late-delivery credit.</p>
+</div></section>
+
+<!-- ========== CLOSE ========== -->
+<section id="start"><div class="wrap narrow">
+  <div class="box glass mag av">
+    <div class="lbl e">The next step</div>
+    <h2 class="ser">Open the demos. Then decide whether it is a website.</h2>
+    <p class="lede">Nine working components, no logins, nothing that sends data anywhere. Click
+      through them, and if the configurator does what I say it does, the proposal is one page and
+      every number in it is on this site already.</p>
+    <div class="cta">
+      <a class="btn pri" href="systems/">Open the live demos</a>
+      <a class="btn" href="offer.html">Read the proposal</a>
+    </div>
+    <p class="note" style="margin-top:24px">Webber builds the selling system for restoration and
+      restomod shops. One shop per region at a time.</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap in">
+  <span class="bm">WEBBER</span>
+  <span class="lg">The part that does the selling</span>
+  <span class="sp"></span>
+  <a href="systems/">Live demos</a>
+  <a href="offer.html">Proposal</a>
+  <a href="#hero">Top</a>
+</div></footer>
+
+</div><!-- /shell -->
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+}}
+</script>
+
+<script>
+/* ============================================================
+   WEBBER.WORKS — motion engine
+   assemble -> transform | magnet -> translate: | idle -> rotate:/scale:
+   ============================================================ */
+(function(){
+  'use strict';
+  var W=window,D=document;
+  var reduce=W.matchMedia&&W.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var clamp=function(v){return v<0?0:v>1?1:v};
+  var smooth=function(v){v=clamp(v);return v*v*(3-2*v)};
+
+  /* ---------- 1 · splash: the logo gets the screen to itself ---------- */
+  (function(){
+    var sp=D.getElementById('splash');
+    if(!sp){D.body.classList.remove('lock');setTimeout(introFirstViewport,60);return}
+    var gone=false;
+    function go(){
+      if(gone)return; gone=true;
+      sp.classList.add('out');
+      D.body.classList.remove('lock');
+      /* the hero assembles as the logo clears — that hand-off is the opening shot */
+      introFirstViewport();
+      setTimeout(function(){sp.remove();sweep()},720);
+    }
+    if(reduce){go();return}
+    var t=setTimeout(go,2500);
+    ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){
+      W.addEventListener(e,function(){clearTimeout(t);go()},{once:true,passive:true});
+    });
+    /* failsafe: never trap the page behind the splash */
+    setTimeout(go,5200);
+  })();
+
+  /* ---------- 2 · split words for scroll assembly (rule 3) ---------- */
+  D.querySelectorAll('[data-split]').forEach(function(el){
+    var words=el.textContent.trim().split(/\s+/);
+    el.textContent='';
+    words.forEach(function(w,i){
+      var s=D.createElement('span');
+      s.className='w'; s.style.setProperty('--w',i);
+      s.textContent=w;
+      el.appendChild(s);
+      if(i<words.length-1) el.appendChild(D.createTextNode(' '));
+    });
+    el.classList.add('asm');
+  });
+
+  /* ---------- registries ---------- */
+  var ASM=[].slice.call(D.querySelectorAll('.asm')).map(function(el){
+        return {el:el,ws:[].slice.call(el.querySelectorAll('.w'))}; }),
+      AV =[].slice.call(D.querySelectorAll('.av')),
+      IDLE=[].slice.call(D.querySelectorAll('[data-idle]')).map(function(el,i){
+        return {el:el,amp:parseFloat(el.dataset.idle)||1,ph:(i*0.9)%6.283,
+                sp:0.00026+(i%5)*0.00005,breathe:el.dataset.idleMode==='breathe'}; }),
+      MAGS=[].slice.call(D.querySelectorAll('.mag')).map(function(el){
+        el.setAttribute('data-prox-on','');
+        return {el:el,r:parseFloat(el.dataset.magR)||300,
+                pull:parseFloat(el.dataset.magPull)||5,tx:0,ty:0,pr:0}; }),
+      PGRID=D.getElementById('pgrid');
+
+  /* ---------- 3 · assembly sweep: pure function of scroll, so it reverses ----
+     Elements are never left invisible once passed: t saturates at 1 and holds. */
+  /* Anything already on screen when the splash clears plays a one-shot intro and
+     is then held at full. Without this, a block sitting low in the first
+     viewport renders as a ghost until the visitor scrolls — which is exactly
+     what a primary CTA must never do. Below the fold, scroll assembly runs. */
+  function introFirstViewport(){
+    var vh=W.innerHeight, n=0;
+    ASM.forEach(function(a){
+      if(a.hold||a.el.getBoundingClientRect().top>vh*0.98) return;
+      a.hold=true;
+      a.ws.forEach(function(w,j){
+        w.style.transition='opacity .7s var(--ease) '+(j*52)+'ms,transform .7s var(--ease) '+(j*52)+'ms';
+        w.style.opacity='1'; w.style.transform='none';
+      });
+    });
+    AV.forEach(function(e){
+      if(e._hold||e.getBoundingClientRect().top>vh*0.98) return;
+      e._hold=true; n++;
+      e.style.transition='opacity .75s var(--ease) '+(110+n*70)+'ms,transform .75s var(--ease) '+(110+n*70)+'ms';
+      e.style.opacity='1'; e.style.transform='none';
+    });
+  }
+
+  function sweep(){
+    var vh=W.innerHeight;
+    for(var i=0;i<ASM.length;i++){
+      var a=ASM[i], r=a.el.getBoundingClientRect();
+      if(a.hold||r.bottom<-200||r.top>vh+200) continue;
+      var t=clamp(1-(r.top-vh*0.14)/(vh*0.70));
+      for(var j=0;j<a.ws.length;j++){
+        var wt=smooth((t-j*0.028)/0.52);
+        var s=a.ws[j].style;
+        s.opacity=wt.toFixed(3);
+        s.transform='translateY('+((1-wt)*0.46).toFixed(3)+'em)';
+      }
+    }
+    for(var k=0;k<AV.length;k++){
+      var e=AV[k], b=e.getBoundingClientRect();
+      if(e._hold||b.bottom<-200||b.top>vh+200) continue;
+      var p=smooth(1-(b.top-vh*0.12)/(vh*0.66));
+      e.style.opacity=p.toFixed(3);
+      e.style.transform='translateY('+((1-p)*26).toFixed(2)+'px)';
+    }
+    /* parallax layer group 2 (rule 2): the blueprint grid drifts against the page */
+    if(PGRID) PGRID.style.transform='translateY('+(W.scrollY*-0.085).toFixed(2)+'px)';
+  }
+
+  /* ---------- 4 · numbers always count (rule 4) ----------
+     The real value is already in the HTML, so a throttled tab never shows a zero. */
+  function runCounters(){
+    D.querySelectorAll('[data-count]').forEach(function(el){
+      var to=parseFloat(el.dataset.count);
+      if(isNaN(to)) return;
+      var fired=false;
+      function maybe(){
+        if(fired) return;
+        var r=el.getBoundingClientRect();
+        if(r.top>W.innerHeight*0.94||r.bottom<0) return;
+        fired=true;
+        var from=to*0.62, t0=performance.now(), dur=1150;
+        (function step(now){
+          var p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+          el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-US');
+          if(p<1) requestAnimationFrame(step);
+        })(t0);
+      }
+      el._c=maybe; maybe();
+    });
+  }
+  function pumpCounters(){
+    D.querySelectorAll('[data-count]').forEach(function(el){ if(el._c) el._c(); });
+  }
+
+  /* ---------- 5 · main loop: idle + magnetic, channels kept apart ---------- */
+  var BLOBS=[].slice.call(D.querySelectorAll('.amb .blob'));
+  var px=-9999,py=-9999,hasPointer=false,last=0;
+  W.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;hasPointer=true},{passive:true});
+  W.addEventListener('pointerleave',function(){hasPointer=false;px=py=-9999},{passive:true});
+
+  function frame(t){
+    if(!reduce&&t-last>28){
+      last=t;
+      for(var i=0;i<BLOBS.length;i++){
+        var s=0.000045+i*0.000021, ph=i*2.1;
+        BLOBS[i].style.transform='translate('+(Math.sin(t*s+ph)*7).toFixed(2)+'%,'+
+          (Math.cos(t*s*0.78+ph)*5.5).toFixed(2)+'%) scale('+
+          (1+Math.sin(t*s*1.3+ph)*0.07).toFixed(3)+')';
+      }
+      for(var n=0;n<IDLE.length;n++){
+        var o=IDLE[n], a=Math.sin(t*o.sp+o.ph);
+        if(!o.breathe) o.el.style.rotate=(a*0.55*o.amp).toFixed(3)+'deg';
+        o.el.style.scale=(1+Math.sin(t*o.sp*0.74+o.ph)*0.0045*o.amp).toFixed(4);
+      }
+    }
+    for(var m=0;m<MAGS.length;m++){
+      var g=MAGS[m], el=g.el, tx=0, ty=0, pr=0;
+      if(hasPointer&&!reduce){
+        var b=el.getBoundingClientRect();
+        if(b.bottom>-200&&b.top<W.innerHeight+200){
+          var cx=b.left+b.width/2, cy=b.top+b.height/2;
+          var dx=px-cx, dy=py-cy, d=Math.sqrt(dx*dx+dy*dy);
+          if(d<g.r){
+            var f=1-d/g.r; pr=f*f;
+            tx=(dx/g.r)*g.pull*f; ty=(dy/g.r)*g.pull*f;
+            el.style.setProperty('--gx',((px-b.left)/b.width*100).toFixed(1)+'%');
+            el.style.setProperty('--gy',((py-b.top)/b.height*100).toFixed(1)+'%');
+          }
+        }
+      }
+      g.tx+=(tx-g.tx)*0.12; g.ty+=(ty-g.ty)*0.12; g.pr+=(pr-g.pr)*0.12;
+      el.style.setProperty('--tx',g.tx.toFixed(2)+'px');
+      el.style.setProperty('--ty',g.ty.toFixed(2)+'px');
+      el.style.setProperty('--prox',g.pr.toFixed(3));
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 6 · 3D, deferred and gated (rule 7) ---------- */
+  function boot3D(){
+    var stage=D.getElementById('stage'), host=D.getElementById('r3d');
+    if(!stage||!host) return;
+    var conn=navigator.connection||{};
+    var slow=/(^|-)2g$/.test(conn.effectiveType||'')||conn.saveData===true;
+    var able=W.innerWidth>=768 && (navigator.deviceMemory||4)>=4 && !slow && !reduce;
+    if(!able){ host.remove(); return; }  /* the SVG line drawing stays as the hero */
+
+    var started=false;
+    function start(){
+      if(started) return; started=true;
+      var s=D.createElement('script');
+      s.type='module';
+      s.src='render3d.js';
+      s.onload=function(){
+        if(!W.R3D) return;
+        W.R3D.boot();
+        stage.classList.add('lit');
+        host.addEventListener('r3dready',function(){ wireSwatches(); },{once:true});
+        /* if the model never arrives, put the line drawing back */
+        setTimeout(function(){
+          if(host.classList.contains('r3d-fail')) stage.classList.remove('lit');
+        },9000);
+      };
+      s.onerror=function(){ stage.classList.remove('lit'); };
+      D.body.appendChild(s);
+    }
+    function wireSwatches(){
+      var box=D.getElementById('sw');
+      if(!box) return;
+      box.addEventListener('click',function(e){
+        var b=e.target.closest('.sw'); if(!b) return;
+        box.querySelectorAll('.sw').forEach(function(x){x.classList.remove('on')});
+        b.classList.add('on');
+        W.R3D.set(host,{color:b.dataset.c});
+      });
+      stage.addEventListener('pointerdown',function(){stage.classList.add('grabbed')},{once:true});
+    }
+    if('IntersectionObserver' in W){
+      var io=new IntersectionObserver(function(es){
+        es.forEach(function(en){ if(en.isIntersecting){ io.disconnect(); start(); } });
+      },{rootMargin:'120px'});
+      io.observe(stage);
+    } else { start(); }
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    sweep(); runCounters();
+    requestAnimationFrame(frame);
+    W.addEventListener('scroll',function(){sweep();pumpCounters()},{passive:true});
+    W.addEventListener('resize',function(){sweep();pumpCounters()},{passive:true});
+    /* 3D waits for first paint, then for the stage to be near the viewport */
+    if('requestIdleCallback' in W) requestIdleCallback(boot3D,{timeout:1600});
+    else setTimeout(boot3D,900);
+    /* failsafe: content is never left invisible */
+    setTimeout(function(){
+      sweep(); introFirstViewport();
+      D.querySelectorAll('.asm>.w,.av').forEach(function(e){
+        if(parseFloat(e.style.opacity||'0')<0.02&&e.getBoundingClientRect().top<W.innerHeight){
+          e.style.opacity='1'; e.style.transform='none';
+        }
+      });
+    },4200);
+  }
+  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+</body>
+</html>

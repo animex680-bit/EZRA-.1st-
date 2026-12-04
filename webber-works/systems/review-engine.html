@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBP + Review Engine — Webber Demo</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.layout{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}}
+.ck{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck:last-child{border-bottom:0}
+.ck .bx{flex:0 0 18px;height:18px;border-radius:5px;border:1.5px solid var(--faint);margin-top:2px;
+  display:grid;place-items:center;font-size:11px;color:transparent;transition:.15s}
+.ck.on .bx{background:var(--good);border-color:var(--good);color:#06240f}
+.ck.on b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--faint)}
+.ck b{font-size:13.5px;display:block}
+.ck em{font-size:12px;color:var(--dim);font-style:normal;display:block;margin-top:2px}
+.ck .pts{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--acc2);padding-left:10px}
+.ring{position:relative;width:118px;height:118px;margin:0 auto 6px}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.phone{background:#0e1114;border:1px solid var(--line2);border-radius:20px;padding:16px 13px;max-width:280px;margin:0 auto}
+.sms{background:#1f6fe0;color:#fff;border-radius:16px;border-bottom-right-radius:5px;padding:11px 13px;
+  font-size:13px;line-height:1.5;white-space:pre-wrap}
+.rev{padding:15px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border-bottom:0}
+.stars{color:#ffb347;letter-spacing:2px;font-size:13px}
+.reply{margin-top:10px;background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;
+  padding:11px 13px;font-size:13px;line-height:1.55}
+.srch{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:11px 0;
+  border-bottom:1px solid var(--line);font-size:13.5px}
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:6px 0 0}
+.fl2{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+  padding:11px 12px;font-size:12.5px}
+.fl2 b{display:block;font-size:13px;margin-bottom:2px}
+.arr{color:var(--acc);padding:0 8px;font-size:15px}
+@media(max-width:760px){.arr{transform:rotate(90deg);padding:6px 0;width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← All demos</a>
+  <div class="who"><b>GBP + Review Engine</b><span>The front door most shops leave shut</span></div>
+  <div class="sp"></div>
+  <span class="badge acc" id="scoreBadge">—</span>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
+
+<div class="wrap">
+<div class="layout">
+
+  <div>
+    <!-- PROFILE AUDIT -->
+    <div class="glass pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div><h2 style="margin-bottom:3px">Google Business Profile audit</h2>
+          <p class="sm mute" style="margin:0">Tick items to see what each one is worth. This is the live audit
+            we run on call one.</p></div>
+      </div>
+      <div class="hair" style="margin:14px 0"></div>
+      <div id="ckList"></div>
+    </div>
+
+    <!-- SEARCH INTENT MAP -->
+    <div class="glass pad" style="margin-top:18px">
+      <h2 style="margin-bottom:3px">Search-intent map</h2>
+      <p class="sm mute">Automotive search splits four ways. Most shop sites are one page, so three of these
+        land nowhere. Each one needs its own answering page.</p>
+      <div class="hair" style="margin:14px 0"></div>
+      <div id="srchList"></div>
+      <div class="callout" style="margin-top:14px">Project-intent searches — "frame-off restoration",
+        "classic car restoration near me", "custom paint shop" — are the ones that turn into $200k commissions.
+        They're also the ones nobody has a page for.</div>
+    </div>
+
+    <!-- REVIEW AUTOMATION -->
+    <div class="glass pad" style="margin-top:18px">
+      <h2 style="margin-bottom:3px">Review request automation</h2>
+      <p class="sm mute">One trigger, one moment, one message. The moment matters more than the message.</p>
+      <div class="flow" style="margin-top:14px">
+        <div class="fl2"><b>Delivery marked complete</b>In the portal, one tap</div>
+        <span class="arr">→</span>
+        <div class="fl2"><b>Wait 2 hours</b>They're driving it</div>
+        <span class="arr">→</span>
+        <div class="fl2"><b>SMS from Nathan's number</b>Not a no-reply address</div>
+        <span class="arr">→</span>
+        <div class="fl2"><b>One reminder at day 4</b>Then it stops. Always.</div>
+      </div>
+
+      <div class="hair" style="margin:18px 0"></div>
+      <div class="grid g2" style="align-items:start">
+        <div>
+          <div class="lbl" style="margin-bottom:8px">Message template</div>
+          <textarea id="tpl" style="min-height:150px">{first} — it was a good day handing that {car} back. Twelve months of work and it finally sounds like it should.
+
+If you've got 30 seconds, a line on Google about how the build went would mean a lot — it's genuinely how people find us.
+
+{link}
+
+— Nathan</textarea>
+          <div class="chips" style="margin-top:9px">
+            <button class="chip" data-m="{first}">{first}</button>
+            <button class="chip" data-m="{car}">{car}</button>
+            <button class="chip" data-m="{build_no}">{build_no}</button>
+            <button class="chip" data-m="{link}">{link}</button>
+          </div>
+        </div>
+        <div>
+          <div class="lbl" style="margin-bottom:8px">Preview — Dale, 1968 Bronco</div>
+          <div class="phone"><div class="sms" id="smsOut"></div>
+            <div class="xs dim" style="text-align:right;margin-top:6px;font-family:var(--mono)">Delivered 4:12 PM</div></div>
+        </div>
+      </div>
+
+      <div class="callout w" style="margin-top:16px"><b>No star-gating.</b> Filtering people to a private form
+        before they reach Google breaks Google's terms and gets profiles suspended. Every client who has it built
+        in eventually loses the profile. Ask for the review honestly, reply to every one, and the average holds.</div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="glass pad" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <h2>Reviews &amp; replies</h2>
+        <div><span class="mono" style="font-size:20px;color:var(--acc2)">4.9</span>
+          <span class="sm dim">· 47 reviews · 31 in the last 12 months</span></div>
+      </div>
+      <div class="hair" style="margin:14px 0"></div>
+      <div id="revList"></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div style="position:sticky;top:62px">
+    <div class="glass pad">
+      <div class="lbl" style="text-align:center;margin-bottom:12px">Profile strength</div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" width="118" height="118">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#23272e" stroke-width="9"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="327" stroke-dashoffset="327" id="arc"
+            style="transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)"/>
+          <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e0541f"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs>
+        </svg>
+        <div class="mid"><div><span class="mono" style="font-size:25px;color:var(--acc2)" id="pc">0</span>
+          <div class="lbl" style="margin-top:2px">of 100</div></div></div>
+      </div>
+      <p class="note" id="verdict" style="text-align:center;margin:8px 0 0"></p>
+    </div>
+
+    <div class="glass pad" style="margin-top:14px">
+      <div class="lbl" style="margin-bottom:10px">Monthly report — what actually goes in it</div>
+      <table style="font-size:12.5px">
+        <tr><td style="border:0;padding:5px 0">Profile views</td><td class="n" style="border:0;padding:5px 0;text-align:right">3,418 <span style="color:var(--good)">+22%</span></td></tr>
+        <tr><td style="border:0;padding:5px 0">Calls from profile</td><td class="n" style="border:0;padding:5px 0;text-align:right">34</td></tr>
+        <tr><td style="border:0;padding:5px 0">Direction requests</td><td class="n" style="border:0;padding:5px 0;text-align:right">61</td></tr>
+        <tr><td style="border:0;padding:5px 0">Applications started</td><td class="n" style="border:0;padding:5px 0;text-align:right;color:var(--acc2)">64</td></tr>
+        <tr><td style="border:0;padding:5px 0">Reached the calendar</td><td class="n" style="border:0;padding:5px 0;text-align:right;color:var(--good)">9</td></tr>
+        <tr><td style="border:0;padding:5px 0">Build pages ranking p1</td><td class="n" style="border:0;padding:5px 0;text-align:right">11</td></tr>
+      </table>
+      <p class="note" style="margin:10px 0 0">Retainers churn at month three when the report is a list of
+        activity. Report inquiry counts and rankings, not hours worked.</p>
+    </div>
+
+    <div class="glass pad solid" style="margin-top:14px">
+      <div class="lbl" style="margin-bottom:8px">The cheap part of the stack</div>
+      <p class="sm mute" style="margin:0">Half a day once, then automated. Perceived value $800–$2,000, and it's
+        the thing a shop owner can verify himself on his phone while you're still on the call — which is exactly
+        why it's a good first deliverable.</p>
+    </div>
+  </div>
+</div>
+
+<div class="hair"></div>
+<p class="note">Demo build. Metrics are illustrative.</p>
+</div>
+
+</div>
+<script src="system.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const CK = [
+ ["Primary category set to <em>Auto Restoration Service</em>","Most shops sit on \"Auto Repair Shop\" and compete with oil changes",9,true],
+ ["Secondary categories added","Custom car builder, auto body shop, classic car dealer",6,true],
+ ["Services listed individually","Frame-off restoration, restomod, LS swap, custom paint, metal fabrication",8,false],
+ ["Service area set to states, not a radius","Two-thirds of commissions come from out of state",7,false],
+ ["100+ photos, geo-tagged, posted monthly","Teardown shots, not just finished cars",10,false],
+ ["Weekly Google Post from the build log","Same photos you already took. Zero extra work",8,false],
+ ["Q&amp;A pre-seeded with the four real questions","Cost, lead time, deposit, do you ship",7,false],
+ ["Products = build packages with price bands","Puts a number in front of tyre-kickers before they call",9,false],
+ ["Booking link points at the application, not a phone number",'This single change is worth more than the rest combined',12,false],
+ ["Every review replied to within 48h","Automated draft, owner approves in one tap",8,false],
+ ["Review request automated at delivery","The one moment they're standing next to a finished car",10,false],
+ ["UTM-tagged links so the profile is attributable","Otherwise it shows up as direct traffic and gets no credit",6,false]
+];
+const SRCH = [
+ ["Emergency / breakdown","\"classic car won't start near me\"","Low value","t-n"],
+ ["Insurance / valuation","\"agreed value appraisal classic\"","Medium","t-b"],
+ ["Trust signals","\"certified restoration shop\", \"lifetime warranty\"","High","t-a"],
+ ["Project intent","\"frame-off restoration\", \"restomod builder\", \"custom paint\"","Highest","t-g"]
+];
+const REVS = [
+ {n:"Dale W.", s:5, d:"2 weeks ago", t:"Shipped a '68 Bronco from Colorado on faith and a phone call. 14 months later I got back a car that drives better than anything in my garage. The weekly photos are what made it bearable — I never once had to chase anyone.",
+  r:"Dale — the Bronco was a good one to have in the shop. Thanks for trusting us with it sight-unseen, and for being straight with us on the rocker decision. Bring it back for the 1,000-mile check whenever suits."},
+ {n:"Marcus T.", s:5, d:"1 month ago", t:"Got a quote from three shops. Two gave me a number on the phone. Nathan gave me a 9-page proposal with a milestone schedule and told me what wasn't included. That's why I signed.",
+  r:"Marcus — that's exactly why we write them that way. Appreciate you saying so. See you at the paint milestone."},
+ {n:"R. Alvarez", s:4, d:"3 months ago", t:"Outstanding work, no complaints on the car at all. Took about two months longer than the original estimate, mostly waiting on trim parts. Communication was good the whole way so I knew why.",
+  r:"Appreciate the honesty — the trim delay was real and we hated it as much as you did. We've since moved that supplier and now quote those lead times at the proposal stage instead of hoping. Thanks for the patience."}
+];
+
+/* ---- checklist ---- */
+const state = CK.map(c=>c[3]);
+function paintCk(){
+  $("ckList").innerHTML = CK.map((c,i)=>`
+    <div class="ck ${state[i]?"on":""}" data-i="${i}">
+      <span class="bx">✓</span>
+      <span style="min-width:0"><b>${c[0]}</b><em>${c[1]}</em></span>
+      <span class="pts">${state[i]?"+":""}${c[2]}</span>
+    </div>`).join("");
+  const got = CK.reduce((a,c,i)=>a + (state[i]?c[2]:0), 0);
+  const max = CK.reduce((a,c)=>a+c[2],0);
+  const pct = Math.round(got/max*100);
+  $("arc").style.strokeDashoffset = 327 - 327*pct/100;
+  $("pc").textContent = pct;
+  $("scoreBadge").textContent = pct + "/100 profile";
+  $("verdict").textContent = pct<35 ? "Where most restomod shops actually sit."
+    : pct<70 ? "Better than the competition in this niche already."
+    : pct<95 ? "This is where the map pack starts working for you."
+    : "Nothing left on the table.";
+}
+document.addEventListener("click", e=>{
+  const c = e.target.closest(".ck");
+  if(c){ const i=+c.dataset.i; state[i]=!state[i]; paintCk(); }
+  const m = e.target.closest("[data-m]");
+  if(m){ const t=$("tpl"); t.value += m.dataset.m; sms(); }
+  const r = e.target.closest("[data-rev]");
+  if(r){ const el=document.getElementById("rp"+r.dataset.rev); el.classList.toggle("hide");
+    r.textContent = el.classList.contains("hide") ? "Draft reply" : "Hide draft"; }
+});
+
+/* ---- search map ---- */
+$("srchList").innerHTML = SRCH.map(s=>`
+  <div class="srch"><div><b>${s[0]}</b><div class="xs dim">${s[1]}</div></div>
+  <span class="tag ${s[3]}">${s[2]}</span>
+  <span class="xs dim mono" style="width:76px;text-align:right">${s[3]==="t-g"?"no page":"no page"}</span></div>`).join("");
+
+/* ---- sms preview ---- */
+function sms(){
+  $("smsOut").textContent = $("tpl").value
+    .replace(/{first}/g,"Dale").replace(/{car}/g,"'68 Bronco")
+    .replace(/{build_no}/g,"RM-0147").replace(/{link}/g,"g.page/revenant/review");
+}
+$("tpl").addEventListener("input", sms);
+
+/* ---- reviews ---- */
+$("revList").innerHTML = REVS.map((r,i)=>`
+  <div class="rev">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">
+      <div><b>${r.n}</b> <span class="stars">${"★".repeat(r.s)}${"☆".repeat(5-r.s)}</span></div>
+      <span class="xs dim">${r.d}</span>
+    </div>
+    <p class="sm mute" style="margin:7px 0 0">${r.t}</p>
+    <button class="btn sm gho" style="margin-top:9px" data-rev="${i}">Draft reply</button>
+    <div class="reply hide" id="rp${i}"><div class="lbl" style="margin-bottom:6px">Drafted — owner approves in one tap</div>${r.r}</div>
+  </div>`).join("");
+
+paintCk(); sms();
+</script>
+</body>
+</html>

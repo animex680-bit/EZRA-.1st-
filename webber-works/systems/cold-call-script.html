@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restomod Cold Call Script — Webber</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.layout{display:grid;grid-template-columns:210px 1fr;gap:34px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.nav{position:static!important;margin-bottom:20px}}
+.nav{position:sticky;top:62px}
+.nav a{display:block;font-size:12.5px;color:var(--mute);padding:6px 0 6px 11px;
+  border-left:2px solid var(--line);text-decoration:none}
+.nav a:hover{color:var(--ink);border-color:var(--faint);text-decoration:none}
+.nav a.on{color:var(--acc2);border-color:var(--acc)}
+h2.s{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);
+  margin:52px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2.s:first-of-type{margin-top:0}
+h3{margin:26px 0 8px;font-size:17px}
+.say{background:#0e1114;border:1px solid var(--line);border-left:3px solid var(--acc);
+  border-radius:0 9px 9px 0;padding:16px 19px;margin:12px 0;font-size:15px;line-height:1.72;color:#dbe1e7}
+.say b{color:var(--acc2);font-weight:600}
+.say em{color:var(--mute);font-style:italic}
+.say .pause{color:var(--dim);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em}
+.alt{background:var(--panel2);border:1px dashed var(--line2);border-radius:9px;padding:13px 16px;
+  margin:10px 0;font-size:14px;color:var(--mute)}
+.alt b{color:var(--ink)}
+.dont{border-left:3px solid var(--bad);background:#15100f;border-radius:0 9px 9px 0;padding:13px 17px;
+  margin:12px 0;font-size:14px;color:#d7b9b6}
+.dont b{color:#ff9b93}
+.obj{border:1px solid var(--line);border-radius:10px;margin:0 0 9px;overflow:hidden;background:var(--panel)}
+.obj>summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;gap:12px;align-items:center;
+  font-weight:600;font-size:14.5px}
+.obj>summary::-webkit-details-marker{display:none}
+.obj>summary:hover{background:var(--panel2)}
+.obj>summary:before{content:"›";font-family:var(--mono);color:var(--acc);font-size:19px;
+  transition:transform .2s;flex:0 0 auto;line-height:1}
+.obj[open]>summary:before{transform:rotate(90deg)}
+.obj .bd{padding:0 16px 18px 40px}
+.obj .why{font-size:12.5px;color:var(--dim);margin:0 0 10px;font-style:italic}
+.flow{display:grid;gap:0}
+.fn{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.fn:last-child{border-bottom:0}
+.fn .tm{font-family:var(--mono);font-size:11.5px;color:var(--acc2);padding-top:3px}
+.fn b{display:block;font-size:14.5px;margin-bottom:3px}
+.fn span{font-size:13.5px;color:var(--mute)}
+.cheat{background:#f7f5f1;color:#1b1d20;border-radius:10px;padding:28px 32px;font-size:14px;line-height:1.65}
+.cheat h4{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a6d1f;margin:22px 0 8px}
+.cheat h4:first-child{margin-top:0}
+.cheat p{margin:0 0 8px;color:#2a2d31}
+.cheat b{color:#000}
+.cheat .l{border-left:3px solid #c9631f;padding-left:13px;margin:8px 0}
+.cheat hr{border:0;border-top:1px solid #ddd8d0;margin:18px 0}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2b{grid-template-columns:1fr}}
+ul.tight li{margin:4px 0}
+@media print{.bar,.nav,.noprint{display:none!important}.layout{display:block}
+  body{background:#fff;color:#111}.say,.alt,.obj,.glass{background:#fff;border-color:#ccc;color:#111}
+  .obj .bd{display:block!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← Demo suite</a>
+  <div class="who"><b>Restomod Cold Call Script</b><span>For shops building $150k–$300k commissions</span></div>
+  <div class="sp"></div>
+  <button class="btn sm" onclick="window.print()">Print</button>
+</div></div>
+
+<div class="wrap">
+<div class="layout">
+
+  <div class="nav" id="nav">
+    <a href="#prep">Before you dial</a>
+    <a href="#gate">Gatekeeper</a>
+    <a href="#open">The opener</a>
+    <a href="#pitch">The 30-second pitch</a>
+    <a href="#qual">Qualify</a>
+    <a href="#demo">Book the demo</a>
+    <a href="#obj">Objections</a>
+    <a href="#vm">Voicemail</a>
+    <a href="#after">After the call</a>
+    <a href="#flow">Full call map</a>
+    <a href="#never">Never say</a>
+    <a href="#num">Your numbers</a>
+    <a href="#cheat">One-page card</a>
+  </div>
+
+  <div>
+
+  <!-- ============ PREP ============ -->
+  <h2 class="s" id="prep">1 · Before you dial</h2>
+
+  <p>The man you are calling is probably holding a grinder. He owns the shop, he is also the lead fabricator,
+  and he is the reason three to six cars a year get finished. Every call he takes is an hour off a car. That is
+  the entire psychology of this niche and it drives every word below.</p>
+
+  <div class="grid2b">
+    <div class="glass pad">
+      <div class="lbl" style="margin-bottom:9px">60-second prep — do this, it's non-negotiable</div>
+      <ul class="sm mute tight" style="margin:0;padding-left:18px">
+        <li>Open their Instagram. Find <b>one specific car</b> and remember the platform and the colour.</li>
+        <li>Open their website. Count the pages. Note if there's a configurator (there won't be) or a portal.</li>
+        <li>Google "<em>their name</em>" — are they in the map pack? Review count?</li>
+        <li>Get the owner's first name. If you can't find it, you're not ready to dial.</li>
+      </ul>
+      <p class="note" style="margin:10px 0 0">That's the difference between a cold call and a call about
+        <em>his</em> business. It costs you one minute and it doubles your conversation rate.</p>
+    </div>
+    <div class="glass pad">
+      <div class="lbl" style="margin-bottom:9px">When to dial</div>
+      <ul class="sm mute tight" style="margin:0;padding-left:18px">
+        <li><b>Best:</b> 7:30–8:30am local. He's in, nobody else is, the phone isn't ringing yet.</li>
+        <li><b>Good:</b> 4:00–5:30pm. Winding down, less likely to be mid-weld.</li>
+        <li><b>Avoid:</b> 10am–2pm. That's build time and you'll get the short version of him.</li>
+        <li><b>Mondays</b> are quoting days at most shops. Tuesday–Thursday converts better.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:16px"><b>Your one job on this call is not to sell a website.</b>
+  It is to earn twelve minutes with the configurator open in front of him. Everything below is engineered
+  toward that single outcome.</div>
+
+  <!-- ============ GATEKEEPER ============ -->
+  <h2 class="s" id="gate">2 · If someone else answers</h2>
+  <p>Most of these shops don't have a receptionist. If they do, she's the owner's wife or the office manager and
+  she has heard forty agency pitches this year. Don't be clever. Be specific and slightly boring.</p>
+
+  <div class="say">
+    "Hi — is <b>Nathan</b> about? <span class="pause">[wait]</span><br><br>
+    It's Nathan Webber. I'm not selling advertising — I build the spec-builder tools that shops like yours use
+    so buyers can configure a build themselves. I wanted thirty seconds of his time to see if it's relevant,
+    and if it isn't I'll leave him alone. Is he on the floor?"
+  </div>
+
+  <div class="alt"><b>If she says "send an email":</b><br>
+  "Happy to — what's the best one? <em>[write it down]</em> I'll send it now. One thing though, so I don't waste
+  his time: is he the one who'd look at something like this, or does someone handle the website side for him?"
+  <br><br><em>You just got the email AND found the decision-maker. Then send it, and call back in three days
+  referencing the email.</em></div>
+
+  <div class="dont"><b>Don't say:</b> "Is the owner available?" — it announces a sales call before you've said
+  anything. Use his name. Always use his name.</div>
+
+  <!-- ============ OPENER ============ -->
+  <h2 class="s" id="open">3 · The opener</h2>
+  <p>You have about eight seconds. He is deciding whether you are a human with a reason or a script with a
+  headset. Lead with the honest frame — it disarms him faster than any clever hook, because he's never heard it.</p>
+
+  <div class="say">
+    "Nathan? <span class="pause">[wait for the yes]</span><br><br>
+    Hi mate — it's Nathan Webber. <b>This is a cold call</b>, so I'll be quick and you can tell me to get lost.
+    <span class="pause">[small pause — this is where they usually laugh or relax]</span><br><br>
+    I build the spec-builder tools that restomod shops use so a buyer can configure their own car on the website
+    — pick the platform, the drivetrain, the paint, the wheels — and the shop gets a finished spec sheet with a
+    budget band on it instead of a blank contact form.<br><br>
+    <b>I saw the green Bronco you posted last week.</b> That's exactly the kind of car this works on.<br><br>
+    Have you got thirty seconds, or have I caught you in the middle of something?"
+  </div>
+
+  <p class="note">Three things that opener does: admits the cold call (kills the guard), names a concrete thing
+  you build (not "web design"), and proves you looked at his work. Then it <em>asks permission</em>, which is the
+  part most people skip and the reason most calls die.</p>
+
+  <div class="alt"><b>If "I'm in the middle of something":</b><br>
+  "No worries — I'd rather catch you properly. Is first thing tomorrow better, or is late afternoon your
+  window?" <em>→ Book it like an appointment. Say "I'll call you at 7:45." Then call at 7:45.</em></div>
+
+  <div class="alt"><b>If "what's this about?" (flat, suspicious):</b><br>
+  "Fair. Thirty seconds: you lose hours a week to people who want a rough number on a build they'll never
+  commission. I build the thing on your website that stops that happening and sends you spec'd inquiries
+  instead. If that's not a problem you have, I'll hang up and you'll never hear from me again."</div>
+
+  <!-- ============ PITCH ============ -->
+  <h2 class="s" id="pitch">4 · The 30-second pitch</h2>
+  <p>Once he says "go on" — this is it. Two problems, one sentence each, both of which are <em>his</em>, not
+  yours. Do not mention websites. Do not mention 3D. Do not say "immersive".</p>
+
+  <div class="say">
+    "Two things I see in every shop building six-figure cars.<br><br>
+    <b>One</b> — you lose hours every week to people who want a rough number on a build they'll never commission.
+    And you're not just the owner, you're the one who actually builds the cars, so that's time straight off a job.<br><br>
+    <b>Two</b> — you're trying to sell someone a two-hundred-thousand-dollar car that doesn't exist yet, off a
+    description and a few photos of other people's builds.<br><br>
+    I build the front end that fixes both. A spec builder your buyer configures himself, and an application in
+    front of your calendar that keeps the dreamers off your phone.<br><br>
+    <em>Which of those two is the bigger headache for you right now?</em>"
+  </div>
+
+  <p class="note">That last question is the whole call. It's not rhetorical — stop talking and let him answer.
+  Whatever he picks is what you demo first. If he says "both", say "most people say both" and go to the
+  configurator.</p>
+
+  <div class="dont"><b>Never open with:</b> "I build 3D immersive websites." That sentence prices you at $1,500
+  and puts you in a line of people he's already ignoring. 3D is <em>how</em> you deliver. It is not what he buys.</div>
+
+  <!-- ============ QUALIFY ============ -->
+  <h2 class="s" id="qual">5 · Qualify — five questions, in this order</h2>
+  <p>Don't interrogate. These come out conversationally, one at a time, with you reacting to the answers.
+  You are looking for one thing: <b>is this a shop doing real commissions, or a guy with a garage and an
+  Instagram account?</b></p>
+
+  <div class="glass pad">
+    <table>
+      <thead><tr><th style="width:44%">Ask</th><th>What you're listening for</th></tr></thead>
+      <tbody>
+        <tr><td><b>"How many cars are you running at the moment?"</b></td>
+          <td>3–6 a year is the sweet spot. One at a time = too small. 20+ = different pitch, probably has a
+            marketing person.</td></tr>
+        <tr><td><b>"And what's a typical build landing at for you these days?"</b></td>
+          <td><span class="tag t-g">$150k+</span> you're in. Under $75k, politely end it — your offer doesn't fit
+            and you'll waste both your days.</td></tr>
+        <tr><td><b>"Where are they coming from — Instagram, referrals, the website?"</b></td>
+          <td>If he says "all word of mouth," that's not an objection, that's the opening: "so what happens when
+            the referrals go quiet for a quarter?"</td></tr>
+        <tr><td><b>"How many of those calls turn into an actual build?"</b></td>
+          <td>He'll say something like "one in twenty." Let it sit. <em>That</em> is the pain, and he just said
+            it out loud himself.</td></tr>
+        <tr><td><b>"Who looks after the website for you now?"</b></td>
+          <td>"My nephew" / "a guy did it in 2019" / "I don't know" — all green lights. "We have an agency" —
+            ask what they're paying and what they get.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout g" style="margin-top:14px"><b>The moment to go for the demo</b> is right after he tells
+  you his close rate. He has just described the problem in his own words. Do not add anything. Just move.</div>
+
+  <!-- ============ DEMO ============ -->
+  <h2 class="s" id="demo">6 · Booking the demo</h2>
+
+  <div class="say">
+    "Right — so twenty calls to get one build, and you're taking every one of those twenty yourself.<br><br>
+    Look, I'm not going to describe this to you down the phone, it'll sound like every other web guy.
+    <b>I've already got it built.</b> Give me twelve minutes on a screen share and I'll show you the spec builder
+    with a Bronco in it, and the application that sits in front of your calendar. You'll know inside two minutes
+    whether it's useful.<br><br>
+    <b>Is Thursday morning any good, or is early next week better?</b>"
+  </div>
+
+  <div class="alt"><b>Two options, never an open question.</b> "When suits you?" gets "email me".
+  "Thursday or early next week?" gets a day.</div>
+
+  <div class="alt"><b>If he's warm and has his phone in his hand right now:</b><br>
+  "Actually — are you near a computer? Takes ten seconds. Go to <em>[your link]</em>. Click a colour.
+  <span class="pause">[let him]</span> That's your buyer, on his phone, at eleven at night, spending your money
+  for you." <em>→ Live, unscheduled demos close at double the rate of booked ones. Always try.</em></div>
+
+  <div class="glass pad solid" style="margin-top:14px">
+    <div class="lbl" style="margin-bottom:8px">Lock it properly</div>
+    <ul class="sm mute tight" style="margin:0;padding-left:18px">
+      <li>Confirm the day, the time <b>and the time zone</b>, out loud.</li>
+      <li>Get his mobile — "what's the best number if I can't get through on this one?"</li>
+      <li>Get his email while he's agreeable, not at the end.</li>
+      <li>Send the calendar invite <b>before you hang up</b>. Say "sending it now" and send it.</li>
+      <li>Text him the demo link within sixty seconds of the call ending.</li>
+    </ul>
+  </div>
+
+  <!-- ============ OBJECTIONS ============ -->
+  <h2 class="s" id="obj">7 · Objections — word for word</h2>
+  <p class="sm mute" style="margin-bottom:16px">Click to open. Every one of these follows the same shape:
+  <b>agree with the premise → reframe the comparison → ask a question back.</b> Never argue. Never defend.</p>
+
+  <details class="obj"><summary>"We already have a website."</summary><div class="bd">
+    <p class="why">He's testing whether you did any homework.</p>
+    <div class="say">"You do — I had a look at it before I called. It's a good-looking site. Here's the thing
+      though: it's a brochure. Someone lands on it, likes the cars, and then the only thing you've given them
+      to do is fill in a contact form or ring you.<br><br>
+      I'm not offering to replace it. I'm offering to put the thing that <em>sells</em> on it — the spec builder
+      and the application. <b>What happens right now when someone fills in that form?</b>"</div>
+    <p class="note">He'll say "it comes to my email" or worse, "my phone". That's your whole pitch, confirmed by him.</p>
+  </div></details>
+
+  <details class="obj"><summary>"How much is it?" — on the first call</summary><div class="bd">
+    <p class="why">Answering with a number here loses the deal. Refusing to answer also loses it. Do both.</p>
+    <div class="say">"Builds run six and a half for the full system — configurator, the application, the client
+      portal, the lot. Some shops go to twelve and a half for multiple platforms.<br><br>
+      But I'd be guessing if I quoted you properly right now, because I don't know how many cars you run or how
+      many platforms you'd want in it. <b>That's what the twelve minutes is for.</b> Thursday morning?"</div>
+    <p class="note">Say the number calmly and immediately move. Hesitation signals the price is negotiable.</p>
+  </div></details>
+
+  <details class="obj"><summary>"That's expensive." / "That's a lot for a website."</summary><div class="bd">
+    <p class="why">The single most important answer in this script. Learn it cold.</p>
+    <div class="say">"<b>Against what?</b> <span class="pause">[pause — genuinely wait]</span><br><br>
+      If it's against a website, it's expensive. I'd agree with you.<br><br>
+      But you're at a hundred and fifty to three hundred thousand a commission, and you take three to six a year.
+      <b>If this adds one slot, or raises what people spec on the cars you're already building, we're not in the
+      same conversation.</b><br><br>
+      Velocity runs configurators as part of how they sell — that's the biggest Bronco shop in the country.
+      You can't buy their hundred-and-thirty-five-thousand square feet. You can buy the part that does the selling."</div>
+  </div></details>
+
+  <details class="obj"><summary>"All my work comes from word of mouth."</summary><div class="bd">
+    <p class="why">True, and it's also the most fragile lead source in the business.</p>
+    <div class="say">"That's a good problem to have, and it tells me the work's right.<br><br>
+      Two things though. One — word of mouth sends you people who already trust you, so they're easy. It's the
+      stranger with two hundred grand who's never heard of you that this is for. Two — <b>word of mouth goes
+      quiet for a quarter sometimes. What do you do in that quarter?</b><br><br>
+      This is the thing that works when the phone doesn't ring on its own."</div>
+  </div></details>
+
+  <details class="obj"><summary>"I'm booked out for a year anyway."</summary><div class="bd">
+    <p class="why">The best objection you'll hear. He's qualified himself.</p>
+    <div class="say">"Perfect — then you don't need more leads, you need <b>better</b> ones and <b>fewer</b> calls.<br><br>
+      Two things this does for a shop that's booked out. It stops the twenty calls a week that you can't help
+      anyway, because the application tells them your number before they reach you. And it raises what the people
+      already in your queue spec on their car — if somebody adds another nine percent of options to a two-hundred
+      grand build, that's eighteen thousand dollars on a car you're already building.<br><br>
+      <b>You don't need more work. You need the work you've got to be worth more and cost you less time.</b>"</div>
+  </div></details>
+
+  <details class="obj"><summary>"Send me some information."</summary><div class="bd">
+    <p class="why">It's a polite no. Convert it or lose it now.</p>
+    <div class="say">"I will — but can I be honest? Information on this is useless. It's a thing you click, not a
+      thing you read. A PDF of it is like sending you a photo of a car.<br><br>
+      <b>Give me twelve minutes and I'll just show you.</b> If it's not for you, you've lost twelve minutes and
+      I'll stop calling. Thursday morning?"</div>
+    <div class="alt"><b>If he insists:</b> "No problem — what's the best email? <em>[get it]</em> I'll send you the
+      live link, not a brochure, so you can click through it yourself. <b>I'll give you a ring Thursday to see
+      what you thought.</b>" <em>→ Never leave without a next action with a date on it.</em></div>
+  </div></details>
+
+  <details class="obj"><summary>"My nephew / mate does our website."</summary><div class="bd">
+    <div class="say">"Good — then you're not paying agency money for hosting, which is more than most shops can
+      say.<br><br>
+      Honest question though: <b>could he build you a 3D spec builder that works on a phone?</b> Not a photo
+      gallery — a thing where the buyer picks the engine and the wheels and the paint and it emails you a spec
+      sheet with a budget on it.<br><br>
+      If he can, keep him, genuinely. If he can't, that's the bit I do — and he can keep doing the rest."</div>
+    <p class="note">Never attack the nephew. Make yourself additive, not a replacement.</p>
+  </div></details>
+
+  <details class="obj"><summary>"Will 3D slow the site down?"</summary><div class="bd">
+    <p class="why">Good sign. He's either been burned or warned. This is where you win on competence.</p>
+    <div class="say">"<b>It usually does.</b> Three.js is about half a megabyte before you add a single car, and
+      most 3D sites fail every Core Web Vitals metric because the canvas blocks the page.<br><br>
+      That's a build decision, not a property of 3D. I defer the bundle past first paint, render real HTML for
+      the crawler, compress the models and drop geometry on small screens.<br><br>
+      <b>You get a Lighthouse report at handover and the performance sits in the contract. If it doesn't pass on
+      mobile, the balance isn't due.</b>"</div>
+    <p class="note">Then open the Performance demo and let it measure live in front of him. Nobody else in this
+      niche can do that.</p>
+  </div></details>
+
+  <details class="obj"><summary>"I've been burned by a web guy before."</summary><div class="bd">
+    <div class="say">"Most shops I talk to have. Usually it's months of nothing and then something that doesn't
+      do what was promised.<br><br>
+      So here's how I work. <b>Live in twenty-one days from the day you get me your photos, or you take ten
+      percent off for every week I'm late.</b> Sixty percent to start, forty on your approval at launch — you
+      don't pay the rest until you've seen it working.<br><br>
+      You're not taking a risk on whether it ships. You're taking a risk on whether it works, and that's what
+      the sixty-day guarantee on the configurator is for."</div>
+  </div></details>
+
+  <details class="obj"><summary>"Can you guarantee me X leads?"</summary><div class="bd">
+    <p class="why">The answer is no, and saying so correctly is how you earn the deal.</p>
+    <div class="say">"No — and I'd be careful with anyone who does. I don't control your traffic, your reputation,
+      your pricing or your region, so any number I gave you would be made up.<br><br>
+      <b>What I do guarantee is the stuff that's actually mine.</b> It ships in twenty-one days. It passes
+      performance on mobile or you don't pay the balance. And if the configurator doesn't produce a single
+      spec'd inquiry in sixty days, I rebuild the funnel at no charge.<br><br>
+      That's everything inside my control. The rest is your market, and you know it better than I do."</div>
+  </div></details>
+
+  <details class="obj"><summary>"Who else have you done this for?"</summary><div class="bd">
+    <p class="why">If you have no case study, do not bluff. Trade honesty for a discount you were going to give anyway.</p>
+    <div class="say">"Straight answer — I've built the system and I've got it running on demo shops, but you'd be
+      one of my first in this niche, and I'm not going to pretend otherwise.<br><br>
+      <b>Which is why I'm doing the next two at three and a half instead of six and a half.</b> In exchange I want
+      your before-and-after inquiry numbers and permission to use the build. You get the system at nearly half,
+      I get the case study. After those two the price goes back up.<br><br>
+      If you'd rather wait until I can show you someone else's results, I get it — but you'll pay full price then."</div>
+    <p class="note">Once you have two case studies, this answer gets replaced with the case studies. Until then,
+      this is the strongest version of the truth.</p>
+  </div></details>
+
+  <details class="obj"><summary>"I'll think about it."</summary><div class="bd">
+    <div class="say">"Course. <b>What's the bit you'd be thinking about?</b> <span class="pause">[stop talking]</span>"</div>
+    <p class="note">Nine times out of ten he names the real objection, which is usually price or timing. Then
+      handle that one. "I'll think about it" is never the objection — it's the wrapper.</p>
+    <div class="alt"><b>If he genuinely needs time:</b> "No problem. I'll give you a ring Tuesday morning —
+      is that alright?" <em>Never "I'll follow up." Always a day.</em></div>
+  </div></details>
+
+  <details class="obj"><summary>"Not interested." (hard, fast, first ten seconds)</summary><div class="bd">
+    <p class="why">This is a reflex, not a decision. You get exactly one attempt.</p>
+    <div class="say">"Fair enough — <b>can I ask one thing before I go?</b> Is it that you've got the website side
+      sorted, or just that you've had twenty of these calls this month?"</div>
+    <p class="note">If he answers at all, you're back in the conversation. If he hangs up, he was never a
+      prospect. Either way it cost you four seconds. Mark it and dial the next one.</p>
+  </div></details>
+
+  <!-- ============ VOICEMAIL ============ -->
+  <h2 class="s" id="vm">8 · Voicemail</h2>
+  <p>Under twenty seconds. Specific. One reason to call back, and your number twice — slowly.</p>
+
+  <div class="say">
+    "Nathan, it's Nathan Webber — 0412 345 678.<br><br>
+    I build the spec-builder tools restomod shops put on their websites, so a buyer can configure their own car
+    and you get a spec sheet with a budget on it instead of a blank contact form. <b>Saw the green Bronco —
+    that's exactly the sort of car it works on.</b><br><br>
+    I'll try you again Thursday morning. If it's easier, 0412 345 678.<br>
+    Thanks mate."
+  </div>
+
+  <div class="dont"><b>Don't</b> say "just following up", don't say "touching base", and don't leave more than
+  two voicemails ever. Three is harassment and it's what everyone else does.</div>
+
+  <!-- ============ AFTER ============ -->
+  <h2 class="s" id="after">9 · Immediately after the call</h2>
+
+  <h3>If he booked — text within 60 seconds</h3>
+  <div class="say">"Nathan — Nathan Webber here, good to talk. Thursday 8am your time, I'll call this number.<br><br>
+    Here's the thing I'll walk you through, have a click if you get a minute: <b>[link]</b><br><br>
+    Try the paint swatches."</div>
+
+  <h3>If he asked for information</h3>
+  <div class="say"><b>Subject:</b> The Bronco spec builder — as promised<br><br>
+    "Nathan,<br><br>
+    Good to talk. Rather than a brochure, here's the actual thing: <b>[link]</b><br><br>
+    Click a colour, change the drivetrain, then hit <em>Shop view</em> at the top — that's what lands in your
+    inbox when a buyer finishes. Spec sheet, budget band, timeline, before you've picked up a phone.<br><br>
+    There's an application demo on there too. Run it as a tyre-kicker on purpose and watch what it does with him.<br><br>
+    I'll give you a ring Thursday to see what you thought.<br><br>
+    Nathan"</div>
+
+  <h3>If he said no</h3>
+  <p class="sm mute">Mark the reason in your sheet and move on. Re-dial no-fits in six months, not six weeks.
+  The ones worth re-dialling are "too busy" and "bad timing" — never "no budget" and never "not interested" twice.</p>
+
+  <!-- ============ FLOW ============ -->
+  <h2 class="s" id="flow">10 · The whole call, on one map</h2>
+  <div class="glass pad">
+    <div class="flow">
+      <div class="fn"><div class="tm">0:00–0:08</div><div><b>Opener</b>
+        <span>Name → "this is a cold call" → what you build in one sentence → the specific car you saw →
+        ask permission.</span></div></div>
+      <div class="fn"><div class="tm">0:08–0:40</div><div><b>Two problems</b>
+        <span>Tyre-kickers eating his hours. Selling a car that doesn't exist yet. End on
+        <em>"which of those is the bigger headache?"</em> and stop.</span></div></div>
+      <div class="fn"><div class="tm">0:40–2:30</div><div><b>Qualify</b>
+        <span>Cars a year → typical build value → where leads come from → close rate → who does the website.
+        React, don't interrogate.</span></div></div>
+      <div class="fn"><div class="tm">2:30–3:00</div><div><b>Go for the demo</b>
+        <span>Right after he states his close rate. Twelve minutes. Two time options. Never an open question.</span></div></div>
+      <div class="fn"><div class="tm">3:00–5:00</div><div><b>Objections</b>
+        <span>Agree → reframe the comparison → question back. One objection per answer. Never two.</span></div></div>
+      <div class="fn"><div class="tm">5:00</div><div><b>Lock and send</b>
+        <span>Day, time, time zone, mobile, email. Invite sent before you hang up. Link texted within a minute.</span></div></div>
+    </div>
+  </div>
+
+  <!-- ============ NEVER ============ -->
+  <h2 class="s" id="never">11 · Never say these</h2>
+  <div class="grid2b">
+    <div class="glass pad">
+      <div class="lbl" style="margin-bottom:10px">Kill list</div>
+      <ul class="sm tight" style="margin:0;padding-left:18px;color:var(--mute)">
+        <li>"I build 3D immersive websites" — prices you at $1,500</li>
+        <li>"24/7 chatbot" — commodity, every agency says it</li>
+        <li>"Free domain included" — a $12 giveaway inside a $6,000 decision</li>
+        <li>"I'll build you a free prototype" — tells him your work is worth nothing</li>
+        <li>"Just following up" / "touching base" / "circling back"</li>
+        <li>"Does that make sense?" — asks permission to have been clear</li>
+        <li>"To be honest with you" — implies you weren't before</li>
+        <li>"I know you're busy" — you've just agreed to be an interruption</li>
+        <li>Any guarantee involving a number of leads</li>
+      </ul>
+    </div>
+    <div class="glass pad">
+      <div class="lbl" style="margin-bottom:10px">Say instead</div>
+      <ul class="sm tight" style="margin:0;padding-left:18px;color:var(--mute)">
+        <li>"A spec builder your buyer configures himself"</li>
+        <li>"It answers the four questions every collector asks at 11pm"</li>
+        <li>"Hosting sits in the monthly, not the build"</li>
+        <li>"I've already built it — let me just show you"</li>
+        <li>"I'll ring you Tuesday morning"</li>
+        <li><em>silence</em> — after a question, say nothing</li>
+        <li>"Against what?"</li>
+        <li>"Have I caught you in the middle of something?"</li>
+        <li>"Live in 21 days or you take 10% off for every week I'm late"</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ NUMBERS ============ -->
+  <h2 class="s" id="num">12 · The numbers to hold in your head</h2>
+  <div class="glass pad">
+    <table>
+      <thead><tr><th>Figure</th><th class="n">Number</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td>Typical commission value</td><td class="n">$150k–$300k</td><td>Every price objection</td></tr>
+        <tr><td>Cars per year, target shop</td><td class="n">3–6</td><td>Qualifying</td></tr>
+        <tr><td>Independent shop billing rate, 2026</td><td class="n">$132/hr</td><td>Costing his wasted hours</td></tr>
+        <tr><td>Specialist shop rate</td><td class="n">$160–$260/hr</td><td>When he says $132 is low</td></tr>
+        <tr><td>Man-hours, turnkey build</td><td class="n">1,500–2,500</td><td>Showing you know the trade</td></tr>
+        <tr><td>Renderings &amp; planning, industry cost</td><td class="n">$10k–$30k</td><td>Justifying the configurator</td></tr>
+        <tr><td>Option take uplift, Audi configurator pilot</td><td class="n">+9%</td><td>The revenue argument</td></tr>
+        <tr><td>…which on a $200k build is</td><td class="n">~$18,000</td><td>The sentence that lands</td></tr>
+        <tr><td>Three.js core, uncompressed</td><td class="n">~520–600KB</td><td>The performance objection</td></tr>
+      </tbody>
+    </table>
+    <div class="callout w" style="margin-top:14px"><b>Say this out loud when you use them:</b> "these are industry
+    figures, not my results — I haven't measured this on a restomod shop yet." It buys you more credibility than
+    the number does, and it stops you building a pitch you can't defend on call two.</div>
+  </div>
+
+  <!-- ============ CHEAT ============ -->
+  <h2 class="s" id="cheat">13 · Print this and stick it to the monitor</h2>
+  <div class="cheat">
+    <h4>Open</h4>
+    <p class="l">"Nathan? It's Nathan Webber. <b>This is a cold call</b>, so I'll be quick and you can tell me to
+      get lost. I build the spec-builder tools restomod shops use so a buyer configures their own car and you get
+      a spec sheet with a budget on it. <b>Saw the [CAR] you posted.</b> Have you got thirty seconds, or have I
+      caught you mid-something?"</p>
+
+    <h4>Pitch</h4>
+    <p class="l">"Two things in every shop building six-figure cars. One — you lose hours to people who want a
+      rough number on a build they'll never commission, and you're the one building the cars. Two — you're
+      selling a $200,000 car that doesn't exist yet off a description.<br>
+      <b>Which of those is the bigger headache right now?</b>"</p>
+
+    <h4>Qualify</h4>
+    <p>How many cars running? → Typical build value? → Where do leads come from? → How many calls become builds?
+      → Who does the website?</p>
+
+    <h4>Close</h4>
+    <p class="l">"I'm not going to describe it, it'll sound like every other web guy. <b>I've already got it
+      built.</b> Twelve minutes on a screen share. <b>Thursday morning, or early next week?</b>"</p>
+
+    <hr>
+
+    <h4>"That's expensive"</h4>
+    <p class="l"><b>"Against what?"</b> [pause] "Against a website — yes. Against one build at $150k–$300k, three
+      to six a year? If it adds one slot or raises option take, we're not in the same conversation."</p>
+
+    <h4>"Booked out anyway"</h4>
+    <p class="l">"Then you need better leads and fewer calls. +9% option take on a $200k build is $18,000 on a car
+      you're already building."</p>
+
+    <h4>"Send me information"</h4>
+    <p class="l">"Information's useless on this — it's a thing you click. <b>Twelve minutes and I'll just show you.</b>"</p>
+
+    <h4>"Who else have you done this for?"</h4>
+    <p class="l">"You'd be one of my first — which is why the next two are $3,500 instead of $6,500, for your
+      before-and-after numbers and the case study."</p>
+
+    <h4>"Will 3D slow it down?"</h4>
+    <p class="l">"Usually, yes — because the canvas blocks the page. I defer it past first paint. <b>Lighthouse
+      report at handover, performance in the contract. Doesn't pass on mobile, the balance isn't due.</b>"</p>
+
+    <h4>"I'll think about it"</h4>
+    <p class="l"><b>"What's the bit you'd be thinking about?"</b> [say nothing]</p>
+
+    <hr>
+    <p style="font-size:12px;color:#6b7078;margin:0"><b>Never:</b> "3D immersive websites" · "24/7 chatbot" ·
+      "free prototype" · "just following up" · "does that make sense?" · any guarantee with a lead number in it.<br>
+      <b>Always:</b> his name · one specific car of his · permission to talk · two time options · a day for the
+      next action.</p>
+  </div>
+
+  <div class="hair"></div>
+  <p class="note">Built against <em>Webber — Offer Architecture</em>, 21 Nov 2026. Every statistic quoted here is
+  industry data from outside the restomod sector and is directional only — present it that way on the phone.
+  Replace the placeholder name, number and shop references before you dial.</p>
+
+  </div>
+</div>
+</div>
+
+</div>
+<script src="system.js"></script>
+<script>
+const links = [...document.querySelectorAll("#nav a")];
+const secs = links.map(a=>document.querySelector(a.getAttribute("href")));
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    links.forEach(l=>l.classList.toggle("on", l.getAttribute("href")==="#"+e.target.id)); }});
+},{rootMargin:"-70px 0px -72% 0px"});
+secs.forEach(s=>s&&io.observe(s));
+</script>
+</body>
+</html>

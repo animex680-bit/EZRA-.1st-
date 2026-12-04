@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webber — The Commission Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17120F;
+    --cream:#F3ECE2;
+    --paper:#FBF7F1;
+    --muted:#796A5A;
+    --faint:#9C8B78;
+    --brass:#9A763C;
+    --line:rgba(23,18,15,.14);
+    --line-soft:rgba(23,18,15,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--cream);color:var(--ink);
+    font-family:'Inter',-apple-system,Segoe UI,sans-serif;
+    font-size:17px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    padding:72px 24px 120px;
+  }
+  .sheet{max-width:880px;margin:0 auto}
+  .serif{font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.01em}
+
+  .eyebrow{font-size:12px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--brass)}
+  .mark{font-size:15px;letter-spacing:.42em;text-transform:uppercase;font-weight:500}
+
+  header{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:54px;
+         display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap}
+  header .date{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  h1{font-size:60px;line-height:1.06;margin:26px 0 0}
+  .lede{font-size:21px;line-height:1.6;color:var(--muted);margin-top:26px;max-width:680px}
+
+  section{margin-top:64px}
+  h2{font-size:34px;line-height:1.2;margin-top:14px}
+  h3{font-size:24px;line-height:1.3;margin:0}
+  p{margin-top:16px;color:var(--muted)}
+  p strong{color:var(--ink);font-weight:600}
+
+  .rule{height:1px;background:var(--line);margin:0}
+
+  /* mechanisms */
+  .mech{border-top:1px solid var(--line);padding:30px 0;display:grid;grid-template-columns:58px 1fr;gap:26px}
+  .mech .no{font-family:'Instrument Serif',Georgia,serif;font-size:22px;color:var(--brass);padding-top:4px}
+  .mech p{margin-top:12px}
+
+  /* tiers */
+  .tier{border:1px solid var(--line);background:var(--paper);padding:34px 36px;margin-top:20px}
+  .tier.pick{border-color:rgba(154,118,60,.55);box-shadow:0 20px 50px -34px rgba(23,18,15,.4)}
+  .tier .top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+  .tier .price{font-family:'Instrument Serif',Georgia,serif;font-size:42px;line-height:1}
+  .tier .who{font-size:14px;color:var(--faint);margin-top:10px}
+  .tier ul{list-style:none;margin-top:22px;border-top:1px solid var(--line-soft);padding-top:8px}
+  .tier li{padding:11px 0 11px 26px;position:relative;border-bottom:1px solid var(--line-soft);font-size:16px;color:var(--muted)}
+  .tier li:last-child{border-bottom:0}
+  .tier li:before{content:"";position:absolute;left:4px;top:19px;width:7px;height:7px;background:var(--brass);opacity:.55}
+  .tier li strong{color:var(--ink);font-weight:600}
+  .badge{display:inline-block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;
+         color:var(--brass);border:1px solid rgba(154,118,60,.4);padding:5px 11px;margin-bottom:16px}
+
+  /* guarantees */
+  .gtee{display:grid;grid-template-columns:58px 1fr;gap:26px;padding:26px 0;border-top:1px solid var(--line)}
+  .gtee .no{font-family:'Instrument Serif',Georgia,serif;font-size:22px;color:var(--brass)}
+  .gtee .t{font-size:19px;color:var(--ink);line-height:1.5}
+  .gtee .t span{color:var(--muted)}
+
+  /* terms grid */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:28px}
+  .box{border-top:1px solid var(--line);padding-top:20px}
+  .box .k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .box p{margin-top:12px;font-size:16px}
+
+  ol.asks{margin-top:22px;padding-left:0;list-style:none;counter-reset:a}
+  ol.asks li{counter-increment:a;position:relative;padding:14px 0 14px 46px;border-top:1px solid var(--line-soft);color:var(--muted)}
+  ol.asks li:before{content:counter(a,decimal-leading-zero);position:absolute;left:0;top:14px;
+                    font-family:'Instrument Serif',Georgia,serif;color:var(--brass);font-size:17px}
+
+  .plain{background:var(--ink);color:var(--cream);padding:40px 42px;margin-top:30px}
+  .plain h3{color:var(--cream)}
+  .plain p{color:#A2927F}
+
+  #founding{display:none;border:1px dashed rgba(154,118,60,.6);padding:34px 36px;margin-top:30px;background:rgba(154,118,60,.05)}
+  #founding.on{display:block}
+
+  footer{margin-top:80px;padding-top:30px;border-top:1px solid var(--line);
+         display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+         font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  @media (max-width:700px){
+    body{padding:44px 20px 80px}
+    h1{font-size:40px}
+    h2{font-size:27px}
+    .grid2{grid-template-columns:1fr;gap:26px}
+    .mech,.gtee{grid-template-columns:40px 1fr;gap:16px}
+    .tier{padding:26px 22px}
+  }
+  @media print{
+    body{background:#fff;padding:0;font-size:12pt}
+    .tier,.plain{break-inside:avoid}
+    .plain{background:#fff;color:#17120F;border:1px solid #17120F}
+    .plain p{color:#555}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <span class="mark">Webber</span>
+    <span class="date">The Commission Engine · Proposal</span>
+  </header>
+
+  <div class="eyebrow">For shops that build six-figure cars</div>
+  <h1 class="serif">You are not buying<br>a website.</h1>
+  <p class="lede">
+    You are buying the part that does the selling: a system that keeps the dreamers off your phone,
+    lets a buyer configure and see his car before he commits, and shows him the build happening while he waits.
+    The three-dimensional work is how it is delivered. It is not the thing you are paying for.
+  </p>
+
+  <!-- ─────────── MECHANISMS ─────────── -->
+  <section>
+    <div class="eyebrow">What it actually does</div>
+    <h2 class="serif">Three mechanisms, one system.</h2>
+
+    <div style="margin-top:34px">
+      <div class="mech">
+        <div class="no serif">01</div>
+        <div>
+          <h3 class="serif">The Build Configurator</h3>
+          <p>
+            He picks the platform, then works through six option groups — drivetrain, stance, wheels, finish,
+            interior, modern comforts — watching the car change and an indicative band move with it.
+            He leaves with a branded specification sheet. You receive the full configuration, the band
+            and his contact details.
+            <strong>Audi measured 9% more options selected per vehicle when the buyer configured it himself.</strong>
+            On a $200,000 commission that is roughly $18,000 more on a car you were already building.
+          </p>
+        </div>
+      </div>
+
+      <div class="mech">
+        <div class="no serif">02</div>
+        <div>
+          <h3 class="serif">The Commission Application</h3>
+          <p>
+            What replaces “Contact Us”. Six questions, then routing. A qualified buyer books your calendar
+            himself with his budget band already on the screen. Anyone under your minimum never reaches the
+            phone — he receives an honest price-anchor document and a note on where your builds start.
+            <strong>You are not blocking customers. You are blocking the ones who were never customers</strong>
+            and sending them away better informed than they arrived.
+          </p>
+        </div>
+      </div>
+
+      <div class="mech">
+        <div class="no serif">03</div>
+        <div>
+          <h3 class="serif">The Build-Log Portal</h3>
+          <p>
+            A private page per project: photographic timeline, milestone tracker, documents, and what happens next.
+            You drop the week’s photographs in and type one line. He gets the digest.
+            <strong>The Friday afternoon call stops happening.</strong>
+            Deliberately thin — this is not a shop management system, and section “What this is not” says why.
+          </p>
+        </div>
+      </div>
+      <div class="rule"></div>
+    </div>
+  </section>
+
+  <!-- ─────────── TIERS ─────────── -->
+  <section>
+    <div class="eyebrow">Pricing</div>
+    <h2 class="serif">Three ways to buy it.</h2>
+
+    <div class="tier">
+      <div class="top">
+        <h3 class="serif">The Marque</h3>
+        <span class="price serif">$12,500</span>
+      </div>
+      <div class="who">Established shops with a deep back catalogue and more than one platform.</div>
+      <ul>
+        <li>Everything in the Commission Engine</li>
+        <li><strong>Three platforms</strong> in the configurator</li>
+        <li>Unlimited portal projects</li>
+        <li><strong>A render library</strong> — twelve renders across configured specifications</li>
+        <li>Milestone-billing transparency page and documented build-process page</li>
+        <li>Collector email capture with a five-part nurture sequence</li>
+        <li>Twenty build pages migrated and optimised</li>
+        <li>Ninety days of revisions, plus a quarterly strategy call</li>
+      </ul>
+    </div>
+
+    <div class="tier pick">
+      <span class="badge">Recommended</span>
+      <div class="top">
+        <h3 class="serif">The Commission Engine</h3>
+        <span class="price serif">$6,500</span>
+      </div>
+      <div class="who">A shop taking three to six cars a year at six figures each.</div>
+      <ul>
+        <li>Everything in the Showroom</li>
+        <li><strong>The Build Configurator</strong> — one platform, up to six option categories, capped variant counts, indicative banding</li>
+        <li>Specification capture, so every configuration arrives as a lead with a budget attached</li>
+        <li><strong>The Build-Log Portal</strong> — up to five active projects, weekly digest automation</li>
+        <li>The proposal generator, with configured renders</li>
+        <li>After-hours responder trained on your process, lead times and minimum build value</li>
+        <li>Eight build pages seeded from your photographs</li>
+        <li>Sixty days of post-launch revisions</li>
+        <li><strong>First sixty days of the Build Log retainer included</strong>, continuing at $3,500/month unless cancelled</li>
+      </ul>
+    </div>
+
+    <div class="tier">
+      <div class="top">
+        <h3 class="serif">The Showroom</h3>
+        <span class="price serif">$3,500</span>
+      </div>
+      <div class="who">Shops not yet doing six-figure builds.</div>
+      <ul>
+        <li>Five pages, built on build-log architecture rather than as a portfolio grid</li>
+        <li>One hero 3D scroll sequence</li>
+        <li>The Commission Application with full routing, plus the price-anchor document</li>
+        <li>Google Business Profile build-out and review automation</li>
+        <li>Core Web Vitals warranty with a Lighthouse report at handover</li>
+        <li>Three build pages seeded</li>
+        <li>Thirty days of post-launch revisions</li>
+        <li><em>No configurator.</em> That absence is the upgrade path.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─────────── GUARANTEES ─────────── -->
+  <section>
+    <div class="eyebrow">Risk</div>
+    <h2 class="serif">Three guarantees — and all three are mine to keep.</h2>
+
+    <div style="margin-top:30px">
+      <div class="gtee">
+        <div class="no serif">01</div>
+        <div class="t">Live twenty-one days from the day I receive your assets —
+          <span>or you take ten per cent off for every week I am late.</span></div>
+      </div>
+      <div class="gtee">
+        <div class="no serif">02</div>
+        <div class="t">It passes a mobile Core Web Vitals assessment at handover, verified by Lighthouse —
+          <span>or the balance is not due.</span></div>
+      </div>
+      <div class="gtee">
+        <div class="no serif">03</div>
+        <div class="t">If the configurator does not produce a single completed specification inquiry within sixty days of launch —
+          <span>I rebuild the funnel, intake, copy and traffic path, at no charge.</span></div>
+      </div>
+      <div class="rule"></div>
+    </div>
+
+    <div class="plain">
+      <h3 class="serif">What I will not guarantee</h3>
+      <p>
+        How many cars you sell. Your close rate depends on your reputation, your pricing, your region
+        and your follow-up — none of which I control. Anyone who guarantees you a number of signed
+        commissions is either guessing or about to go out of business. What I guarantee is that my
+        work functions, on my clock, to a measurable standard.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─────────── TERMS ─────────── -->
+  <section>
+    <div class="eyebrow">Terms</div>
+    <h2 class="serif">Payment, scope and the clock.</h2>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="k">Payment — standard</div>
+        <p><strong>60% on signature, 40% on launch approval.</strong> Higher than the usual 30–50%, for a
+        specific reason: the three-dimensional assets are produced and paid for before anything appears
+        on your screen.</p>
+      </div>
+      <div class="box">
+        <div class="k">Payment — alternative</div>
+        <p><strong>50% on signature, 25% on approval of the design direction, 25% at launch.</strong>
+        Sits inside the market norm and gives you a checkpoint before the larger half is spent.
+        Say the word and we use this one.</p>
+      </div>
+      <div class="box">
+        <div class="k">The deposit</div>
+        <p>Secures the booking, reserves the delivery window and funds asset production.
+        It becomes non-refundable once asset production begins.</p>
+      </div>
+      <div class="box">
+        <div class="k">The clock</div>
+        <p>The twenty-one day window starts when I have every asset in the list below.
+        A delay in supplying them extends the window by the length of the delay and suspends
+        the late-delivery credit.</p>
+      </div>
+      <div class="box">
+        <div class="k">Configurator scope</div>
+        <p>One platform, up to six option categories, capped variants per category.
+        Additional variants and additional platforms are a stated line item, quoted before work begins —
+        so “can you add one more?” has a number rather than an argument.</p>
+      </div>
+      <div class="box">
+        <div class="k">Portal content</div>
+        <p>Build photographs and progress notes are yours to supply, by the agreed upload method.
+        I am not responsible for the currency of a portal nobody has fed. Upload takes under two minutes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── WHAT IT IS NOT ─────────── -->
+  <section>
+    <div class="eyebrow">Boundaries</div>
+    <h2 class="serif">What this is not.</h2>
+    <p>
+      It is not a shop management system. Parts inventory, technician time tracking, line-item
+      authorisation, inspection findings, invoicing and internal notes are a software product —
+      months of work, permanent support obligations, and at the end of it I am your IT department on a
+      fixed fee. I will say no to that, and I would rather say it now than in month four.
+      The portal delivers the part your client actually sees, which is the part that wins you the job.
+    </p>
+    <p>
+      There are no unlimited revisions, unlimited variants, unlimited pages or unlimited projects.
+      Every one of those is an uncapped liability sitting behind a fixed fee, and the shops that get
+      hurt by them are the ones whose agency quietly stops answering.
+    </p>
+  </section>
+
+  <!-- ─────────── WHAT I NEED ─────────── -->
+  <section>
+    <div class="eyebrow">Schedule A</div>
+    <h2 class="serif">What I need from you to start the clock.</h2>
+    <ol class="asks">
+      <li>Your real option list for one platform, and the indicative price bands that go with it. If you cannot produce bands, we fix that first — I will not publish invented figures under your name.</li>
+      <li>Your minimum build value, and your honest answer on what share of callers can actually commission one.</li>
+      <li>Photographs of your own completed builds — ideally the teardown and mid-build frames, not only the finished hero shots.</li>
+      <li>Written confirmation that you hold the rights to every image, video and vehicle likeness you send me.</li>
+      <li>Access to your Google Business Profile, or the authority to claim it.</li>
+      <li>One named person who can approve the design direction. One.</li>
+    </ol>
+  </section>
+
+  <!-- ─────────── FOUNDING (hidden unless ?founding) ─────────── -->
+  <section id="founding">
+    <div class="eyebrow">Founding client terms</div>
+    <h2 class="serif">$3,500, for the next two shops only.</h2>
+    <p>
+      The Commission Engine, in full, at the Showroom price. In exchange, three things written into the
+      agreement: inquiry counts recorded before and after launch, a recorded testimonial once the first
+      configured specification lands, and permission to use your shop name and build imagery in my own
+      marketing.
+    </p>
+    <p>
+      I am not pretending this is a sale. It is the cheapest way for me to buy proof, and the cheapest
+      way for you to buy the system. After these two, the price is $6,500 and it does not move.
+    </p>
+  </section>
+
+  <footer>
+    <span>Webber</span>
+    <span>The part that does the selling</span>
+  </footer>
+
+</div>
+
+<script>
+  // Founding-client terms are hidden by default so the $6,500 anchor stays intact.
+  // Open the file with ?founding at the end of the URL to reveal them.
+  if (/founding/.test(location.search) || /founding/.test(location.hash)) {
+    document.getElementById('founding').classList.add('on');
+  }
+</script>
+</body>
+</html>

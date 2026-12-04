@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Configurator — Webber</title>
+<link rel="stylesheet" href="system.css">
+<style>
+.lay{display:grid;grid-template-columns:1fr 410px;gap:18px;align-items:start}
+@media(max-width:1120px){.lay{grid-template-columns:1fr}}
+
+/* ---------- 3D STAGE ---------- */
+.stage{position:sticky;top:80px;border-radius:var(--r3);overflow:hidden;
+  background:radial-gradient(130% 100% at 50% 8%,#1a1f27 0%,#0c0e12 52%,#07080a 100%);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 40px 90px -40px rgba(0,0,0,1);
+  aspect-ratio:16/11;min-height:430px}
+@media(max-width:1120px){.stage{position:relative;top:0;aspect-ratio:4/3;min-height:360px}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 40% at 50% 92%,rgba(255,94,26,.1),transparent 70%)}
+.stage .hair{position:absolute;inset:0;pointer-events:none;margin:0;border:0;
+  background:linear-gradient(transparent 97%,rgba(255,255,255,.022) 97%);background-size:100% 3px;opacity:.5}
+
+/* HUD */
+.hud{position:absolute;pointer-events:none;z-index:4}
+.hud>*{pointer-events:auto}
+.hud.tl{top:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap}
+.hud.bl{bottom:14px;left:14px;max-width:min(62%,330px)}
+.hud.br{bottom:14px;right:14px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.gchip{font:600 11.5px var(--ui);padding:8px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;
+  background:rgba(12,14,18,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.1);color:var(--mute);transition:.22s var(--ease)}
+.gchip:hover{color:var(--ink);border-color:rgba(255,255,255,.24)}
+.gchip.on{background:var(--ember);color:#1a0b03;border-color:transparent;font-weight:700;
+  box-shadow:0 6px 20px -7px rgba(255,94,26,1)}
+.gchip.ic{padding:8px 11px}
+.band{padding:13px 17px 14px;border-radius:16px;
+  background:linear-gradient(170deg,rgba(14,16,20,.88),rgba(8,9,12,.86));
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 18px 46px -20px #000}
+.band .n{font-family:var(--disp);font-size:clamp(23px,2.5vw,32px);line-height:1.05;letter-spacing:-.022em;
+  font-variant-numeric:tabular-nums;
+  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+
+/* loader */
+.load{position:absolute;inset:0;z-index:9;display:grid;place-items:center;
+  background:radial-gradient(70% 60% at 50% 45%,#13171d,#07080a);transition:opacity .7s var(--ease)}
+.load.off{opacity:0;pointer-events:none}
+.load .ring{width:74px;height:74px;position:relative;margin:0 auto 16px}
+.load .ring svg{transform:rotate(-90deg)}
+.load .pc{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-size:13px;color:var(--e2);font-variant-numeric:tabular-nums}
+.load .nm{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  text-align:center}
+
+/* ---------- OPTION RAIL ---------- */
+.cat{border-radius:16px;overflow:hidden;margin:0 0 10px;
+  background:linear-gradient(170deg,rgba(255,255,255,.04),rgba(255,255,255,.013));
+  border:1px solid rgba(255,255,255,.07)}
+.cat>summary{list-style:none;cursor:pointer;padding:15px 17px;display:flex;align-items:center;gap:12px;
+  transition:background .22s}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary:hover{background:rgba(255,255,255,.035)}
+.cat .num{font-family:var(--mono);font-size:10.5px;width:23px;height:23px;border-radius:7px;flex:0 0 auto;
+  display:grid;place-items:center;color:var(--dim);border:1px solid rgba(255,255,255,.1);
+  background:rgba(0,0,0,.3);transition:.25s}
+.cat[open] .num{color:#1a0b03;background:var(--ember);border-color:transparent;font-weight:700}
+.cat .ttl{font-weight:600;font-size:14.5px;letter-spacing:-.015em}
+.cat .cur{margin-left:auto;font-size:12px;color:var(--mute);text-align:right;max-width:48%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .bd{padding:2px 17px 18px}
+
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:42px;height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.1);cursor:pointer;
+  padding:0;position:relative;transition:.22s var(--ease);
+  box-shadow:0 4px 14px -5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.26) inset}
+.sw button:hover{transform:translateY(-2px) scale(1.06);border-color:rgba(255,255,255,.3)}
+.sw button.on{border-color:var(--e2);box-shadow:0 0 0 3px rgba(255,179,71,.22),0 6px 18px -5px rgba(0,0,0,.9)}
+.sw button.on:after{content:"";position:absolute;inset:0;border-radius:9px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.4) inset}
+
+.rng{display:flex;align-items:center;gap:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;padding:0;border:0;
+  background:rgba(255,255,255,.1);border-radius:99px;cursor:pointer;
+  box-shadow:0 1px 3px rgba(0,0,0,.7) inset}
+input[type=range]:focus{box-shadow:0 1px 3px rgba(0,0,0,.7) inset}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--ember);border:0;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(8,9,12,1),0 0 16px rgba(255,94,26,.9)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ff7a30;border:0;
+  box-shadow:0 0 0 3px #08090c,0 0 16px rgba(255,94,26,.9)}
+
+/* mail card */
+.mail{border-radius:16px;overflow:hidden;font-size:13px;
+  background:linear-gradient(170deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  border:1px solid rgba(255,255,255,.07)}
+.mail .mh{padding:14px 17px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.26)}
+.mail .mb{padding:16px 17px}
+.mail .r{display:flex;gap:12px;padding:5px 0}
+.mail .r b{min-width:112px;color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.03em;flex:0 0 auto}
+.mail .r span{font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<div class="bar"><div class="in">
+  <a class="back" href="index.html">← All systems</a>
+  <div class="who"><b>Build Configurator</b><span>Revenant Motorworks · live WebGL</span></div>
+  <div class="sp"></div>
+  <span class="badge e" id="optCount">0 options</span>
+  <span class="badge live"><i class="pulse"></i>Live</span>
+</div></div>
+
+<div class="wrap wide">
+<div class="lay">
+
+  <!-- ============ STAGE ============ -->
+  <div>
+    <div class="stage" id="stage">
+      <div class="glow"></div><div class="hair"></div>
+
+      <div class="hud tl" id="platRow"></div>
+
+      <div class="hud bl">
+        <div class="band" data-idle=".5">
+          <div class="lbl" style="margin-bottom:5px">Estimated commission</div>
+          <div class="n" id="band">—</div>
+          <div style="display:flex;gap:14px;margin-top:9px">
+            <div><div class="lbl" style="font-size:9px">Build</div>
+              <div class="mono sm" id="months">—</div></div>
+            <div><div class="lbl" style="font-size:9px">Hours</div>
+              <div class="mono sm" id="hrs">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud br">
+        <button class="gchip ic" data-cam="front" title="Front three-quarter">◳</button>
+        <button class="gchip ic" data-cam="side" title="Side">▭</button>
+        <button class="gchip ic" data-cam="rear" title="Rear three-quarter">◰</button>
+        <button class="gchip ic" data-cam="top" title="High">◬</button>
+        <button class="gchip on" id="spin">⟳ Spin</button>
+      </div>
+
+      <div class="load" id="load">
+        <div>
+          <div class="ring">
+            <svg viewBox="0 0 80 80" width="74" height="74">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>
+              <circle cx="40" cy="40" r="34" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="213.6" stroke-dashoffset="213.6" id="larc"/>
+              <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff5e1a"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs>
+            </svg>
+            <div class="pc" id="lpc">0%</div>
+          </div>
+          <div class="nm" id="lnm">Rolling in</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- under-stage strip -->
+    <div class="glass pad" style="margin-top:14px" data-idle=".4">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap">
+        <div style="min-width:180px">
+          <div class="lbl">Spec level</div>
+          <div class="sm" id="tier" style="margin-top:3px;font-weight:600">—</div>
+        </div>
+        <div style="flex:1;min-width:150px"><div class="meter"><i id="barFill" style="width:12%"></i></div></div>
+        <div style="text-align:right">
+          <div class="lbl">Option take</div>
+          <div class="kpi a" id="takePc" style="font-size:20px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass pad rv" style="margin-top:14px">
+      <div class="lbl e" style="margin-bottom:8px">Why this is the money component</div>
+      <p class="sm mute" style="margin:0">Every option a buyer adds here is one he <em>chose</em>, not one the shop
+      had to sell. Audi's real-time configurator pilot reported <b class="mono">+9%</b> more features selected per
+      vehicle — roughly <b class="mono">$18,000</b> on a $200k build, before you count the inquiries that arrive
+      already spec'd.</p>
+      <p class="note" style="margin:8px 0 0">Directional industry data, not a measured result from a restomod shop.</p>
+    </div>
+  </div>
+
+  <!-- ============ RAIL ============ -->
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap">
+      <div class="seg">
+        <button class="on" id="tabC">Buyer</button>
+        <button id="tabS">Shop inbox</button>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn s gho" id="reset">Reset</button>
+    </div>
+
+    <div id="buyerView">
+      <details class="cat" open>
+        <summary><span class="num">1</span><span class="ttl">Platform</span><span class="cur" id="c1"></span></summary>
+        <div class="bd"><div class="opts" id="o1"></div></div>
+      </details>
+
+      <details class="cat">
+        <summary><span class="num">2</span><span class="ttl">Paint &amp; finish</span><span class="cur" id="c2"></span></summary>
+        <div class="bd">
+          <div class="lbl" style="margin:8px 0 10px">Colour</div>
+          <div class="sw" id="swatches"></div>
+          <div class="lbl" style="margin:18px 0 10px">Finish</div>
+          <div class="opts" id="o2f"></div>
+        </div>
+      </details>
+
+      <details class="cat">
+        <summary><span class="num">3</span><span class="ttl">Wheels &amp; stance</span><span class="cur" id="c3"></span></summary>
+        <div class="bd">
+          <div class="lbl" style="margin:8px 0 10px">Wheel package</div>
+          <div class="opts" id="o3w"></div>
+          <div class="lbl" style="margin:18px 0 10px">Ride height</div>
+          <div class="rng">
+            <input type="range" min="-3" max="3" step="1" value="0" id="ride" style="flex:1">
+            <span class="mono sm" id="rideOut" style="width:82px;text-align:right">Stock</span>
+          </div>
+          <div class="lbl" style="margin:18px 0 10px">Wheel size</div>
+          <div class="rng">
+            <input type="range" min="15" max="20" step="1" value="17" id="dia" style="flex:1">
+            <span class="mono sm" id="diaOut" style="width:82px;text-align:right">17&quot;</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="cat">
+        <summary><span class="num">4</span><span class="ttl">Drivetrain</span><span class="cur" id="c4"></span></summary>
+        <div class="bd"><div class="opts" id="o4"></div></div>
+      </details>
+
+      <details class="cat">
+        <summary><span class="num">5</span><span class="ttl">Interior</span><span class="cur" id="c5"></span></summary>
+        <div class="bd"><div class="opts" id="o5"></div></div>
+      </details>
+
+      <details class="cat">
+        <summary><span class="num">6</span><span class="ttl">Chassis &amp; brakes</span><span class="cur" id="c6"></span></summary>
+        <div class="bd"><div class="opts" id="o6"></div></div>
+      </details>
+
+      <div class="glass pad mag" data-mag-r="340" style="margin-top:16px">
+        <h3 style="margin-bottom:5px">Send this spec to the shop</h3>
+        <p class="sm mute" style="margin:0 0 15px">The build sheet, the band and your details land in the shop's
+          inbox as a qualified commission inquiry — not a blank contact form.</p>
+        <div class="grid g2" style="gap:12px">
+          <div class="field" style="margin:0"><label class="fl lbl">Name</label><input id="fName" placeholder="Dale Whitmore"></div>
+          <div class="field" style="margin:0"><label class="fl lbl">Email</label><input id="fMail" placeholder="dale@…"></div>
+        </div>
+        <div class="field" style="margin:13px 0 0"><label class="fl lbl">Target start</label>
+          <select id="fWhen">
+            <option>Ready now — donor car owned</option>
+            <option>Next 3 months</option>
+            <option>Next 6–12 months</option>
+            <option>Just exploring</option>
+          </select></div>
+        <button class="btn pri full" id="send" style="margin-top:16px">Submit build spec →</button>
+        <p class="note" style="margin:11px 0 0;text-align:center">Demo only — nothing is sent anywhere.</p>
+      </div>
+    </div>
+
+    <!-- SHOP VIEW -->
+    <div id="shopView" class="hide">
+      <div class="mail">
+        <div class="mh">
+          <div class="xs dim mono">INBOX · builds@revenantmotorworks.com</div>
+          <div style="font-weight:600;margin-top:6px;letter-spacing:-.015em" id="subj">New spec'd commission inquiry</div>
+        </div>
+        <div class="mb" id="mailBody"></div>
+      </div>
+
+      <div class="glass pad" style="margin-top:14px">
+        <div class="lbl" style="margin-bottom:10px">Lead score</div>
+        <div style="display:flex;align-items:baseline;gap:14px">
+          <span class="big grad" id="score">—</span><span class="sm mute" id="scoreTx"></span>
+        </div>
+        <div class="meter" style="margin-top:12px"><i id="scoreBar" style="width:0%"></i></div>
+      </div>
+
+      <div class="glass pad mag" style="margin-top:14px">
+        <div class="lbl e" style="margin-bottom:9px">What the shop just avoided</div>
+        <ul class="sm mute" style="margin:0;padding-left:18px;line-height:1.75">
+          <li>No "what does a build cost?" call — the buyer already saw the band.</li>
+          <li>No spec discovery meeting — the sheet is the spec.</li>
+          <li>Budget qualification happened before the owner picked up anything.</li>
+          <li>The configured render is already attached to the proposal conversation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="hair">
+<p class="note">Demo build. Prices are a plausible model for a mid-tier US restomod shop, not any real shop's
+  price list. Vehicle models are stand-ins from our 3D library — a client build gets their own platforms.</p>
+</div>
+</div>
+
+<script src="system.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const MODELS = '../models/';
+
+/* ============================ DATA ============================ */
+const PLAT = {
+  chevelle:{name:"'65 Chevelle", file:'chevrolet-malibu-65.glb', base:168000, hrs:1620, len:4.9,
+            note:'A-body, frame-off', body:null},
+  firebird:{name:"'70 Trans Am", file:'pontiac-firebird-trans.glb', base:182000, hrs:1780, len:4.8,
+            note:'Second-gen F-body', body:null},
+  camaro:  {name:"'69 Camaro",  file:'chevrolet-camaro-pro.glb', base:196000, hrs:1900, len:4.7,
+            note:'Pro-touring spec', body:null},
+  skyline: {name:'Hakosuka GT-R', file:'nissan-skyline-gt-r.glb', base:214000, hrs:2050, len:4.4,
+            note:'JDM restomod', body:null}
+};
+const COLORS = [
+  {n:'Raven Black',     h:'#0e0f11'},
+  {n:'Wimbledon White', h:'#e9eae5'},
+  {n:'Brittany Blue',   h:'#27568c'},
+  {n:'Highland Green',  h:'#173524'},
+  {n:'Guardsman Red',   h:'#9c1a1a'},
+  {n:'Gulf Orange',     h:'#d85c14'},
+  {n:'Nardo Grey',      h:'#787d83'},
+  {n:'Sahara Tan',      h:'#b08d5c'},
+  {n:'Grabber Yellow',  h:'#d9a414'},
+  {n:'Bronze Fire',     h:'#6d4a2a'},
+  {n:'Petrol Teal',     h:'#17555c'},
+  {n:'Plum Crazy',      h:'#5b2a7a'}
+];
+const FINISH = [
+  {n:'Single-stage solid', d:'Period-correct, forgiving to repair', p:0,    m:{r:.42,me:.05,cc:.35,ccr:.22}},
+  {n:'Basecoat metallic',  d:'Modern flake, six-stage cut and polish', p:3800, m:{r:.24,me:.78,cc:.75,ccr:.1}},
+  {n:'Candy over pearl',   d:'Twelve-coat, show-judged finish', p:9500, m:{r:.07,me:.5,cc:1,ccr:.025}}
+];
+const WHEELS = [
+  {n:'5-spoke mag',        d:'Cast period mag, polished lip', p:4200},
+  {n:'Mesh forged',        d:'Monoblock forged, ten-spoke mesh', p:9800},
+  {n:'Steel + trim ring',  d:'Correct steelie, chrome ring, caps', p:1900},
+  {n:'Deep-dish 3-piece',  d:'Custom offset, polished outer barrel', p:14500}
+];
+const RIDE = ['Lifted +2"','Lifted +1"','Raised','Stock','Lowered 1"','Lowered 2"','Slammed'];
+const DRIVE = [
+  {n:'Stage 1 — 5.0 Coyote',      d:'460hp crate V8, 10R80 auto, EFI harness', p:34000, h:240},
+  {n:'Stage 2 — 427 stroker',     d:'600hp, Tremec six-speed, hydraulic clutch', p:58000, h:420},
+  {n:'Stage 3 — supercharged 7.3',d:'850hp, built trans, full cooling package', p:96000, h:620}
+];
+const INT = [
+  {n:'Restored original',    d:'Correct vinyl, refurbished gauges', p:11000, h:120},
+  {n:'Driver-grade leather', d:'Hide seats, modern HVAC, hidden audio', p:24000, h:260},
+  {n:'Bespoke hide + billet',d:'Full custom cabin, machined switchgear, CarPlay', p:48000, h:480}
+];
+const CHAS = [
+  {n:'Restored stock',       d:'Rebuilt original geometry, disc front', p:9000, h:110},
+  {n:'Coilover + 6-piston',  d:'Full coilover, rack conversion, big brakes', p:26000, h:300},
+  {n:'Tube chassis + ceramic',d:'Fabricated chassis, carbon-ceramic brakes', p:58000, h:560}
+];
+
+const S = {plat:'chevelle', col:5, fin:1, wh:0, ride:3, dia:17, dr:0, int:0, ch:0};
+
+/* ============================ THREE ============================ */
+const stage = $('stage');
+const mobile = matchMedia('(max-width:760px)').matches;
+
+const renderer = new THREE.WebGLRenderer({antialias:!mobile, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.85));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = !mobile;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, .1, 120);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .035).texture;
+scene.environmentIntensity = 1.05;
+
+/* lights */
+const key = new THREE.DirectionalLight(0xfff0e2, 2.5);
+key.position.set(5, 8, 5);
+if(!mobile){
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048,2048);
+  key.shadow.camera.near = 1; key.shadow.camera.far = 30;
+  key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+  key.shadow.camera.top = 6;  key.shadow.camera.bottom = -6;
+  key.shadow.bias = -0.0012; key.shadow.normalBias = .02;
+}
+scene.add(key);
+const rimA = new THREE.DirectionalLight(0xff7a30, 1.5); rimA.position.set(-6,2.5,-4); scene.add(rimA);
+const rimB = new THREE.DirectionalLight(0x5fa8ff, .9);  rimB.position.set(5,1.6,-6);  scene.add(rimB);
+scene.add(new THREE.AmbientLight(0xffffff, .22));
+
+/* floor */
+const fadeTex = (()=>{
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(128,128,10,128,128,128);
+  g.addColorStop(0,'#ffffff'); g.addColorStop(.42,'#d8d8d8'); g.addColorStop(.78,'#2a2a2a'); g.addColorStop(1,'#000000');
+  x.fillStyle = g; x.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(c);
+})();
+const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 80), new THREE.MeshStandardMaterial({
+  color:0x0c0e12, roughness:.62, metalness:.22,
+  transparent:true, alphaMap:fadeTex, depthWrite:false
+}));
+floor.rotation.x = -Math.PI/2; floor.position.y = -0.002;
+floor.receiveShadow = !mobile; scene.add(floor);
+
+/* soft contact pool under the car */
+const poolTex = (()=>{
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d').createRadialGradient(128,128,8,128,128,128);
+  g.addColorStop(0,'rgba(0,0,0,.72)'); g.addColorStop(.55,'rgba(0,0,0,.3)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  const x = c.getContext('2d'); x.fillStyle = g; x.fillRect(0,0,256,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(7,3.6),
+  new THREE.MeshBasicMaterial({map:poolTex, transparent:true, depthWrite:false}));
+pool.rotation.x = -Math.PI/2; pool.position.y = .012; scene.add(pool);
+
+/* car rig */
+const rig  = new THREE.Group();          // turntable / orbit target
+const body = new THREE.Group();          // moves on Y for ride height
+const wheels = new THREE.Group();        // stays planted
+rig.add(body); rig.add(wheels); scene.add(rig);
+
+/* ---------- camera orbit ---------- */
+const LOOK = 0.66;
+let az = -0.72, el = 0.215, dist = 10.9, tAz = az, tEl = el, tDist = dist;
+let spin = true, dragging = false, lastX = 0, lastY = 0, idleT = 0;
+
+const CAMS = {
+  front:{a:-0.80, e:0.18, d:10.3},
+  side: {a:-1.57, e:0.10, d:11.2},
+  rear: {a: 2.42, e:0.21, d:10.5},
+  top:  {a:-0.95, e:0.50, d:10.8}
+};
+function goCam(k){
+  const c = CAMS[k]; if(!c) return;
+  tAz = c.a; tEl = c.e; tDist = c.d;
+  spin = false; $('spin').classList.remove('on');
+}
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>goCam(b.dataset.cam));
+$('spin').onclick = ()=>{ spin = !spin; $('spin').classList.toggle('on', spin); };
+
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e=>{
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  spin = false; $('spin').classList.remove('on');
+});
+window.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  tAz -= (e.clientX - lastX) * 0.0085;
+  tEl = Math.max(-0.05, Math.min(0.78, tEl + (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY; idleT = 0;
+});
+window.addEventListener('pointerup', ()=>{ dragging = false; });
+cv.addEventListener('wheel', e=>{
+  e.preventDefault();
+  tDist = Math.max(7.2, Math.min(16, tDist + e.deltaY*0.0045));
+}, {passive:false});
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+/* ---------- model loading ---------- */
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+
+const RE_SKIP  = /glass|window|windscreen|screen|mirror|light|lamp|head|tail|lens|chrome|tyre|tire|rubber|wheel|rim|interior|seat|dash|wood|carpet|plate|grill|grille|exhaust|pipe|shadow|brake|disc|caliper|badge|logo|emblem|trim|bumper_?chrome/i;
+const RE_TYRE  = /tyre|tire|rubber|wheel|rim|hub/i;
+
+let paintMats = [], bodyMeshes = [], wheelParts = [], tok = 0, loaded = false, wheelsOK = false;
+let wheelBaseScale = 1, carLen = 4.9;
+
+function setLoad(p, nm){
+  $('larc').style.strokeDashoffset = String(213.6 - 213.6*Math.max(0,Math.min(1,p)));
+  $('lpc').textContent = Math.round(p*100) + '%';
+  if(nm) $('lnm').textContent = nm;
+}
+
+async function loadCar(k){
+  const my = ++tok, cfg = PLAT[k];
+  loaded = false;
+  $('load').classList.remove('off');
+  setLoad(0, 'Rolling in the ' + cfg.name);
+
+  let gltf;
+  try{
+    gltf = await new Promise((res,rej)=>loader.load(MODELS + cfg.file, res,
+      e => { if(my===tok && e.total) setLoad(e.loaded/e.total * .92); }, rej));
+  }catch(err){
+    $('lnm').textContent = 'Model unavailable — check connection';
+    console.warn('model load failed', err); return;
+  }
+  if(my !== tok) return;
+  setLoad(.96, 'Prepping paint');
+
+  /* clear */
+  [body, wheels].forEach(g=>{
+    while(g.children.length){
+      const c = g.children[0]; g.remove(c);
+      c.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); } });
+    }
+  });
+  paintMats = []; bodyMeshes = []; wheelParts = []; wheelsOK = false;
+
+  const holder = new THREE.Group();
+  holder.add(gltf.scene);
+  body.add(holder);
+  body.position.y = 0; wheels.position.y = 0;
+  rig.updateMatrixWorld(true);
+
+  /* collect meshes, drop baked ground planes */
+  let meshes = [];
+  holder.traverse(o=>{
+    if(o.isMesh && o.geometry && o.geometry.attributes.position){
+      if(Array.isArray(o.material)) o.material = o.material[0];
+      o.castShadow = !mobile; o.receiveShadow = !mobile;
+      meshes.push(o);
+    }
+  });
+  const V = new THREE.Vector3();
+  let all = new THREE.Box3();
+  const boxes = meshes.map(m=>{ const b = new THREE.Box3().setFromObject(m); all.union(b); return b; });
+  const big = Math.max(...all.getSize(V).toArray());
+  meshes = meshes.filter((m,i)=>{
+    const s = boxes[i].getSize(new THREE.Vector3()), mx = Math.max(s.x, s.z);
+    const junk = (s.y < mx*.012 && mx > big*.6) ||
+                 /shadow|ground|floor|plane/i.test((m.material.name||'') + m.name);
+    if(junk && m.parent) m.parent.remove(m);
+    return !junk;
+  });
+
+  /* normalise orientation, scale, position */
+  const fit = ()=>{ const b = new THREE.Box3(); meshes.forEach(m=>b.union(new THREE.Box3().setFromObject(m))); return b; };
+  let b = fit(), s = b.getSize(new THREE.Vector3());
+  holder.rotation.y = (s.x > s.z ? Math.PI/2 : 0);
+  rig.updateMatrixWorld(true);
+  b = fit(); s = b.getSize(new THREE.Vector3());
+  holder.scale.setScalar(cfg.len / s.z);
+  rig.updateMatrixWorld(true);
+  b = fit();
+  const ctr = b.getCenter(new THREE.Vector3());
+  holder.position.set(-ctr.x, -b.min.y, -ctr.z);
+  rig.updateMatrixWorld(true);
+  b = fit();
+  carLen = b.getSize(new THREE.Vector3()).z;
+  const halfW = b.getSize(new THREE.Vector3()).x/2;
+
+  /* --- find the paint material: biggest surface area, not glass/trim/tyre --- */
+  const carH = b.getSize(new THREE.Vector3()).y;
+  const carL = b.getSize(new THREE.Vector3()).z;
+  const byMat = new Map();
+  meshes.forEach(m=>{
+    const mat = m.material; if(!mat) return;
+    const nm = (mat.name||'') + ' ' + (m.name||'');
+    const rec = byMat.get(mat.uuid) || {mat:mat, meshes:[], box:new THREE.Box3(), skip:false};
+    rec.meshes.push(m);
+    rec.box.union(new THREE.Box3().setFromObject(m));
+    if(RE_SKIP.test(nm) || mat.transparent || (mat.opacity!==undefined && mat.opacity < .95)) rec.skip = true;
+    byMat.set(mat.uuid, rec);
+  });
+  /* the paint is the material whose meshes together form a tall, full-length shell
+     sitting ABOVE the wheel line — not the one with the most little parts */
+  let best = null;
+  byMat.forEach(r=>{
+    const sz = r.box.getSize(new THREE.Vector3());
+    const cy = r.box.getCenter(new THREE.Vector3()).y;
+    r.score = (sz.y/carH) * (sz.z/carL) * (cy/carH + .25);
+    if(r.skip) return;
+    if(sz.y < carH*0.42) return;        /* too flat to be a body shell */
+    if(sz.z < carL*0.5)  return;        /* doesn't run the length of the car */
+    if(!best || r.score > best.score) best = r;
+  });
+  if(!best) byMat.forEach(r=>{ if(!r.skip && (!best || r.score > best.score)) best = r; });
+  if(!best) byMat.forEach(r=>{ if(!best || r.score > best.score) best = r; });
+
+  if(best){
+    const pm = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(COLORS[S.col].h),
+      roughness:.25, metalness:.75, clearcoat:.8, clearcoatRoughness:.1,
+      envMapIntensity:1.25
+    });
+    best.meshes.forEach(m=>{ m.material = pm; bodyMeshes.push(m); });
+    paintMats = [pm];
+  }
+
+  /* --- wheels: models ship either one mesh per AXLE or one per CORNER.
+         Cluster low, round, outboard meshes by their centre and treat each cluster as a pivot. --- */
+  const V3 = ()=>new THREE.Vector3();
+  const info = meshes.map(m=>{
+    const bb = new THREE.Box3().setFromObject(m);
+    return {m, bb, sz:bb.getSize(V3()), c:bb.getCenter(V3())};
+  });
+  const named = o=>/tyre|tire|rim|wheel|hub/i.test((o.m.material.name||'') + ' ' + (o.m.name||''));
+  const roundLow = o=>{
+    if(o.bb.min.y > 0.34) return false;
+    const mx = Math.max(o.sz.y, o.sz.z);
+    if(mx < 0.25 || mx > 1.2) return false;
+    if(Math.abs(o.sz.y - o.sz.z) > mx*0.3) return false;        /* circular in side view */
+    return Math.abs(o.c.x) > halfW*0.33 || o.sz.x > halfW*0.9;  /* at a corner, or spanning the track */
+  };
+  const parts = info.filter(o=>roundLow(o) && (named(o) || o.bb.min.y < 0.12));
+
+  const clusters = [];
+  parts.forEach(o=>{
+    let hit = clusters.find(cl=>Math.abs(cl.x - o.c.x) < 0.4 && Math.abs(cl.z - o.c.z) < 0.4);
+    if(!hit){ hit = {x:o.c.x, z:o.c.z, items:[]}; clusters.push(hit); }
+    hit.items.push(o);
+  });
+
+  clusters.forEach(cl=>{
+    const ab = new THREE.Box3();
+    cl.items.forEach(o=>ab.union(o.bb));
+    if(ab.min.y > 0.2) return;                      /* must sit on the road */
+    const ac = ab.getCenter(V3());
+    const g = new THREE.Group();
+    g.position.set(ac.x, ac.y, ac.z);
+    wheels.add(g);
+    cl.items.forEach(o=>g.attach(o.m));
+    wheelParts.push({pivot:g, r:(ab.max.y - ab.min.y)/2, y0:ac.y, base:1});
+  });
+  wheelsOK = wheelParts.length >= 2;
+
+  setLoad(1, cfg.name + ' ready');
+  loaded = true;
+  applyPaint(); applyStance(); applyWheelSize();
+  setTimeout(()=>$('load').classList.add('off'), 260);
+}
+
+/* ---------- material / transform appliers ---------- */
+function applyPaint(){
+  const f = FINISH[S.fin].m, c = new THREE.Color(COLORS[S.col].h);
+  paintMats.forEach(m=>{
+    m.color.copy(c);
+    m.roughness = f.r; m.metalness = f.me;
+    m.clearcoat = f.cc; m.clearcoatRoughness = f.ccr;
+    m.needsUpdate = true;
+  });
+}
+function applyStance(){
+  /* index 3 = stock; lower index raises the body, higher drops it */
+  const lift = (3 - S.ride) * 0.038;
+  body.position.y = wheelsOK ? lift : 0;
+  pool.scale.setScalar(1 + Math.max(0,lift)*0.35);
+  pool.material.opacity = 1 + Math.min(0,lift)*0.9;
+}
+function applyWheelSize(){
+  if(!wheelsOK) return;
+  const k = 1 + (S.dia - 17) * 0.026;
+  wheelParts.forEach(w=>{
+    w.pivot.scale.setScalar(w.base * k);
+    w.pivot.position.y = w.y0 + (k - 1) * w.r;   /* keep the tyre on the floor */
+  });
+}
+
+/* ---------- render loop ---------- */
+let prev = performance.now();
+function tick(now){
+  const dt = Math.min(50, now - prev); prev = now;
+  if(!dragging) idleT += dt;
+  if(spin && !dragging) tAz -= dt * 0.000135;
+
+  az += (tAz - az) * .085;
+  el += (tEl - el) * .085;
+  dist += (tDist - dist) * .085;
+  camera.position.set(
+    Math.sin(az)*Math.cos(el)*dist,
+    Math.sin(el)*dist + LOOK,
+    Math.cos(az)*Math.cos(el)*dist
+  );
+  camera.lookAt(0, LOOK, 0);
+
+  /* idle breathe on the car itself (standing rule 2) */
+  if(loaded){
+    rig.position.y = Math.sin(now*0.00052)*0.012;
+    rig.rotation.z = Math.sin(now*0.00037)*0.0022;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ============================ PRICING ============================ */
+function calc(){
+  const p = PLAT[S.plat];
+  let t = p.base + FINISH[S.fin].p + WHEELS[S.wh].p + DRIVE[S.dr].p + INT[S.int].p + CHAS[S.ch].p;
+  t += Math.abs(3 - S.ride) * 2600;
+  t += (S.dia - 15) * 900;
+  const h = p.hrs + DRIVE[S.dr].h + INT[S.int].h + CHAS[S.ch].h;
+  return {t, h, lo:t*0.94, hi:t*1.09};
+}
+function optionsChosen(){
+  let n = 0;
+  if(S.fin > 0) n++;
+  if(S.wh !== 0) n++;
+  if(S.ride !== 3) n++;
+  if(S.dia !== 17) n++;
+  if(S.col !== 5) n++;
+  n += S.dr + S.int + S.ch;
+  return n;
+}
+function leadScore(){
+  const {t} = calc(), when = $('fWhen').value;
+  let s = 40;
+  if(t > 200000) s += 15; if(t > 280000) s += 12; if(t > 340000) s += 8;
+  s += optionsChosen()*2;
+  if(when.startsWith('Ready')) s += 18;
+  else if(when.startsWith('Next 3')) s += 10;
+  else if(when.startsWith('Next 6')) s += 4;
+  else s -= 18;
+  return Math.max(5, Math.min(99, s));
+}
+
+/* ============================ UI ============================ */
+function optList(el, arr, k){
+  $(el).innerHTML = arr.map((o,i)=>`
+    <div class="opt ${S[k]===i?'on':''}" data-k="${k}" data-i="${i}">
+      <span class="dot"></span>
+      <span class="tx"><b>${o.n}</b><em>${o.d||''}</em></span>
+      ${o.p!==undefined?`<span class="pr">${o.p?'+'+money(o.p):'incl.'}</span>`:''}
+    </div>`).join('');
+}
+function buildUI(){
+  $('platRow').innerHTML = Object.entries(PLAT).map(([k,p])=>
+    `<button class="gchip ${S.plat===k?'on':''}" data-k="plat" data-v="${k}">${p.name}</button>`).join('');
+  $('o1').innerHTML = Object.entries(PLAT).map(([k,p])=>`
+    <div class="opt ${S.plat===k?'on':''}" data-k="plat" data-v="${k}">
+      <span class="dot"></span><span class="tx"><b>${p.name}</b><em>${p.note}</em></span>
+      <span class="pr">from ${money(p.base)}</span></div>`).join('');
+  $('swatches').innerHTML = COLORS.map((c,i)=>
+    `<button class="${S.col===i?'on':''}" data-k="col" data-i="${i}" title="${c.n}"
+      style="background:linear-gradient(145deg,${c.h},${shade(c.h,-22)})"></button>`).join('');
+  optList('o2f', FINISH, 'fin');
+  optList('o3w', WHEELS, 'wh');
+  optList('o4', DRIVE, 'dr');
+  optList('o5', INT, 'int');
+  optList('o6', CHAS, 'ch');
+  if(window.WB) WB.refresh();
+}
+function shade(hex, pct){
+  const n = parseInt(hex.slice(1),16);
+  const f = v => Math.max(0,Math.min(255, v + Math.round(255*pct/100)));
+  return '#' + [f(n>>16&255), f(n>>8&255), f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+let lastLo = 0, lastHi = 0;
+function sync(){
+  const {t,h,lo,hi} = calc();
+  const rLo = Math.round(lo/1000)*1000, rHi = Math.round(hi/1000)*1000;
+  const el = $('band');
+  const from = lastLo, fromHi = lastHi;
+  const t0 = performance.now();
+  (function anim(now){
+    const p = Math.min(1,(now-t0)/620), e = 1-Math.pow(1-p,3);
+    el.textContent = money(from + (rLo-from)*e) + ' – ' + money(fromHi + (rHi-fromHi)*e);
+    if(p<1) requestAnimationFrame(anim); else { lastLo = rLo; lastHi = rHi; }
+  })(t0);
+
+  const mo = Math.round(h/150);
+  $('months').textContent = mo + '–' + (mo+4) + ' mo';
+  $('hrs').textContent = h.toLocaleString();
+  $('barFill').style.width = Math.min(100, Math.max(8,(t-150000)/280000*100)) + '%';
+  $('tier').textContent = t<200000 ? 'Entry — driver build'
+    : t<270000 ? 'Mid — where most commissions land'
+    : t<340000 ? 'High — show and go' : 'Top — concours / full custom';
+  const oc = optionsChosen();
+  $('optCount').textContent = oc + (oc===1?' option':' options');
+  $('takePc').textContent = '+' + Math.round(oc*1.1) + '%';
+  $('c1').textContent = PLAT[S.plat].name;
+  $('c2').textContent = COLORS[S.col].n + ' · ' + FINISH[S.fin].n;
+  $('c3').textContent = WHEELS[S.wh].n + ' ' + S.dia + '" · ' + RIDE[S.ride];
+  $('c4').textContent = DRIVE[S.dr].n;
+  $('c5').textContent = INT[S.int].n;
+  $('c6').textContent = CHAS[S.ch].n;
+  $('rideOut').textContent = RIDE[S.ride];
+  $('diaOut').textContent = S.dia + '"';
+  buildMail();
+}
+function buildMail(){
+  const {lo,hi,h} = calc(), mo = Math.round(h/150);
+  const nm = $('fName').value.trim() || 'Dale Whitmore';
+  const em = $('fMail').value.trim() || 'dale.whitmore@…';
+  $('subj').textContent = `Spec'd inquiry — ${PLAT[S.plat].name} · ${money(Math.round(lo/1000)*1000)}–${money(Math.round(hi/1000)*1000)}`;
+  const rows = [
+    ['From', `${nm} &lt;${em}&gt;`],
+    ['Platform', PLAT[S.plat].name],
+    ['Paint', `${COLORS[S.col].n} — ${FINISH[S.fin].n}`],
+    ['Wheels', `${WHEELS[S.wh].n}, ${S.dia}"`],
+    ['Stance', RIDE[S.ride]],
+    ['Drivetrain', DRIVE[S.dr].n],
+    ['Interior', INT[S.int].n],
+    ['Chassis', CHAS[S.ch].n],
+    ['Band shown', `${money(Math.round(lo/1000)*1000)} – ${money(Math.round(hi/1000)*1000)}`],
+    ['Est. labour', `${h.toLocaleString()} hrs · ${mo}–${mo+4} months`],
+    ['Timeline', $('fWhen').value],
+    ['Options added', optionsChosen() + ' beyond base']
+  ];
+  $('mailBody').innerHTML = rows.map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
+    + `<div style="margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07)" class="xs dim">
+       Attached: build-sheet.pdf · configured-render.png · 1 of 1 inquiry today</div>`;
+  const sc = leadScore();
+  $('score').textContent = sc;
+  $('scoreBar').style.width = sc + '%';
+  $('scoreTx').textContent = sc>=80 ? "Route straight to the owner's calendar"
+    : sc>=60 ? 'Qualified — follow up within 24h'
+    : sc>=40 ? 'Warm — send the price-anchor PDF first' : 'Not qualified — auto-reply only';
+}
+
+/* ============================ EVENTS ============================ */
+document.addEventListener('click', e=>{
+  const o = e.target.closest('[data-k]');
+  if(!o) return;
+  const k = o.dataset.k;
+  if(k === 'plat'){
+    if(S.plat === o.dataset.v) return;
+    S.plat = o.dataset.v; buildUI(); sync(); loadCar(S.plat); return;
+  }
+  S[k] = +o.dataset.i;
+  buildUI(); sync();
+  if(k === 'col' || k === 'fin') applyPaint();
+});
+$('ride').addEventListener('input', e=>{ S.ride = +e.target.value; applyStance(); sync(); });
+$('dia').addEventListener('input',  e=>{ S.dia  = +e.target.value; applyWheelSize(); sync(); });
+['fName','fMail','fWhen'].forEach(id=>$(id).addEventListener('input', buildMail));
+$('send').onclick = ()=>{ $('tabS').click(); window.scrollTo({top:0,behavior:'smooth'}); };
+$('tabC').onclick = ()=>{
+  $('tabC').classList.add('on'); $('tabS').classList.remove('on');
+  $('buyerView').classList.remove('hide'); $('shopView').classList.add('hide');
+};
+$('tabS').onclick = ()=>{
+  $('tabS').classList.add('on'); $('tabC').classList.remove('on');
+  $('shopView').classList.remove('hide'); $('buyerView').classList.add('hide');
+  $('shopView').classList.add('fade');
+  if(window.WB) WB.refresh();
+};
+$('reset').onclick = ()=>{
+  const wasPlat = S.plat;
+  Object.assign(S, {plat:wasPlat, col:5, fin:1, wh:0, ride:3, dia:17, dr:0, int:0, ch:0});
+  $('ride').value = 3; $('dia').value = 17;
+  buildUI(); sync(); applyPaint(); applyStance(); applyWheelSize();
+};
+
+/* debug hook for verification */
+window.__dbg = {
+  state:()=>({...S, ...calc(), wheels:wheelParts.length, wheelsOK, paint:paintMats.length, loaded}),
+  mats:()=>bodyMeshes.map(m=>m.name + ' / ' + (m.material.name||'')),
+  dump:()=>{
+    const out=[];
+    body.traverse(o=>{
+      if(!o.isMesh) return;
+      const b=new THREE.Box3().setFromObject(o), s2=b.getSize(new THREE.Vector3()), c=b.getCenter(new THREE.Vector3());
+      out.push({n:(o.name||'?')+'|'+(o.material&&o.material.name||''),
+        sz:[+s2.x.toFixed(2),+s2.y.toFixed(2),+s2.z.toFixed(2)],
+        c:[+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2)], minY:+b.min.y.toFixed(2)});
+    });
+    return out.sort((a,b2)=>a.minY-b2.minY);
+  },
+  cam:goCam
+};
+
+buildUI(); sync(); loadCar(S.plat);
+</script>
+</body>
+</html>
