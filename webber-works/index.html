@@ -95,10 +95,35 @@
    falls back to the old inherited behaviour - nothing breaks, it just costs more. */
 @property --iy{syntax:"<length>";inherits:false;initial-value:0px}
 @property --ir{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* ---------- the idle drift, on transform ----------
+   `transform` is applied AFTER the individual translate/rotate/scale properties
+   and nothing on this page transitions it, so the drift composes with a hover
+   lift instead of being damped by its .55s transition - which is what made the
+   old two-pixel version read as a dead page. Still one compositor property,
+   still no JS, just large enough to see. */
 @keyframes idleDrift{
-  0%  {--iy:-2px;--ir:-.26deg}
-  50% {--iy:2px;--ir:.26deg}
-  100%{--iy:-2px;--ir:-.26deg}
+  0%  {transform:translate3d(0,-5px,0) rotate(-.5deg)}
+  50% {transform:translate3d(0,5px,0) rotate(.5deg)}
+  100%{transform:translate3d(0,-5px,0) rotate(-.5deg)}
+}
+/* a second phase, out of step with the first, so a grid never breathes in unison */
+@keyframes idleDriftB{
+  0%  {transform:translate3d(0,4px,0) rotate(.42deg)}
+  50% {transform:translate3d(0,-6px,0) rotate(-.46deg)}
+  100%{transform:translate3d(0,4px,0) rotate(.42deg)}
+}
+/* heavier things - a photographic plate, a sheet of paper - swing wider and slower */
+@keyframes idleFloat{
+  0%  {transform:translate3d(-3px,-8px,0) rotate(-.34deg) scale(1.004)}
+  50% {transform:translate3d(3px,8px,0) rotate(.34deg) scale(1)}
+  100%{transform:translate3d(-3px,-8px,0) rotate(-.34deg) scale(1.004)}
+}
+/* a stamp or a seal does not slide about; it turns on its own centre */
+@keyframes idleTurn{
+  0%  {transform:rotate(-2.2deg) scale(1)}
+  50% {transform:rotate(2.4deg) scale(1.03)}
+  100%{transform:rotate(-2.2deg) scale(1)}
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -235,18 +260,43 @@ p{margin:0 0 16px}
    reads and 62 style writes per tick at 30Hz; it is the same motion with neither.
    Four phases so the page never pulses in unison, and with content-visibility the
    off-screen ones are not even styled. */
-.plate,.leaf,.gcard,.tk,.tagp,.aper{animation:idleDrift 9s var(--e2) infinite}
-.plate:nth-child(4n+2),.leaf:nth-child(4n+2),.gcard:nth-child(4n+2),.tk:nth-child(4n+2){
-  animation-duration:11.5s;animation-delay:-3.1s}
-.plate:nth-child(4n+3),.leaf:nth-child(4n+3),.gcard:nth-child(4n+3),.tk:nth-child(4n+3){
-  animation-duration:13s;animation-delay:-6.4s}
-.plate:nth-child(4n+4),.leaf:nth-child(4n+4),.gcard:nth-child(4n+4),.tk:nth-child(4n+4){
-  animation-duration:10.2s;animation-delay:-8.8s}
-.aper{animation-duration:15s}
+.plate,.leaf,.gcard,.tk,.tagp,.aper,.sheet,.psheet,.tot,.spotband .spot,.gtest,.nog{
+  animation:idleDrift 8s var(--e2) infinite}
+/* five phases, prime-ish durations: nothing on the page shares a beat with its neighbour */
+.plate:nth-child(5n+2),.leaf:nth-child(5n+2),.gcard:nth-child(5n+2),.tk:nth-child(5n+2){
+  animation-name:idleDriftB;animation-duration:10.3s;animation-delay:-2.7s}
+.plate:nth-child(5n+3),.leaf:nth-child(5n+3),.gcard:nth-child(5n+3),.tk:nth-child(5n+3){
+  animation-duration:11.9s;animation-delay:-6.1s}
+.plate:nth-child(5n+4),.leaf:nth-child(5n+4),.gcard:nth-child(5n+4),.tk:nth-child(5n+4){
+  animation-name:idleDriftB;animation-duration:9.1s;animation-delay:-4.4s}
+.plate:nth-child(5n+5),.leaf:nth-child(5n+5),.gcard:nth-child(5n+5),.tk:nth-child(5n+5){
+  animation-duration:12.7s;animation-delay:-8.2s}
+.tagp.p1{animation-duration:9.4s}
+.tagp.p2{animation-name:idleDriftB;animation-duration:11.1s;animation-delay:-3.3s}
+.tagp.p3{animation-duration:12.6s;animation-delay:-7.5s}
+.aper{animation-duration:14s}
+.tot{animation-name:idleDriftB;animation-duration:12.2s}
+.gtest{animation-duration:13.4s;animation-delay:-5s}
+.nog{animation-name:idleDriftB;animation-duration:13.8s}
+
+/* the photographs and the seals, which had no motion of their own at all */
+.carplate,.spotband .spot{animation:idleFloat 13s var(--e2) infinite}
+.spotband .spot{animation-duration:15.5s;animation-delay:-4s}
+.gseal{animation:idleTurn 7.5s var(--e2) infinite}
+.stamp:nth-of-type(2n){animation-duration:9.2s;animation-delay:-3.6s}
+.gseal{animation-duration:8.6s;animation-delay:-2.2s}
+
+/* a weak device still moves - it just moves slowly, and the heavy floats stop */
 .tier-low .plate,.tier-low .leaf,.tier-low .gcard,.tier-low .tk,
-.tier-low .tagp,.tier-low .aper{animation-duration:14s}
+.tier-low .tagp,.tier-low .aper,.tier-low .sheet,.tier-low .psheet,
+.tier-low .tot,.tier-low .gtest,.tier-low .nog{
+  animation-duration:16s}
+.tier-low .carplate,.tier-low .spotband .spot{animation-duration:20s}
+.tier-low .gseal{animation-duration:13s}
+
 @media(prefers-reduced-motion:reduce){
-  .plate,.leaf,.gcard,.tk,.tagp,.aper{animation:none}
+  .plate,.leaf,.gcard,.tk,.tagp,.aper,.sheet,.psheet,.tot,.gtest,.nog,
+  .carplate,.spotband .spot,.stamp,.gseal,.seal{animation:none}
 }
 
 /* ---------- hero ---------- */
@@ -370,7 +420,14 @@ p{margin:0 0 16px}
 .flag{border-left:3px solid var(--warn);background:rgba(138,106,28,.08);padding:18px 22px}
 .bar{display:grid;grid-template-columns:152px 1fr 72px;gap:14px;align-items:center;font-size:13px;margin:10px 0}
 .bar .tr{height:8px;background:rgba(61,61,54,.12);overflow:hidden}
-.bar .tr i{display:block;height:100%;width:0;background:var(--seal);transition:width 1.4s var(--e3)}
+.bar .tr i{display:block;height:100%;width:0;background:var(--seal);
+  transform-origin:left center;will-change:width}
+/* a live edge on the fill head, so a bar mid-fill is visibly in motion */
+.bar .tr{position:relative}
+.bar .tr i::after{content:"";position:absolute;right:0;top:0;width:2px;height:100%;
+  background:var(--ink);opacity:.5;animation:barEdge 1.1s var(--e2) infinite}
+@keyframes barEdge{0%,100%{opacity:.15}50%{opacity:.6}}
+.bar .tr i.full::after{display:none}
 .bar .vv{text-align:right;font:700 13px/1 var(--disp);color:var(--seal)}
 
 /* ---------- torn receipt tickets (ported from the Pricing_ticket component) ---------- */
@@ -415,6 +472,53 @@ p{margin:0 0 16px}
 .gcard:hover{--ty:-6px;box-shadow:8px 12px 0 rgba(130,34,34,.14)}
 .gnum{display:block;font:600 10px/1 var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--seal);
   margin-bottom:14px}
+
+/* ---------- rough paper, cleared by the cursor ---------- */
+.gcard{--gx:50%;--gy:50%;--gr:0px}
+.gcard .rough{position:absolute;inset:0;z-index:6;pointer-events:none;
+  /* the clean window: opaque wash everywhere except a soft disc under the pointer */
+  -webkit-mask-image:radial-gradient(circle var(--gr) at var(--gx) var(--gy),transparent 0%,transparent 52%,#000 100%);
+          mask-image:radial-gradient(circle var(--gr) at var(--gx) var(--gy),transparent 0%,transparent 52%,#000 100%);
+  background:
+    /* foxing: the brown age-spots paper gets */
+    radial-gradient(ellipse 34px 22px at 18% 24%,rgba(123,94,48,.26),transparent 70%),
+    radial-gradient(ellipse 22px 30px at 78% 16%,rgba(123,94,48,.2),transparent 72%),
+    radial-gradient(ellipse 40px 18px at 64% 83%,rgba(123,94,48,.22),transparent 70%),
+    radial-gradient(ellipse 18px 18px at 31% 69%,rgba(123,94,48,.18),transparent 74%),
+    radial-gradient(ellipse 26px 14px at 90% 55%,rgba(123,94,48,.16),transparent 72%),
+    /* creases, hard-edged, the way a folded sheet actually catches light */
+    linear-gradient(107deg,transparent 28.4%,rgba(61,61,54,.3) 29.6%,rgba(255,255,255,.5) 30.6%,transparent 31.8%),
+    linear-gradient(-64deg,transparent 52.2%,rgba(61,61,54,.24) 53.4%,rgba(255,255,255,.44) 54.4%,transparent 55.6%),
+    linear-gradient(32deg,transparent 71.4%,rgba(61,61,54,.2) 72.4%,rgba(255,255,255,.4) 73.4%,transparent 74.6%),
+    linear-gradient(-128deg,transparent 15.6%,rgba(61,61,54,.18) 16.8%,transparent 18%),
+    linear-gradient(84deg,transparent 88.2%,rgba(61,61,54,.16) 89.2%,transparent 90.4%),
+    /* and the grey that makes it hard to read */
+    linear-gradient(0deg,rgba(104,100,84,.3),rgba(104,100,84,.3));
+  transition:opacity .5s var(--e3)}
+/* the sheet underneath is dulled until the wash is off it */
+.gcard .gin{filter:saturate(.72) contrast(.9);transition:filter .6s var(--e3)}
+.gcard.clear .gin{filter:none}
+.gcard.clear{--ty:-6px;box-shadow:9px 13px 0 rgba(130,34,34,.16)}
+.gcard .rhint{position:absolute;z-index:7;right:14px;top:14px;pointer-events:none;
+  font:600 8.5px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#6a6456;
+  transition:opacity .4s var(--e2)}
+.gcard.clear .rhint{opacity:0}
+
+/* A finger has no hover, so it gets the whole sheet at once on the first tap -
+   and the wash is thinner to begin with, because a reader on a phone cannot
+   sweep a light around to find the words. */
+@media(hover:none){
+  .gcard .rough{opacity:.55}
+  .gcard.clear .rough{opacity:0}
+  .gcard .rhint{font-size:8px}
+}
+/* a weak device skips the mask entirely - it fades the wash off on reveal */
+html.tier-low .gcard .rough{-webkit-mask-image:none;mask-image:none;opacity:.5}
+html.tier-low .gcard.in .rough{opacity:0;transition:opacity 1.1s var(--e3) .35s}
+@media(prefers-reduced-motion:reduce){
+  .gcard .rough{display:none}
+  .gcard .gin{filter:none}
+}
 .gtest{margin-top:16px;padding:14px 16px;background:var(--paper3);font-size:12.5px;color:var(--mute);font-weight:300}
 .gtest b{display:block;margin-bottom:6px;font:600 9.5px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
   color:var(--seal)}
@@ -537,6 +641,35 @@ html.tier-low .btn.pri::before{animation:none}
 .cr.in .shine{animation:crshine 1.5s var(--e3) .2s 1}
 @keyframes crshine{0%{opacity:0;background-position:130% 0}24%{opacity:1}100%{opacity:0;background-position:-40% 0}}
 .cr svg.dw{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- a photograph on paper ---------- */
+.carplate{position:relative;display:block;width:100%;overflow:hidden}
+.carplate{background:var(--paper);isolation:isolate}
+.carplate img{display:block;width:100%;height:auto;
+  mix-blend-mode:multiply;                     /* white sweep -> paper, black paint kept */
+  filter:saturate(.92) contrast(1.04)}
+@supports not (mix-blend-mode:multiply){ .carplate img{mix-blend-mode:normal} }
+.cr .carplate{position:absolute;inset:0 0 16px;display:grid;place-items:center;padding:4px 2px 0}
+.cr .carplate img{max-height:100%;width:auto;max-width:100%}
+
+/* the spec rows that used to be SVG text: real text, so it is readable,
+   selectable, and can arrive one row at a time */
+.specrows{position:absolute;right:8px;top:8px;z-index:4;display:grid;gap:4px;width:44%;max-width:150px}
+.specrow{display:flex;justify-content:space-between;gap:6px;padding:4px 7px;
+  background:rgba(255,253,240,.92);border:1px solid rgba(61,61,54,.16);
+  font:500 8.5px/1.25 var(--body);color:var(--mute);
+  opacity:0;translate:14px 0;transition:opacity .5s var(--e3),translate .5s var(--e3)}
+.specrow.on{background:var(--seal);border-color:var(--seal);color:var(--paper);font-weight:600}
+.cr.in .specrow{opacity:1;translate:0 0}
+.cr.in .specrow:nth-child(2){transition-delay:.12s}
+.cr.in .specrow:nth-child(3){transition-delay:.24s}
+.specband{position:absolute;right:8px;bottom:30px;z-index:4;width:44%;max-width:150px;text-align:right}
+.specband .k{font:600 6.5px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.specband .v{margin-top:3px;font:700 17px/1 var(--disp);color:var(--ink)}
+@media(max-width:760px){
+  .specrows,.specband{width:46%}
+  .specband .v{font-size:15px}
+}
 .cr .cap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:7px 11px;
   font:600 8.5px/1.3 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
   background:linear-gradient(transparent,rgba(252,251,227,.92) 42%)}
@@ -548,10 +681,18 @@ html.tier-low .cr .shine{display:none}
 /* ---------- SpotlightReveal: the argument of this page, made physical ----------
    Leaf 02 says your buyer cannot picture the option. So: the base car is on the
    paper, and the specified car only exists inside the light you are holding.      */
-.spot{position:relative;margin-top:14px;aspect-ratio:16/9;background:var(--paper);overflow:hidden;
+.spot{position:relative;margin-top:14px;aspect-ratio:39/20;background:var(--paper);overflow:hidden;
   --sr:clamp(74px,11vw,124px);
   box-shadow:inset 0 0 0 1px rgba(61,61,54,.14);cursor:none;touch-action:pan-y}
-.spot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spot>.lo,.spot>.hi{position:absolute;inset:0;display:block;
+  background:var(--paper);isolation:isolate}
+.spot>.lo img,.spot>.hi img{display:block;width:100%;height:100%;object-fit:contain;
+  mix-blend-mode:multiply}
+/* the two captions, one under the light and one outside it */
+.spot .slab{position:absolute;left:12px;bottom:11px;z-index:4;
+  font:600 8.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase}
+.spot .lo-l{color:var(--mute)}
+.spot .hi-l{z-index:5;color:var(--seal);opacity:var(--so,0)}
 .spot .lo{z-index:1}
 .spot .hi{z-index:2;opacity:var(--so,0);
   -webkit-mask-image:radial-gradient(circle var(--sr,86px) at var(--sx,50%) var(--sy,50%),#000 0%,#000 58%,transparent 100%);
@@ -571,12 +712,17 @@ html.tier-low .spot .ring{display:none}
   .spot{cursor:default;min-height:44px}
   .spot .hi{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity .5s var(--e3)}
   .spot.shown .hi{opacity:1}
+  .spot .hi-l{opacity:0;transition:opacity .5s var(--e3)}
+  .spot.shown .hi-l{opacity:1}
+  .spot{aspect-ratio:39/20}
   .spot .ring{display:none}
   .spot .hint{opacity:1}
   .spot.shown .hint{opacity:0}
 }
 html.tier-low .spot .hi{-webkit-mask-image:none;mask-image:none;transition:opacity .4s linear}
 html.tier-low .spot.shown .hi{opacity:1}
+html.tier-low .spot.shown .hi-l{opacity:1}
+.spot.rm .hi-l{opacity:1}
 .spot.rm .hi{opacity:1;-webkit-mask-image:none;mask-image:none}
 .spot.rm .ring,.spot.rm .hint{display:none}
 .spotband{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
@@ -1034,7 +1180,14 @@ footer {content-visibility:auto;contain-intrinsic-size:auto 320px}
         <h3 class="sbh">Say it down the phone and he keeps it standard.</h3>
         <p class="sbp">He is not being careful with his money. He is being careful with a car he cannot picture. Move the light across it and watch the same conversation change.</p>
       </div>
-      <div class="spot" id="spot"><svg class="lo" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#f7f4de"/><path d="M40 118 L55 92 Q69 78 97 76 L187 76 Q217 78 233 94 L253 118" fill="none" stroke="#3c3c35" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 118 h244" stroke="#3c3c35" stroke-width="2.2"/><path d="M78 92 L186 92" stroke="#3c3c35" stroke-width="1" opacity=".4"/><circle cx="86" cy="120" r="16" fill="none" stroke="#3c3c35" stroke-width="2.4"/><circle cx="86" cy="120" r="6" fill="#3c3c35" opacity=".3"/><circle cx="214" cy="120" r="16" fill="none" stroke="#3c3c35" stroke-width="2.4"/><circle cx="214" cy="120" r="6" fill="#3c3c35" opacity=".3"/><text x="18" y="166" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" letter-spacing="1.8" fill="#6b6b60">AS YOU DESCRIBED IT DOWN THE PHONE</text></svg><svg class="hi" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#f7f4de"/><path d="M40 118 L55 92 Q69 78 97 76 L187 76 Q217 78 233 94 L253 118" fill="#822222" stroke="#4e1313" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 118 h244" stroke="#4e1313" stroke-width="2.2"/><path d="M78 92 L186 92" stroke="rgba(255,255,255,.45)" stroke-width="1" opacity=".4"/><path d="M55 92 Q69 78 97 76 L140 76 L140 92 Z" fill="rgba(255,255,255,.14)"/><circle cx="86" cy="120" r="16" fill="#2e2e28"/><circle cx="214" cy="120" r="16" fill="#2e2e28"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(0 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(60 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(120 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(180 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(240 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(300 86 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(0 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(60 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(120 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(180 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(240 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(300 214 120)"/><circle cx="86" cy="120" r="7" fill="none" stroke="#c9a227" stroke-width="2"/><circle cx="214" cy="120" r="7" fill="none" stroke="#c9a227" stroke-width="2"/><text x="18" y="166" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" letter-spacing="1.8" fill="#822222">AS HE SEES IT &#183; FORGED 18&#8243; &#183; &#8722;40MM &#183; +$6,400</text></svg><div class="ring"></div><div class="hint">Move the light across the car</div></div>
+      <div class="spot" id="spot">
+        <div class="lo"><img src="img/chevelle-rough.webp" width="780" height="400" loading="lazy" decoding="async"
+          alt="A 1970 Chevelle SS as it arrives: rust through the paint, a smashed screen, sitting on its bumpstops"></div>
+        <div class="hi"><img src="img/chevelle-done.webp" width="780" height="400" loading="lazy" decoding="async"
+          alt="The same Chevelle finished: straight black paint, cowl stripes, forged wheels"></div>
+        <div class="slab lo-l">As you described it down the phone</div>
+        <div class="slab hi-l">As he sees it &#183; forged 18&#8243; &#183; &#8722;40mm &#183; +$6,400</div>
+        <div class="ring"></div><div class="hint">Move the light across the car</div></div>
     </div>
   </div>
 
@@ -1052,7 +1205,16 @@ footer {content-visibility:auto;contain-intrinsic-size:auto 320px}
       <div class="stamp">見</div><span class="tn">Closes the imagination gap</span>
       <h3>Build configurator</h3>
       <p>Your buyer picks the platform, stance, wheels, drivetrain tier and interior in real time, and you receive a spec sheet with a budget band attached. Renderings and project planning alone cost $10k–$30k in this trade.</p>
-      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><ellipse cx="124" cy="128" rx="78" ry="8" fill="#3c3c35" opacity=".1"/><path d="M54 118 L70 94 Q82 82 106 80 L146 80 Q170 82 184 96 L198 118" fill="none" stroke="#3c3c35" stroke-width="2.2" stroke-linejoin="round"/><path d="M48 118 h156" stroke="#3c3c35" stroke-width="2.2"/><path d="M80 94 L146 94" stroke="#3c3c35" stroke-width="1" opacity=".35"/><circle cx="78" cy="120" r="12.5" fill="none" stroke="#822222" stroke-width="2.6"/><circle cx="176" cy="120" r="12.5" fill="none" stroke="#822222" stroke-width="2.6"/><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="8.5" fill="#6b6b60"><rect x="214" y="28" width="90" height="20" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="221" y="41">Stance &#8722;40mm</text><rect x="214" y="54" width="90" height="20" fill="#822222"/><text x="221" y="67" fill="#fcfbe3">Forged 18&#8243; &#183; +$6,400</text><rect x="214" y="80" width="90" height="20" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="221" y="93">Interior oxblood</text></g><g font-family="ui-sans-serif,system-ui,sans-serif"><text x="214" y="124" font-size="7" letter-spacing="1.5" fill="#6b6b60">BUDGET BAND</text><text x="214" y="146" font-size="18" font-weight="700" fill="#3c3c35">$186&#8211;214k</text></g></svg><div class="cap">He builds the spec. You receive it priced.</div><div class="cre"></div><div class="shine"></div></div></div>
+      <div class="cr rv">
+        <div class="carplate"><img src="img/lambo-spec.webp" width="689" height="414" loading="lazy" decoding="async"
+          alt="A widebody Huracan configured down to its wheels, stance and aero"></div>
+        <div class="specrows">
+          <div class="specrow"><span>Stance</span><b>&#8722;40mm</b></div>
+          <div class="specrow on"><span>Forged 18&#8243;</span><b>+$6,400</b></div>
+          <div class="specrow"><span>Interior</span><b>Oxblood</b></div>
+        </div>
+        <div class="specband"><div class="k">Budget band</div><div class="v">$186&#8211;214k</div></div>
+        <div class="cap">He builds the spec. You receive it priced.</div><div class="cre"></div><div class="shine"></div></div></div>
     <div class="plate rv d1" style="--rot:.8deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
       <div class="stamp">門</div><span class="tn">Keeps the dreamers off your phone</span>
       <h3>Commission application</h3>
@@ -1246,37 +1408,45 @@ footer {content-visibility:auto;contain-intrinsic-size:auto 320px}
 
   <div class="tiles g2">
     <div class="gcard rv" style="--rot:-.6deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="gin">
       <span class="gnum">Guarantee 01</span>
       <h3>The date is on me, not on you</h3>
       <p style="color:var(--mute);font-size:14.5px;font-weight:300">Live inside <b style="color:var(--ink);font-weight:600">21 days</b> of the day you hand over your photos, logo and copy. For every week I am late past that, <b style="color:var(--ink);font-weight:600">10% comes off the balance</b> — not off some future invoice, off what you still owe. Four weeks late and the back 40% is gone.</p>
       <div class="gtest"><b>How you check it</b>The date goes in the contract in writing, and the clock starts the day your assets land, not the day I feel like starting.</div>
+      </div><div class="rough"></div><div class="rhint">Clear it</div>
       <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
       <div class="gseal">期</div>
     </div>
 
     <div class="gcard rv d1" style="--rot:.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="gin">
       <span class="gnum">Guarantee 02</span>
       <h3>It passes on a phone, or you don't pay the balance</h3>
       <p style="color:var(--mute);font-size:14.5px;font-weight:300">Google Lighthouse, mobile profile, run on the live URL at handover with the configurator loaded: <b style="color:var(--ink);font-weight:600">Performance 90+ and all three Core Web Vitals passing</b>. If it does not, the 40% balance is not due until it does. No clock on it, no caveat.</p>
       <div class="gtest"><b>How you check it</b>Open Chrome, press F12, click Lighthouse, pick Mobile, press Analyse. It is a free tool on your own machine and I do not get to be in the room.</div>
+      </div><div class="rough"></div><div class="rhint">Clear it</div>
       <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
       <div class="gseal">速</div>
     </div>
 
     <div class="gcard rv d2" style="--rot:.7deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="gin">
       <span class="gnum">Guarantee 03</span>
       <h3>Every finished spec reaches you, or I fix it free for a year</h3>
       <p style="color:var(--mute);font-size:14.5px;font-weight:300">A buyer who completes a configuration produces an email in your inbox <b style="color:var(--ink);font-weight:600">inside 60 seconds</b>, carrying the full option list, the budget band and his contact details. If a completed spec ever fails to arrive, I fix it at no charge for <b style="color:var(--ink);font-weight:600">12 months</b> from launch.</p>
       <div class="gtest"><b>How you check it</b>Configure a car on your own site and time it. Then do it again in month eleven.</div>
+      </div><div class="rough"></div><div class="rhint">Clear it</div>
       <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
       <div class="gseal">届</div>
     </div>
 
     <div class="gcard rv d3" style="--rot:-.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="gin">
       <span class="gnum">Guarantee 04</span>
       <h3>A change order in under 60 seconds, from the shop floor</h3>
       <p style="color:var(--mute);font-size:14.5px;font-weight:300">Standing at the car, on your phone, with dirty hands: raise a priced change order and send it for approval in <b style="color:var(--ink);font-weight:600">under 60 seconds and no more than three taps</b>. If it takes longer than that in front of me, I rebuild it until it does not.</p>
       <div class="gtest"><b>How you check it</b>You do it, not me, on your own phone, on the handover call. Stopwatch on the table.</div>
+      </div><div class="rough"></div><div class="rhint">Clear it</div>
       <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
       <div class="gseal">秒</div>
     </div>
@@ -1611,7 +1781,24 @@ var GROUPS=(function(){
   return map;
 })();
 function reveal(el){ el.classList.add('in') }
-function fillBar(i){ i._f=1; i.style.width=i.getAttribute('data-w')+'%' }
+
+/* ===== scroll-linked progress =====
+   p is how far this element has travelled across the screen: 0 as its top
+   touches the bottom of the viewport, 1 half a screen later. Everything that
+   counts or fills reads from this, so the motion belongs to the scroll and
+   not to a timer that may already have finished before you looked. */
+function travel(el){
+  var h=innerHeight, t=el.getBoundingClientRect().top;
+  return Math.max(0, Math.min(1, (h*0.90 - t) / (h*0.50)));
+}
+function fillBar(i){
+  var pr=travel(i);
+  if(i._p===undefined) i._p=-1;
+  if(Math.abs(pr-i._p)<0.004 && pr<1) return;
+  i._p=pr;
+  i.style.width=(pr*parseFloat(i.getAttribute('data-w'))).toFixed(2)+'%';
+  if(pr>=1){ i.classList.add('full'); i._f=1 }
+}
 function sweep(){
   var h=innerHeight, k;
   for(k=GROUPS.length-1;k>=0;k--){
@@ -1625,12 +1812,12 @@ function sweep(){
       return true;
     });
     g.bars=g.bars.filter(function(i){
-      if(i.getBoundingClientRect().top<h*0.92){ fillBar(i); return false }
-      return true;
+      fillBar(i);
+      return !i._f;          /* stays in the list until it is actually full */
     });
     if(!g.els.length && !g.bars.length) GROUPS.splice(k,1);
   }
-  if(!GROUPS.length && !CNTS.length) stopWatch();
+  if(!GROUPS.length && !CNTS.length) stopWatch();   /* bars leave GROUPS only when full */
 }
 
 /* ===== counters: one ticker for all of them =====
@@ -1639,37 +1826,30 @@ function sweep(){
    background tab throttles hardest. Now one rAF that stops when the last number lands,
    and a write only when the rendered string has actually changed. */
 var CNTS=$$('.cnt');
-CNTS.forEach(function(el){ el._to=+el.getAttribute('data-to'); el._pre=el.getAttribute('data-pre')||''; el._last=''; el.textContent=el._pre+'0' });
-var RUN=[], TICKING=false;
-function tickAll(now){
-  for(var k=RUN.length-1;k>=0;k--){
-    var el=RUN[k], pr=Math.min(1,(now-el._t0)/1250), e=1-Math.pow(1-pr,3);
-    var txt=el._pre+Math.round(el._to*e).toLocaleString('en-US');
-    if(txt!==el._last){ el._last=txt; el.textContent=txt }
-    if(pr>=1) RUN.splice(k,1);
-  }
-  if(RUN.length) requestAnimationFrame(tickAll); else TICKING=false;
-}
-function land(el){
-  var txt=el._pre+el._to.toLocaleString('en-US');
+CNTS.forEach(function(el){
+  el._to=+el.getAttribute('data-to');
+  el._pre=el.getAttribute('data-pre')||'';
+  el._suf=el.getAttribute('data-suf')||'';
+  el._last=''; el.textContent=el._pre+'0'+el._suf;
+});
+function write(el, v){
+  var txt=el._pre+Math.round(v).toLocaleString('en-US')+el._suf;
   if(txt!==el._last){ el._last=txt; el.textContent=txt }
-  var k=RUN.indexOf(el); if(k>=0) RUN.splice(k,1);
 }
-function runCount(el){
-  if(el._done) return;
-  el._done=true; el._t0=performance.now(); RUN.push(el);
-  /* a starved rAF - a background tab, a throttled frame loop - must never leave one of
-     these reading $0, because the number IS the argument. 2s and it simply lands. */
-  setTimeout(function(){ land(el) },2000);
-  if(!TICKING){ TICKING=true; requestAnimationFrame(tickAll) }
-}
-/* driven by the same sweep, and each one leaves the list the moment it starts */
+/* Counted by the scroll, not by a stopwatch. Same reason as the bars: a 1.25s
+   timer started at the moment of entry had usually finished before the number
+   was comfortably on screen, so the figure read as having always been there.
+   Latches at the top so a completed section never counts itself back down. */
 function counters(){
   for(var k=CNTS.length-1;k>=0;k--){
-    var el=CNTS[k];
-    if(el.getBoundingClientRect().top<innerHeight*0.94){ CNTS.splice(k,1); runCount(el) }
+    var el=CNTS[k], pr=travel(el);
+    write(el, el._to*pr);
+    if(pr>=1){ CNTS.splice(k,1); el._done=1 }
   }
 }
+/* a starved frame loop - a backgrounded tab, a device that cannot keep up - must
+   never leave one of these reading $0, because the number IS the argument. */
+addEventListener('pagehide',function(){ CNTS.forEach(function(el){ write(el, el._to) }) });
 
 /* ===== cursor ink trail ===== */
 (function(){
@@ -1785,6 +1965,27 @@ function frame(){
   }
 
   /* paper cards lift when the cursor gets near */
+  /* ---- section 6: the wash comes off the paper where the cursor is ----
+     The radius opens as the pointer nears the card and shuts behind it, so the
+     reader sweeps the guarantee clean rather than being handed it. */
+  if(HOVER){
+    if(!ROUGH) ROUGH=$$('.gcard');
+    for(var r=0;r<ROUGH.length;r++){
+      var gc=ROUGH[r], gb=gc.getBoundingClientRect();
+      if(gb.bottom<-80||gb.top>innerHeight+80) continue;
+      var inx=MX-gb.left, iny=MY-gb.top;
+      var near=(inx>-110 && iny>-110 && inx<gb.width+110 && iny<gb.height+110);
+      var want=near?Math.max(gb.width,gb.height)*0.62:0;
+      gc._r=(gc._r||0)+(want-(gc._r||0))*0.16;
+      if(gc._r>2){
+        gc.style.setProperty('--gx',inx.toFixed(0)+'px');
+        gc.style.setProperty('--gy',iny.toFixed(0)+'px');
+      }
+      gc.style.setProperty('--gr',gc._r.toFixed(1)+'px');
+      gc.classList.toggle('clear', gc._r>Math.max(gb.width,gb.height)*0.3);
+    }
+  }
+
   /* cursor proximity is a mouse idea. On touch it read a rect for every card on every
      frame to light one at random and then leave it lit, so it simply does not run - the
      cards keep their own idle drift, which costs nothing. The list is also cached now
@@ -1803,7 +2004,7 @@ function frame(){
      itself once everything has appeared, so a finished page does no reveal work at all */
   RAF=requestAnimationFrame(frame);
 }
-var LITEL=null, RAF=requestAnimationFrame(frame);
+var LITEL=null, ROUGH=null, RAF=requestAnimationFrame(frame);
 /* rAF is paused for a hidden tab; intervals and observers are not. Shed them too. */
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='hidden'){
@@ -1903,6 +2104,24 @@ var ICON={
 })();
 
 /* ===== peelable corners: hover on a mouse, tap on a phone ===== */
+/* A finger cannot sweep a light across a card, so on touch the whole sheet comes
+   clean on the first tap - and taps again to go back, because the rough state is
+   half the point of the section. */
+$$('.gcard').forEach(function(gc){
+  /* tabbing to the peel inside a card counts as looking at it */
+  gc.addEventListener('focusin',function(){ gc.classList.add('clear') });
+});
+(function(){
+  if(matchMedia('(hover:hover)').matches) return;
+  $$('.gcard').forEach(function(gc){
+    gc.addEventListener('click',function(e){
+      if(e.target.closest('.peel')||e.target.closest('a')) return;
+      gc.classList.toggle('clear');
+    });
+    var h=gc.querySelector('.rhint'); if(h) h.textContent='Tap to clear';
+  });
+})();
+
 /* .tk.lift was in the stylesheet and nothing in the page ever set it, so on a phone
    the price slips answered a tap with nothing. One tap raises one slip. */
 (function(){
