@@ -1,0 +1,10 @@
+# Cloudflare Pages headers. Paths are relative to the Pages output root
+# (this folder, webber-works/), served at the site root.
+# Mirrors the Vercel cache rule so the 3D models and build photos cache hard
+# on repeat visits.
+
+/models/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
