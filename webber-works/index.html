@@ -1,927 +1,2128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Webber — The Commission Engine</title>
-<meta name="description" content="A selling system for shops that build six-figure cars. The buyer configures his own commission, qualifies himself, and watches the build happen. Live in twenty-one days or you take ten per cent off for every week I am late.">
-<meta name="theme-color" content="#08090c">
-<meta property="og:title" content="Webber — The Commission Engine">
-<meta property="og:description" content="You are not buying a website. You are buying the part that does the selling.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://webber.works/">
+<meta name="description" content="A build is a record. Webber builds the spec builder your buyer configures himself, the application that keeps dreamers off your phone, and the log that becomes his handover file.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090c'/%3E%3Cpath d='M6 10l3.4 12L16 12l6.6 10L26 10' fill='none' stroke='%23ff8a3d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<script>
+/* ---------- what this device can actually afford ----------
+   Static signals decide synchronously, so an expensive layer is never painted and then
+   taken away. A 20-frame sample can only DEMOTE, never promote. Missing signals are not
+   treated as weakness: deviceMemory / effectiveType / saveData are Chromium-only. */
+(function(){
+  var h=document.documentElement, n=navigator;
+  var c=n.connection||n.mozConnection||n.webkitConnection||null;
+  var mem=(typeof n.deviceMemory==='number')?n.deviceMemory:0, cpu=n.hardwareConcurrency||0;
+  var save=!!(c&&c.saveData), net=(c&&c.effectiveType)||'', rm=false, coarse=false;
+  try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches }catch(e){}
+  try{ coarse=matchMedia('(pointer: coarse)').matches }catch(e){}
+  var narrow=(window.innerWidth||1024)<760, slowNet=(net==='slow-2g'||net==='2g'), sc=0;
+  if(mem){ sc += mem<=1?-3 : mem<=2?-2 : mem<=4?0 : 2 }
+  if(cpu){ sc += cpu<=2?-3 : cpu<=4?-1 : cpu<=6?1 : 2 }
+  if(save) sc-=4;
+  if(slowNet) sc-=3; else if(net==='3g') sc-=1;
+  if(coarse&&narrow) sc-=1;
+  if(!mem&&!cpu&&!net) sc+=1;
+  /* deviceMemory is capped at 8 and hardwareConcurrency counts little cores, so a budget
+     phone can otherwise score its way to 'high'. A coarse pointer on a narrow screen is
+     never the fastest thing in the room. */
+  if(coarse&&narrow&&sc>1) sc=1;
+  var tier = sc<=-3?'low' : (sc>=2?'high':'mid');
+  if(rm) tier='low';
+  var T={name:tier,rank:(tier==='low'?0:tier==='mid'?1:2),rm:rm,thrift:(save||slowNet),net:net,down:[]};
+  window.TIER=T;
+  h.className=(h.className+' tier-'+tier+(rm?' rm':'')+(T.thrift?' thrift':'')).replace(/^ /,'');
+  T.onDown=function(fn){T.down.push(fn)};
+  T.demote=function(to){ if(to===T.name) return;
+    h.className=h.className.replace(/\btier-(high|mid)\b/,'tier-'+to);
+    T.name=to; T.rank=(to==='mid'?1:0);
+    for(var i=0;i<T.down.length;i++){ try{T.down[i](to)}catch(e){} } };
+  if(tier==='low'||!window.requestAnimationFrame) return;
+  var k=0,prev=0,worst=0,over=0;
+  requestAnimationFrame(function step(t){
+    if(!prev){ prev=t; requestAnimationFrame(step); return }
+    var dt=t-prev; prev=t;
+    if(++k>2){ if(dt>worst) worst=dt; if(dt>24) over++ }
+    if(k<22){ requestAnimationFrame(step); return }
+    if(over>=6||worst>90){ T.demote(T.rank>=2?'mid':'low'); return }
+    /* that sample ran during the splash, when nothing is moving. Take a second one on
+       the first real scroll, where the frame cost is real. */
+    var armed=true;
+    addEventListener('scroll',function once(){
+      if(!armed) return; armed=false; removeEventListener('scroll',once);
+      var n=0,pv=0,bad=0;
+      requestAnimationFrame(function s2(t2){
+        if(!pv){ pv=t2; requestAnimationFrame(s2); return }
+        var d2=t2-pv; pv=t2;
+        if(++n>2 && d2>26) bad++;
+        if(n<50){ requestAnimationFrame(s2); return }
+        if(bad>=10) T.demote(T.rank>=2?'mid':'low');
+      });
+    },{passive:true});
+  });
+})();
+</script>
 <style>
-/* ============================================================
-   WEBBER.WORKS — the agency's own site
-   Interface language shared with the demo suite at /systems/.
-   Motion channels that never fight:
-     assemble -> transform: translateY()      (scroll-progress, reversible)
-     magnet   -> translate: var(--tx) var(--ty)
-     idle     -> rotate: / scale:
-   ============================================================ */
 :root{
-  --void:#060709; --bg:#08090c; --bg2:#0b0d11;
-  --ink:#f2f4f7;        /* 17.4:1 on --bg */
-  --mute:#9fa8b4;       /*  8.3:1 on --bg — body copy */
-  --dim:#767f8c;        /*  4.9:1 on --bg — small meta, still clears 4.5 */
-  --faint:#4d555f;      /* decoration only, never text that must be read */
-  --e1:#ff5e1a; --e2:#ffb347; --e3:#ff8a3d;
-  --ember:linear-gradient(135deg,var(--e1),var(--e2));
-  --good:#45d67a;
-  --g-bg:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.016) 58%,rgba(255,255,255,.028));
-  --g-br:rgba(255,255,255,.085);
-  --g-sh:0 1px 0 rgba(255,255,255,.05) inset,0 20px 50px -20px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.4);
-  --ui:'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  --disp:'Instrument Serif',Georgia,serif;
-  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
-  --r:14px; --r2:20px; --r3:28px;
-  --ease:cubic-bezier(.19,1,.22,1);
+  /* washi paper + sumi ink + seal red — taken off the reference, measured not guessed */
+  --paper:#fcfbe3; --paper2:#f7f4da; --paper3:#efe9cf; --paperDeep:#e6dfc2;
+  --ink:#3c3c35; --ink2:#4a4a41; --mute:#6b6b5f; --dim:#70705f;
+  --seal:#822222; --seal2:#8b2a22; --wood:#6e4426; --wood2:#4e2f19;
+  --good:#3f6b3a; --warn:#8a6a1c;
+
+  --disp:"Shippori Mincho B1",Georgia,"Times New Roman",serif;
+  --brush:"Yuji Syuku","Shippori Mincho B1",serif;
+  --body:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+
+  /* the five easing curves lifted straight out of the splash component */
+  --e1:cubic-bezier(.79,.03,.94,.34);
+  --e2:cubic-bezier(.18,.51,.44,.89);
+  --e3:cubic-bezier(.12,.23,.5,1);
+  --e4:cubic-bezier(0,.44,.26,.98);
+  --e5:cubic-bezier(.18,.58,.5,.97);
+  --snap:cubic-bezier(1,0,.56,1);          /* the preloader's hold-then-snap */
+
+  --rod:58px;
+}
+/* Registered so one drift tick invalidates ONE element instead of its whole subtree:
+   an UNregistered custom property always inherits, which is the most expensive possible
+   way to deliver a compositor-friendly value. Registering also makes them animatable,
+   which is what lets the idle drift leave JS entirely. An engine without @property
+   falls back to the old inherited behaviour - nothing breaks, it just costs more. */
+@property --iy{syntax:"<length>";inherits:false;initial-value:0px}
+@property --ir{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes idleDrift{
+  0%  {--iy:-2px;--ir:-.26deg}
+  50% {--iy:2px;--ir:.26deg}
+  100%{--iy:-2px;--ir:-.26deg}
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--void)}
 html{scroll-behavior:smooth}
-body{
-  color:var(--ink); font:400 16px/1.62 var(--ui);
-  font-feature-settings:'ss01','cv11';
-  -webkit-font-smoothing:antialiased; letter-spacing:-.005em;
-  overflow-x:clip;
-}
-::selection{background:rgba(255,94,26,.32)}
-a{color:var(--e2);text-decoration:none}
-img,svg,canvas{display:block;max-width:100%}
+body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;
+  font:400 16px/1.68 var(--body);-webkit-font-smoothing:antialiased}
+main{overflow-x:clip;position:relative;z-index:2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
+::selection{background:rgba(130,34,34,.22)}
+img,canvas,svg{display:block;max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---------- AMBIENT: gradient + glow that moves (rule 8) ---------- */
-.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.amb .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
-.amb .b1{width:62vw;height:62vw;left:-18vw;top:-22vw;
-  background:radial-gradient(circle,rgba(255,94,26,.30),transparent 68%)}
-.amb .b2{width:54vw;height:54vw;right:-16vw;top:16vh;
-  background:radial-gradient(circle,rgba(95,168,255,.16),transparent 68%)}
-.amb .b3{width:48vw;height:48vw;left:22vw;bottom:-26vw;
-  background:radial-gradient(circle,rgba(255,179,71,.14),transparent 70%)}
-.amb .grid{position:absolute;inset:-20% 0;opacity:.5;will-change:transform;
-  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 120% 60% at 50% 0%,#000 20%,transparent 78%)}
-.amb .noise{position:absolute;inset:0;opacity:.2;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-.amb .vig{position:absolute;inset:0;
-  background:radial-gradient(ellipse 100% 80% at 50% 38%,transparent 42%,rgba(3,4,6,.74) 100%)}
+/* ---------- paper grain ---------- */
+.grain{position:fixed;inset:-40px;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  animation:grainDrift 24s linear infinite alternate;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/><feColorMatrix type='saturate' values='0'/></filter><rect width='220' height='220' filter='url(%23f)' opacity='.34'/></svg>")}
+@keyframes grainDrift{from{translate:0 0}to{translate:26px 18px}}
+/* multiply on a fixed full-viewport layer that never stops moving isolates the backdrop
+   and reads it back every frame. On paper this colour a plain tint reads the same. */
+.tier-low .grain,.tier-mid .grain{mix-blend-mode:normal;opacity:.26}
+.tier-low .grain{inset:0;animation-duration:40s}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(110,68,38,.1))}
 
-/* ---------- SPLASH: the logo, alone, first (rule 1) ---------- */
-#splash{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--void);
-  transition:opacity .7s var(--ease),visibility .7s}
-#splash.out{opacity:0;visibility:hidden;pointer-events:none}
-#splash .sg{position:absolute;width:70vw;height:70vw;max-width:760px;max-height:760px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,94,26,.17),transparent 66%);filter:blur(60px);
-  animation:sgb 5.2s ease-in-out infinite}
-@keyframes sgb{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.1);opacity:1}}
-#splash .mk{position:relative;text-align:center;padding:0 24px}
-#splash .wm{font-family:var(--disp);font-size:clamp(50px,13vw,148px);line-height:.92;letter-spacing:.055em;
-  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent;
-  opacity:0;transform:translateY(16px);animation:wmIn .95s var(--ease) .16s forwards}
-@keyframes wmIn{to{opacity:1;transform:none}}
-#splash .ln{height:1px;margin:20px auto 0;width:0;background:linear-gradient(90deg,transparent,var(--e3),transparent);
-  animation:lnIn .95s var(--ease) .5s forwards}
-@keyframes lnIn{to{width:min(360px,74vw)}}
-#splash .tg{margin-top:17px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--dim);
-  opacity:0;animation:wmIn .9s var(--ease) .72s forwards}
-#splash .sk{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:10.5px;
-  letter-spacing:.26em;text-transform:uppercase;color:var(--faint);
-  opacity:0;animation:wmIn .8s var(--ease) 1.5s forwards}
-body.lock{overflow:hidden}
+/* ---------- the scroll rod (the reference's signature left edge) ---------- */
+.rod{position:fixed;left:0;top:0;bottom:0;width:var(--rod);z-index:60;pointer-events:none;
+  background:linear-gradient(90deg,#3d1d10 0%,#7a2a20 16%,#a8402c 38%,#7d2a1e 62%,#48200f 88%,#2d1409 100%);
+  box-shadow:10px 0 34px rgba(60,40,20,.34), inset -2px 0 0 rgba(0,0,0,.3)}
+.rod .cap{position:absolute;left:0;right:0;height:26px;
+  background:linear-gradient(90deg,#2a1308,#8a5a2a 40%,#c69a52 58%,#6b4420 82%,#241005);
+  box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.rod .cap.t{top:0}.rod .cap.b{bottom:0}
+.rod .grainy{position:absolute;inset:26px 0;opacity:.3;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px)}
+.rod .prog{position:absolute;left:50%;top:26px;width:3px;transform:translateX(-50%);
+  background:linear-gradient(180deg,#f2d9a0,#c69a52);border-radius:3px;height:0;
+  box-shadow:0 0 10px rgba(242,217,160,.6)}
+.page{padding-left:var(--rod)}
+@media(max-width:760px){:root{--rod:22px}.rod .cap{height:14px}.rod .grainy{inset:14px 0}.rod .prog{top:14px;width:2px}}
 
-/* ---------- LAYOUT ---------- */
-.shell{position:relative;z-index:1}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.wrap.narrow{max-width:880px}
-section{position:relative;padding:clamp(80px,11vw,146px) 0}
-section+section{padding-top:0}
+/* ---------- loader: paper, a seal brushed on, then it snaps away ---------- */
+#splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:var(--paper);
+  transition:transform 1s var(--snap),opacity 1s var(--snap),visibility 1s}
+#splash.gone{transform:translateY(-101%);opacity:1;visibility:hidden}
+.spl{text-align:center;width:min(360px,80vw)}
+.spl svg{width:150px;height:150px;margin:0 auto}
+.spl .ens{fill:none;stroke:var(--seal);stroke-width:9;stroke-linecap:round;
+  stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.5s var(--e3) forwards;filter:url(#inkH)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.spl b{display:block;margin-top:14px;font:800 30px/1 var(--disp);letter-spacing:.3em;color:var(--ink);
+  opacity:0;animation:fin .7s .75s forwards}
+.spl span{display:block;margin-top:10px;font:600 9.5px/1 var(--body);letter-spacing:.42em;
+  text-transform:uppercase;color:var(--mute);opacity:0;animation:fin .7s 1s forwards}
+@keyframes fin{to{opacity:1}}
 
-/* ---------- NAV ---------- */
-header.nav{position:sticky;top:0;z-index:90;padding:12px 0;
-  background:linear-gradient(180deg,rgba(6,7,9,.92),rgba(6,7,9,.55) 70%,transparent);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-header.nav .in{display:flex;align-items:center;gap:20px}
-header.nav .bm{font-family:var(--disp);font-size:21px;letter-spacing:.2em;
-  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
-header.nav nav{margin-left:auto;display:flex;align-items:center;gap:7px}
-header.nav nav a{font-size:13px;font-weight:500;color:var(--mute);padding:9px 13px;border-radius:10px;
-  transition:.22s var(--ease)}
-header.nav nav a:hover{color:var(--ink);background:rgba(255,255,255,.055)}
-@media(max-width:780px){header.nav nav a.hid{display:none}}
+/* ---------- cursor ink trail ---------- */
+#trail{position:fixed;inset:0;z-index:3;pointer-events:none}
 
-/* ---------- TYPE ---------- */
-h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.08}
-h1{font-size:clamp(38px,6.6vw,86px);letter-spacing:-.04em}
-h2{font-size:clamp(28px,4vw,52px);letter-spacing:-.034em}
-h3{font-size:clamp(19px,1.6vw,23px);letter-spacing:-.022em}
-p{margin:0 0 13px}
-.ser{font-family:var(--disp);font-weight:400;letter-spacing:-.012em}
-.ser.it{font-style:italic}
-.grad{background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lbl{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
-.lbl.e{color:var(--e2)}
-.lede{font-size:clamp(17px,1.65vw,20px);line-height:1.6;color:var(--mute);max-width:64ch}
-.mute{color:var(--mute)}.dim{color:var(--dim)}
-.sm{font-size:14px}.xs{font-size:12.5px}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.note{font-size:13px;line-height:1.56;color:var(--dim)}
-strong{color:var(--ink);font-weight:600}
-.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13) 18%,rgba(255,255,255,.13) 82%,transparent)}
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:var(--rod);right:0;z-index:70;display:flex;align-items:center;gap:16px;
+  padding:20px 30px;transition:padding .4s var(--e2),background .4s var(--e2),box-shadow .4s var(--e2)}
+/* was backdrop-filter:blur(6px) under a 93%-opaque fill: invisible, and recomputed on
+   every scroll frame because the bar is fixed over moving content. .97 reads the same. */
+nav.solid{background:rgba(252,251,227,.97);padding-top:12px;padding-bottom:12px;
+  box-shadow:0 1px 0 rgba(61,61,54,.14), 0 10px 26px rgba(110,68,38,.07)}
+.nb{font:800 21px/1 var(--disp);letter-spacing:.16em;color:var(--ink)}
+.nb i{color:var(--seal);font-style:normal}
+.nl{display:flex;gap:30px;margin-left:auto;align-items:center}
+.nl a{position:relative;font:600 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);
+  padding:4px 0;transition:color .3s var(--e2)}
+.nl a::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:2px;background:var(--seal);
+  transition:right .45s var(--e3)}
+.nl a:hover{color:var(--seal)}
+.nl a:hover::after{right:0}
+@media(max-width:1060px){.nl{display:none}}
 
-/* ---------- ASSEMBLY (rule 3): pure function of scroll, reversible, no blur ---- */
-.asm>.w{display:inline-block;opacity:0;transform:translateY(.46em);will-change:transform,opacity}
-.av{opacity:0;transform:translateY(26px);will-change:transform,opacity}
+/* ---------- inked buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;gap:9px;padding:14px 26px;
+  font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;
+  color:var(--ink);background:none;overflow:hidden;isolation:isolate;
+  transition:transform .4s var(--e5),color .4s var(--e2)}
+.fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fr rect{fill:none;stroke:rgba(61,61,54,.5);stroke-width:1.4;filter:url(#ink)}
+.btn .fr{z-index:-2}
+.btn .fr rect{stroke:var(--ink);stroke-width:1.6}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--seal);
+  transform:scaleX(0);transform-origin:left center;transition:transform .5s var(--e3)}
+.btn:hover{color:var(--paper);transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:translateY(-1px) scale(.97)}
+.btn:hover::before{transform:scaleX(1)}
+.btn:hover .fr rect{stroke:var(--seal)}
+.btn.pri{color:var(--paper)}
+.btn.pri .fr rect{fill:var(--seal);stroke:var(--seal)}
+.btn.pri::before{background:var(--ink)}
+.btn.pri:hover .fr rect{stroke:var(--ink)}
+.btn .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;
+  animation:bl 2.4s var(--e2) infinite}
+@keyframes bl{50%{opacity:.2}}
 
-/* ---------- GLASS + MAGNET (rule 5) ---------- */
-.glass{position:relative;border-radius:var(--r2);background:var(--g-bg);
-  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
-  border:1px solid var(--g-br);box-shadow:var(--g-sh)}
-.glass:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;border-radius:2px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);opacity:.65;pointer-events:none}
-.pad{padding:26px 28px}
-.pad.l{padding:34px 36px}
-.mag{--tx:0px;--ty:0px;--prox:0;translate:var(--tx) var(--ty);
-  transition:translate .45s var(--ease),border-color .3s,box-shadow .4s;will-change:translate}
-.mag:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),
-    rgba(255,138,61,calc(.18*var(--prox))),transparent 62%);
-  opacity:var(--prox);transition:opacity .35s}
-.mag[data-prox-on]{border-color:rgba(255,138,61,calc(.085 + .34*var(--prox)))}
-[data-idle]{will-change:rotate,scale}
+/* ---------- type ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 30px}
+.pad{padding:118px 0}
+@media(max-width:760px){.pad{padding:76px 0}}
+.eyebrow{display:inline-flex;align-items:center;gap:11px;font:600 10px/1 var(--body);letter-spacing:.34em;
+  text-transform:uppercase;color:var(--seal);margin-bottom:22px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--seal);opacity:.6}
+h1{margin:0;font-family:var(--disp);font-weight:800;font-size:clamp(34px,5vw,62px);line-height:1.1;
+  letter-spacing:-.012em;color:var(--ink)}
+h1 .th{font-weight:400;color:var(--ink2)}
+h1 .rd{color:var(--seal)}
+h2{margin:0 0 18px;font-family:var(--disp);font-weight:800;font-size:clamp(27px,3.6vw,45px);line-height:1.14;
+  letter-spacing:-.01em;color:var(--ink)}
+h2 .th{font-weight:400;color:var(--mute)}
+h3{margin:0 0 9px;font-family:var(--disp);font-weight:700;font-size:20px;line-height:1.3;color:var(--ink)}
+p{margin:0 0 16px}
+.lede{font-size:clamp(16.5px,1.7vw,19.5px);line-height:1.66;color:var(--mute);max-width:62ch;font-weight:300}
+.small{font-size:13.5px;line-height:1.66;color:var(--dim)}
+.sechead{max-width:78ch;margin-bottom:46px}
+.rule{height:0;border:0;border-top:1px solid rgba(61,61,54,.2);margin:0}
 
-/* ---------- BUTTONS ---------- */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  font:600 14.5px/1 var(--ui);padding:15px 24px;border-radius:13px;cursor:pointer;overflow:hidden;
-  border:1px solid rgba(255,255,255,.1);color:var(--ink);
-  background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
-  transition:.22s var(--ease);-webkit-tap-highlight-color:transparent}
-.btn:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px);
-  background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
-.btn:active{transform:translateY(0) scale(.986)}
-.btn:focus-visible{outline:2px solid var(--e2);outline-offset:3px}
-.btn:before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
-  transform:skewX(-18deg);transition:left .6s var(--ease)}
-.btn:hover:before{left:150%}
-.btn.pri{background:var(--ember);border-color:transparent;color:#1a0b03;font-weight:700;
-  box-shadow:0 6px 24px -8px rgba(255,94,26,.9),0 1px 0 rgba(255,255,255,.3) inset}
-.btn.pri:hover{box-shadow:0 11px 32px -8px rgba(255,94,26,1),0 1px 0 rgba(255,255,255,.4) inset}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--e3),transform .9s var(--e3)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.09s}.d2{transition-delay:.18s}.d3{transition-delay:.27s}.d4{transition-delay:.36s}
+.wsplit span{display:inline-block;opacity:.08;transform:translateY(.36em);
+  transition:opacity .62s var(--e3),transform .62s var(--e3);transition-delay:calc(var(--w) * 46ms)}
+.wsplit.in span{opacity:1;transform:none}
+.tier-low .rv{transition-duration:.55s}
+.tier-low .wsplit span{transition-duration:.42s;transition-delay:calc(var(--w) * 26ms)}
 
-/* ---------- HERO ---------- */
-#hero{padding-top:clamp(26px,4vw,52px)}
-.hgrid{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(24px,4vw,56px);align-items:center}
-@media(max-width:1000px){.hgrid{grid-template-columns:1fr;gap:30px}}
-#hero h1{margin:18px 0 0;max-width:15ch}
-#hero .lede{margin-top:24px}
-.hmeta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);
-  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.028);
-  padding:8px 14px;border-radius:999px;white-space:nowrap}
-.pill b{color:var(--e2);font-family:var(--mono);font-weight:500}
-.dotg{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 9px var(--good)}
+/* ---------- idle drift, in CSS ----------
+   Nothing on a desk is ever perfectly still. This used to be 31 getBoundingClientRect
+   reads and 62 style writes per tick at 30Hz; it is the same motion with neither.
+   Four phases so the page never pulses in unison, and with content-visibility the
+   off-screen ones are not even styled. */
+.plate,.leaf,.gcard,.tk,.tagp,.aper{animation:idleDrift 9s var(--e2) infinite}
+.plate:nth-child(4n+2),.leaf:nth-child(4n+2),.gcard:nth-child(4n+2),.tk:nth-child(4n+2){
+  animation-duration:11.5s;animation-delay:-3.1s}
+.plate:nth-child(4n+3),.leaf:nth-child(4n+3),.gcard:nth-child(4n+3),.tk:nth-child(4n+3){
+  animation-duration:13s;animation-delay:-6.4s}
+.plate:nth-child(4n+4),.leaf:nth-child(4n+4),.gcard:nth-child(4n+4),.tk:nth-child(4n+4){
+  animation-duration:10.2s;animation-delay:-8.8s}
+.aper{animation-duration:15s}
+.tier-low .plate,.tier-low .leaf,.tier-low .gcard,.tier-low .tk,
+.tier-low .tagp,.tier-low .aper{animation-duration:14s}
+@media(prefers-reduced-motion:reduce){
+  .plate,.leaf,.gcard,.tk,.tagp,.aper{animation:none}
+}
 
-/* ---------- 3D STAGE ---------- */
-.stage{position:relative;aspect-ratio:1/1;max-height:min(62vh,580px);border-radius:var(--r3);overflow:hidden;
-  background:radial-gradient(120% 100% at 50% 116%,#222936 0%,#121620 46%,#090b0f 100%);
-  border:1px solid rgba(255,255,255,.075);
-  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 40px 90px -40px #000}
-.stage .bl{position:absolute;inset:0;z-index:0;opacity:.46;
-  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
-  background-size:34px 34px;
-  mask-image:radial-gradient(circle at 50% 108%,#000 12%,transparent 70%)}
-.stage .pool{position:absolute;left:50%;bottom:-16%;width:76%;height:34%;transform:translateX(-50%);
-  z-index:0;border-radius:50%;background:radial-gradient(circle,rgba(255,94,26,.5),transparent 68%);
-  filter:blur(26px);animation:sgb 6.5s ease-in-out infinite}
-.stage .r3d{position:absolute;inset:0;z-index:2}
-.stage .r3d canvas{width:100%;height:100%;cursor:grab}
-.stage .r3d canvas:active{cursor:grabbing}
-/* --mute, not --dim: the stage's own gradient is lighter than the page floor,
-   so --dim measures 3.6:1 here and fails rule 6. --mute holds ~6:1. */
-.stage .hint{position:absolute;left:0;right:0;bottom:15px;z-index:3;text-align:center;font-size:10.5px;
-  letter-spacing:.22em;text-transform:uppercase;color:var(--mute);pointer-events:none;
-  transition:opacity .5s}
-.stage.grabbed .hint{opacity:0}
-.stage .fb{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:30px}
-.stage .fb svg{width:min(84%,440px);height:auto;overflow:visible}
-.stage .fb .cl{fill:none;stroke:var(--e3);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
-  filter:drop-shadow(0 6px 22px rgba(255,94,26,.55))}
-.stage .fb .wh{fill:none;stroke:var(--e2);stroke-width:1.7}
-.stage .fbnote{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-size:10.5px;
-  letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-.stage.lit .fb{opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
-.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;justify-content:center}
-.sw{width:30px;height:30px;border-radius:9px;cursor:pointer;border:1px solid rgba(255,255,255,.18);
-  transition:.22s var(--ease);padding:0;-webkit-tap-highlight-color:transparent}
-.sw:hover{transform:translateY(-2px) scale(1.07)}
-.sw:focus-visible{outline:2px solid var(--e2);outline-offset:3px}
-.sw.on{box-shadow:0 0 0 2px var(--e2),0 7px 20px -6px rgba(255,94,26,.8);transform:translateY(-2px)}
+/* ---------- hero ---------- */
+#hero{min-height:100svh;display:grid;align-items:center;padding:116px 0 42px;position:relative}
+.hg{display:grid;grid-template-columns:52px 1fr 1fr;gap:38px;align-items:center}
+@media(max-width:1020px){.hg{grid-template-columns:1fr;gap:30px}.vcol{display:none}}
+.vcol{writing-mode:vertical-rl;text-orientation:mixed;justify-self:center;align-self:start;margin-top:12px;
+  animation:colSway 14s var(--e2) infinite alternate}
+@keyframes colSway{from{translate:0 -4px;rotate:-.25deg}to{translate:0 4px;rotate:.25deg}}
+.vcol .jp{font-family:var(--brush);font-size:30px;letter-spacing:.3em;color:var(--ink);line-height:1}
+.vcol .en{margin-top:26px;font:500 9.5px/1 var(--body);letter-spacing:.34em;text-transform:uppercase;color:var(--mute)}
+.vcol .seal{writing-mode:horizontal-tb;margin-top:30px;width:40px;height:40px;display:grid;place-items:center;
+  background:var(--seal);color:var(--paper);font-family:var(--brush);font-size:21px;
+  box-shadow:2px 3px 0 rgba(130,34,34,.2);animation:stampSway 13s var(--e2) infinite alternate}
 
-/* ---------- STAT ROW (rule 4: numbers count) ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
-@media(max-width:880px){.stats{grid-template-columns:repeat(2,1fr)}}
-.st{padding:24px 22px}
-.st .v{font-family:var(--disp);font-size:clamp(34px,4.2vw,54px);line-height:1;letter-spacing:-.028em;
-  font-variant-numeric:tabular-nums;display:block}
-.st .v sup{font-size:.44em;vertical-align:super;letter-spacing:0}
-.st .k{margin-top:11px;font-size:13px;color:var(--mute);line-height:1.5}
+.art{position:relative;display:grid;place-items:center;min-height:420px}
+.art svg.main{width:min(530px,94%);height:auto;overflow:visible}
+.ens{fill:none;stroke:var(--seal);stroke-width:7;stroke-linecap:round;opacity:.9;filter:url(#inkH)}
+/* the sway lives on an UNFILTERED wrapper: a transform on the filtered element itself
+   re-renders the whole feTurbulence graph every frame, forever */
+.enswrap{transform-box:fill-box;transform-origin:center;
+  animation:ensoBreathe 17s var(--e2) infinite alternate}
+.tier-low .enswrap{animation-duration:26s}
+@keyframes ensoBreathe{from{scale:.985;rotate:-.7deg}to{scale:1.015;rotate:.7deg}}
+.carln{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:url(#ink)}
+.carwash{fill:var(--ink);opacity:0;transition:opacity 1.4s var(--e3) .9s}
+.art.go .carwash{opacity:.1;animation:washBreathe 9s var(--e2) infinite alternate}
+@keyframes washBreathe{from{opacity:.07;scale:.97}to{opacity:.13;scale:1.03}}
+.drw{stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
+.art.go .drw{transition:stroke-dashoffset var(--T,1.6s) var(--e3) var(--D,0s);stroke-dashoffset:0}
+.spk{fill:var(--ink);opacity:0}
+.art.go .spk{animation:spk 2.6s var(--e2) infinite;animation-delay:var(--sd,0s)}
+@keyframes spk{0%{opacity:0;transform:translateY(0)}25%{opacity:.5}100%{opacity:0;transform:translateY(-26px)}}
+.tagp{position:absolute;padding:9px 14px;background:var(--paper);font:500 10.5px/1.4 var(--body);
+  letter-spacing:.08em;color:var(--ink);box-shadow:2px 3px 0 rgba(61,61,54,.16);
+  border:1px solid rgba(61,61,54,.5);
+  animation:float var(--fd,8s) var(--e2) infinite alternate;
+  rotate:var(--ir,0deg);translate:0 var(--iy,0px)}
+.tagp b{display:block;font-family:var(--disp);font-weight:700;font-size:14px;color:var(--seal);margin-top:3px}
+@keyframes float{to{transform:translateY(-10px)}}
+.tagp.p1{left:-4%;top:6%;transform:rotate(-4deg);--fd:7.5s}
+.tagp.p2{right:-6%;top:22%;transform:rotate(3deg);--fd:10s}
+.tagp.p3{left:2%;bottom:4%;transform:rotate(2deg);--fd:9s}
+@media(max-width:620px){.tagp.p1,.tagp.p2{display:none}.art{min-height:330px}}
 
-/* ---------- MECHANISMS ---------- */
-.mech{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
-@media(max-width:1000px){.mech{grid-template-columns:1fr}}
-.mc{display:flex;flex-direction:column;overflow:hidden}
-.mc .art{height:150px;position:relative;overflow:hidden;display:grid;place-items:center;
-  background:radial-gradient(120% 100% at 50% 118%,#232a36 0%,#121620 48%,#0a0c10 100%);
-  border-bottom:1px solid rgba(255,255,255,.06)}
-.mc .art:before{content:"";position:absolute;inset:0;opacity:.5;
-  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-  background-size:26px 26px;mask-image:radial-gradient(circle at 50% 110%,#000 10%,transparent 72%)}
-.mc .art:after{content:"";position:absolute;left:50%;bottom:-54px;width:200px;height:116px;
-  transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(circle,rgba(255,94,26,.55),transparent 68%);filter:blur(22px);
-  opacity:calc(.42 + .58*var(--prox,0));transition:opacity .4s}
-.mc .art svg{width:62px;height:62px;position:relative;z-index:2;
-  filter:drop-shadow(0 6px 18px rgba(255,94,26,.5))}
-.mc .bd{padding:24px 25px 26px;display:flex;flex-direction:column;flex:1}
-.mc .no{font-family:var(--mono);font-size:10.5px;color:var(--e2);letter-spacing:.14em;margin-bottom:9px}
-.mc p{font-size:14.5px;color:var(--mute);line-height:1.62;flex:1;margin:9px 0 0}
-.mc .out{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);
-  font-size:13.5px;color:var(--ink);line-height:1.5}
-.mc .out b{color:var(--e2)}
+.hb{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.hstats{display:flex;gap:clamp(24px,5vw,72px);flex-wrap:wrap;margin-top:34px;padding-top:24px;
+  border-top:1px solid rgba(61,61,54,.2)}
+.hstat b{display:block;font:800 clamp(23px,2.6vw,32px)/1.1 var(--disp);color:var(--seal);letter-spacing:-.01em}
+.hstat span{font:500 9px/1.5 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
 
-/* ---------- TIERS ---------- */
-.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;align-items:start}
-@media(max-width:1040px){.tiers{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}}
-.tr{display:flex;flex-direction:column;padding:30px 28px}
-.tr.pick{border-color:rgba(255,138,61,.42);
-  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 30px 70px -28px rgba(255,94,26,.3),0 20px 50px -20px #000}
-.tr .bg{align-self:flex-start;font-size:9.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;
-  color:var(--e2);border:1px solid rgba(255,179,71,.34);background:rgba(255,179,71,.1);
-  padding:5px 10px;border-radius:7px;margin-bottom:15px}
-.tr h3{font-family:var(--disp);font-weight:400;font-size:25px;letter-spacing:-.01em}
-.tr .pr{font-family:var(--disp);font-size:48px;line-height:1;letter-spacing:-.03em;margin:13px 0 0;
-  font-variant-numeric:tabular-nums}
-.tr .who{font-size:13.5px;color:var(--dim);margin-top:12px;line-height:1.5;min-height:3em}
-.tr ul{list-style:none;margin:20px 0 0;padding:0;flex:1}
-.tr li{position:relative;padding:11px 0 11px 20px;font-size:14px;color:var(--mute);line-height:1.55;
-  border-bottom:1px solid rgba(255,255,255,.055)}
-.tr li:last-child{border-bottom:0}
-.tr li:before{content:"";position:absolute;left:2px;top:19px;width:6px;height:6px;border-radius:2px;
-  background:var(--e3);opacity:.6}
-.tr li b{color:var(--ink)}
-.tr .btn{margin-top:22px}
+/* ---------- paper cards ---------- */
+.plate{position:relative;padding:28px 26px;background:var(--paper2);
+  box-shadow:3px 4px 0 rgba(61,61,54,.1);
+  rotate:calc(var(--rot,0deg) + var(--ir,0deg));
+  translate:0 calc(var(--ty,0px) + var(--iy,0px));
+  transition:rotate .55s var(--e5),translate .55s var(--e5),box-shadow .55s var(--e2)}
+.plate:hover,.plate.lit{--ty:-7px;--rot:0deg;box-shadow:7px 11px 0 rgba(130,34,34,.14)}
+.plate:hover .fr rect,.plate.lit .fr rect{stroke:var(--seal)}
+.plate .stamp{position:absolute;top:-11px;right:16px;width:34px;height:34px;display:grid;place-items:center;
+  background:var(--seal);color:var(--paper);font-family:var(--brush);font-size:16px;
+  box-shadow:2px 2px 0 rgba(130,34,34,.22);
+  animation:stampSway 11s var(--e2) infinite alternate}
+@keyframes stampSway{from{rotate:-6.5deg}to{rotate:-3.2deg}}
+.plate p{font-size:14.5px;color:var(--mute);margin:0;font-weight:300}
+.tn{display:block;font:600 9.5px/1 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--seal);
+  margin-bottom:15px}
+.fig{font:800 clamp(28px,3.3vw,38px)/1.05 var(--disp);color:var(--ink);margin:0 0 12px}
+.hair{height:0;border:0;border-top:1px dashed rgba(61,61,54,.3);margin:16px 0}
+.quote{border-left:3px solid var(--seal);padding:2px 0 2px 20px;font-family:var(--disp);font-weight:400;
+  font-size:19.5px;line-height:1.5;color:var(--ink);max-width:60ch;margin:0 0 16px}
 
-/* ---------- GUARANTEES ---------- */
-.gl{margin-top:40px}
-.gt{display:grid;grid-template-columns:62px 1fr;gap:24px;padding:28px 0;
-  border-top:1px solid rgba(255,255,255,.085);align-items:start}
-.gt .no{font-family:var(--disp);font-size:27px;color:var(--e2);line-height:1}
-.gt .t{font-size:clamp(17px,1.7vw,21px);line-height:1.5;color:var(--ink)}
-.gt .t span{color:var(--mute)}
-@media(max-width:620px){.gt{grid-template-columns:40px 1fr;gap:15px}}
+.tiles{display:grid;gap:26px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1000px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
 
-/* ---------- SPLIT / NOT ---------- */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
-@media(max-width:940px){.two{grid-template-columns:1fr}}
-.asks{list-style:none;margin:30px 0 0;padding:0;counter-reset:a}
-.asks li{counter-increment:a;position:relative;padding:17px 0 17px 50px;color:var(--mute);
-  border-top:1px solid rgba(255,255,255,.07);font-size:15px;line-height:1.6}
-.asks li:before{content:counter(a,decimal-leading-zero);position:absolute;left:0;top:17px;
-  font-family:var(--mono);font-size:11.5px;color:var(--e2);width:30px;height:30px;border-radius:9px;
-  display:grid;place-items:center;border:1px solid rgba(255,179,71,.28);background:rgba(255,179,71,.09)}
+/* ---------- the handscroll (sideways) ---------- */
+#scrollSec{position:relative}
+.pinwrap{height:340vh}
+.pin{position:sticky;top:0;height:100svh;display:flex;align-items:center;overflow:hidden}
+.track{display:flex;gap:32px;padding:0 8vw}
+.pinwrap.live .track{will-change:transform}
+.leaf{flex:0 0 min(420px,78vw);position:relative;padding:34px 30px;background:var(--paper2);
+  box-shadow:4px 6px 0 rgba(61,61,54,.1);
+  rotate:var(--ir,0deg);translate:0 var(--iy,0px)}
+.leaf .no{font-family:var(--disp);font-weight:800;font-size:54px;line-height:1;color:rgba(130,34,34,.16);
+  position:absolute;top:14px;right:20px}
+.scrollhint{position:absolute;left:8vw;bottom:7vh;display:flex;align-items:center;gap:12px;
+  font:500 9.5px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.scrollhint i{display:block;width:60px;height:1px;background:var(--mute);position:relative;overflow:hidden}
+.scrollhint i::after{content:"";position:absolute;inset:0;background:var(--seal);
+  transform:translateX(-100%);animation:sl 2.4s var(--e2) infinite}
+@keyframes sl{to{transform:translateX(100%)}}
+.stack{display:none;gap:22px}
+@media(max-width:860px){.pinwrap{height:auto}.pin{position:static;height:auto;display:block}
+  .track{display:none}.stack{display:grid}.scrollhint{display:none}}
 
-/* ---------- CLOSE ---------- */
-#start .box{padding:clamp(32px,5vw,58px);text-align:center;overflow:hidden}
-#start h2{max-width:22ch;margin:16px auto 0}
-#start .lede{margin:22px auto 0;text-align:center}
-#start .cta{justify-content:center;margin-top:30px}
+/* ---------- model ---------- */
+.sheet{position:relative;background:var(--paper2);padding:34px;box-shadow:5px 7px 0 rgba(61,61,54,.1)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:38px}
+@media(max-width:940px){.cgrid{grid-template-columns:1fr}}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.fld{display:flex;flex-direction:column;gap:7px}
+.fld label,.fld span{font:500 11px/1.4 var(--body);letter-spacing:.07em;color:var(--mute)}
+.fld label em{color:var(--dim);font-style:normal}
+.fld input,.fld select{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(61,61,54,.35);
+  padding:7px 2px;font:600 15px/1.2 var(--disp);color:var(--ink);border-radius:0}
+.fld input:focus,.fld select:focus{outline:0;border-bottom-color:var(--seal)}
+.out{background:var(--paper3);padding:26px;box-shadow:inset 0 0 0 1px rgba(61,61,54,.1)}
+.orow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:13.5px;
+  border-bottom:1px dashed rgba(61,61,54,.25)}
+.orow:last-of-type{border-bottom:0}
+.orow .k{color:var(--mute);font-weight:300}
+.orow .v{font:700 14px/1.3 var(--disp);white-space:nowrap;color:var(--ink)}
+.tot{margin-top:18px;padding-top:20px;border-top:2px solid var(--ink)}
+.tot .big{font:800 clamp(33px,4.6vw,46px)/1.1 var(--disp);color:var(--seal)}
+.roi{margin-top:17px;padding:14px 16px;background:rgba(63,107,58,.09);font-size:13px;color:#3a5c35;
+  box-shadow:inset 0 0 0 1px rgba(63,107,58,.25)}
+.roi b{font-family:var(--disp);font-weight:700;color:var(--good)}
+.flag{border-left:3px solid var(--warn);background:rgba(138,106,28,.08);padding:18px 22px}
+.bar{display:grid;grid-template-columns:152px 1fr 72px;gap:14px;align-items:center;font-size:13px;margin:10px 0}
+.bar .tr{height:8px;background:rgba(61,61,54,.12);overflow:hidden}
+.bar .tr i{display:block;height:100%;width:0;background:var(--seal);transition:width 1.4s var(--e3)}
+.bar .vv{text-align:right;font:700 13px/1 var(--disp);color:var(--seal)}
 
-/* ---------- FOOTER ---------- */
-footer{padding:46px 0 60px;border-top:1px solid rgba(255,255,255,.07);margin-top:clamp(70px,9vw,110px)}
-footer .in{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-footer .bm{font-family:var(--disp);font-size:19px;letter-spacing:.2em;
-  background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
-footer .sp{flex:1}
-footer a{color:var(--mute);font-size:13.5px}
-footer a:hover{color:var(--ink)}
-footer .lg{font-size:12.5px;color:var(--dim)}
+/* ---------- torn receipt tickets (ported from the Pricing_ticket component) ---------- */
+.tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;align-items:start}
+@media(max-width:940px){.tickets{grid-template-columns:1fr;max-width:400px;margin:0 auto}}
+.tk{position:relative;
+  rotate:calc(var(--rot,0deg) + var(--ir,0deg));
+  translate:0 calc(var(--dy,0px) + var(--iy,0px));
+  filter:drop-shadow(0 14px 24px rgba(61,61,54,.12));
+  /* filter is deliberately NOT transitioned: a 24px->40px blur on a masked element
+     re-rasters it every frame for .6s. The lift is translate+rotate. */
+  transition:rotate .6s var(--e5),translate .6s var(--e5);transform-origin:center top}
+.tk.l{--rot:-3deg;--dy:16px}
+.tk.r{--rot:3deg;--dy:16px}
+.tk.m{z-index:2}
+/* declared after .tk.l/.tk.r or the resting tilt wins and the outer slips sit still */
+.tk:hover,.tk.l:hover,.tk.r:hover,.tk.lift{--rot:0deg;--dy:-12px;z-index:4;
+  filter:drop-shadow(0 26px 40px rgba(61,61,54,.2))}
+.tkin{background:var(--paper2);padding:40px 28px 46px;display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+  -webkit-mask:radial-gradient(circle 7px at 12px 0px,transparent 7px,#000 7.5px) repeat-x 0 0 / 24px 51%,
+               radial-gradient(circle 7px at 12px 100%,transparent 7px,#000 7.5px) repeat-x 0 100% / 24px 51%;
+          mask:radial-gradient(circle 7px at 12px 0px,transparent 7px,#000 7.5px) repeat-x 0 0 / 24px 51%,
+               radial-gradient(circle 7px at 12px 100%,transparent 7px,#000 7.5px) repeat-x 0 100% / 24px 51%}
+.tk.m .tkin{background:var(--paper)}
+.tk .tag{height:24px;font:600 10px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--seal)}
+.tk .nm{font:600 10.5px/1 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+.tk .pr{font:800 clamp(34px,4vw,44px)/1 var(--disp);color:var(--ink)}
+.tk .wh{font-size:11.5px;color:var(--dim);margin:8px 0 20px;font-weight:300}
+.tk ul{list-style:none;padding:0;margin:0 0 24px;text-align:left;width:100%}
+.tk li{font-size:13px;color:var(--mute);padding:7px 0 7px 18px;position:relative;line-height:1.55;font-weight:300}
+.tk li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:1.5px;background:var(--seal)}
+.tk li b{color:var(--ink);font-weight:600}
+.tkrule{width:72%;height:0;border:0;border-top:1px dashed rgba(61,61,54,.3);margin:0 auto 18px}
+
+/* ---------- guarantees ---------- */
+.gcard{position:relative;padding:30px 28px 34px;background:var(--paper2);box-shadow:4px 5px 0 rgba(61,61,54,.1);
+  overflow:hidden;
+  rotate:calc(var(--rot,0deg) + var(--ir,0deg));
+  translate:0 calc(var(--ty,0px) + var(--iy,0px));
+  transition:rotate .55s var(--e5),translate .55s var(--e5),box-shadow .55s var(--e2)}
+.gcard:hover{--ty:-6px;box-shadow:8px 12px 0 rgba(130,34,34,.14)}
+.gnum{display:block;font:600 10px/1 var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--seal);
+  margin-bottom:14px}
+.gtest{margin-top:16px;padding:14px 16px;background:var(--paper3);font-size:12.5px;color:var(--mute);font-weight:300}
+.gtest b{display:block;margin-bottom:6px;font:600 9.5px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--seal)}
+.gseal{position:absolute;bottom:-14px;right:18px;width:46px;height:46px;display:grid;place-items:center;
+  border:2px solid var(--seal);color:var(--seal);font-family:var(--brush);font-size:20px;
+  background:var(--paper);transform:rotate(-7deg)}
+
+/* ---------- peelable corner (PeelableCard, ported to a paper dog-ear) ---------- */
+.peel{position:absolute;right:0;bottom:0;width:88px;height:88px;z-index:3;padding:0;background:none;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.peel .flap{position:absolute;inset:0;transform-origin:100% 100%;
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+  background:linear-gradient(135deg,var(--paper3) 0%,var(--paper2) 38%,#fffdf0 53%,var(--paper3) 100%);
+  filter:drop-shadow(-2px -2px 4px rgba(61,61,54,.18));
+  transition:rotate .8s var(--e5),translate .8s var(--e5)}
+.tier-low .peel .flap{filter:none;box-shadow:-2px -2px 4px rgba(61,61,54,.16)}
+.peel .hintln{position:absolute;right:6px;bottom:6px;width:62px;height:62px;pointer-events:none}
+.peel .hintln line{stroke:rgba(61,61,54,.42);stroke-width:1.3;filter:url(#ink)}
+.gcard:hover .flap,.gcard:focus-within .flap,.peel.open .flap{rotate:-162deg;translate:9px 9px;
+  filter:drop-shadow(4px 4px 7px rgba(61,61,54,.26))}
+.gcard:hover .hintln,.peel.open .hintln{opacity:0;transition:opacity .3s}
+.gseal{position:absolute;bottom:16px;right:17px;width:50px;height:50px;z-index:1;display:grid;place-items:center;
+  border:2px solid var(--seal);color:var(--seal);font-family:var(--brush);font-size:21px;
+  background:var(--paper);rotate:-7deg;opacity:0;transition:opacity .5s var(--e2) .18s}
+.gcard:hover .gseal,.gcard:focus-within .gseal,.gcard .peel.open ~ .gseal{opacity:1}
+/* the same dog-ear on the price slips, where it carries the honest half of the offer */
+.tk .peel{right:4px;bottom:4px;width:76px;height:76px}
+.tk .peel .lbl{position:absolute;right:8px;bottom:7px;z-index:2;
+  font:600 7.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  transition:opacity .3s var(--e2)}
+.tk.open .peel .lbl{opacity:0}
+.tk.open .peel .flap{rotate:-162deg;translate:9px 9px;filter:drop-shadow(4px 4px 7px rgba(61,61,54,.26))}
+.tk.open .peel .hintln{opacity:0;transition:opacity .3s}
+.tklim{display:grid;grid-template-rows:0fr;width:100%;text-align:left;
+  transition:grid-template-rows .62s var(--e3)}
+.tk.open .tklim{grid-template-rows:1fr}
+.tklim>div{overflow:hidden}
+.tklim b{display:block;font:600 9px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--seal);padding-top:20px;margin-bottom:10px}
+.tklim ul{list-style:none;padding:0;margin:0 0 4px}
+.tklim li{font-size:12.5px;line-height:1.5;color:var(--mute);font-weight:300;
+  padding:5px 0 5px 15px;position:relative}
+.tklim li::before{content:"";position:absolute;left:0;top:11px;width:7px;height:1.5px;
+  background:rgba(61,61,54,.42)}
+
+/* ---------- what a finger gets instead of a hover ----------
+   Every hover affordance on this page was dead on a phone, including the ink wipe on
+   the primary button - the page's signature control. :active gives the same answer to
+   a tap, and the primary keeps a slow wipe of its own so it is never dead still. */
+@media(hover:none){
+  .btn:active{color:var(--paper)}
+  .btn:active::before{transform:scaleX(1);transition-duration:.18s}
+  .btn:active .fr rect{stroke:var(--seal)}
+  .btn.pri:active .fr rect{stroke:var(--ink)}
+  .sl:active{color:var(--paper)}
+  .sl:active::before{transform:scaleY(1);transition-duration:.18s}
+  .xo:active{color:var(--paper);background:var(--seal);border-color:var(--seal)}
+  .plate:active,.gcard:active{translate:0 -3px}
+  .btn.pri::before{transform:scaleX(0);transform-origin:left center;
+    animation:wipe 6.5s var(--e2) 2s infinite}
+  @keyframes wipe{0%,88%,100%{transform:scaleX(0)}34%,62%{transform:scaleX(.055)}}
+}
+html.tier-low .btn.pri::before{animation:none}
+
+/* ---------- 44px, because a thumb is not a mouse pointer ---------- */
+@media(max-width:760px){
+  .btn{padding:15px 22px;min-height:48px}
+  .fld input,.fld select{padding-top:12px;padding-bottom:12px;font-size:16px}
+  .sl{padding:15px 16px;min-height:44px}
+  .xo{width:44px;height:44px;top:12px;right:14px}
+  .gcard .peel{width:92px;height:92px}
+  .lnk{display:inline-block;padding:11px 0;min-height:44px}
+  /* the footer's operator link was a 25px-tall target - a thumb misses it */
+  #opBtn{display:inline-flex;align-items:center;min-height:44px}
+  /* the 48px thumb-sized .btn above is right everywhere except the nav bar, where two
+     of them plus the wordmark ran 22px past the right edge and cut the primary CTA in
+     half. Still 44px tall; narrower, and the label shortens. */
+  nav .btn{padding:12px 13px;font-size:10px;letter-spacing:.12em;min-height:44px}
+  nav{gap:8px}
+}
+
+/* the counterweight: deliberately not a paper plate, so it does not read as guarantee five */
+.nog{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;margin-top:34px;padding-top:30px;
+  border-top:1px dashed rgba(61,61,54,.34)}
+.nog h3{margin:9px 0 10px;font-family:var(--disp);font-weight:800;
+  font-size:clamp(20px,2.1vw,27px);line-height:1.17;color:var(--ink)}
+.nog>div>p{margin:0;font-size:14.5px;line-height:1.62;color:var(--mute);font-weight:300;max-width:48ch}
+.nog ul{list-style:none;margin:0;padding:0}
+.nog li{font-size:13.5px;line-height:1.56;color:var(--mute);font-weight:300;
+  padding:0 0 13px 17px;margin-bottom:13px;position:relative;border-bottom:1px solid rgba(61,61,54,.12)}
+.nog li:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.nog li b{color:var(--ink);font-weight:600}
+.nog li::before{content:"×";position:absolute;left:0;top:-1px;color:var(--seal);font-size:13px}
+@media(max-width:860px){.nog{grid-template-columns:1fr;gap:20px}}
+
+/* ---------- CrumpledPaperReveal: a ball of paper that opens into the thing itself ----------
+   The Framer original is a 240KB WebGL cloth sim. This is the same read in ~40 lines:
+   a 12-point clip-path morphs from a crushed outline to the full sheet while the sheet
+   scales and un-rotates, and the creases stay at 14% because paper remembers.          */
+.cr{position:relative;margin-top:18px;aspect-ratio:16/10;background:var(--paper);
+  box-shadow:3px 4px 0 rgba(61,61,54,.09);overflow:hidden;transform-origin:58% 56%;
+  scale:.34;rotate:-15deg;
+  clip-path:polygon(34% 8%,56% 4%,73% 14%,83% 30%,88% 51%,80% 71%,64% 85%,46% 91%,28% 84%,16% 67%,10% 45%,18% 23%);
+  transition:scale 1.15s var(--e3),rotate 1.15s var(--e3),clip-path 1.15s var(--e3)}
+.cr.in{scale:1;rotate:0deg;
+  clip-path:polygon(0% 0%,25% 0%,50% 0%,75% 0%,100% 0%,100% 33%,100% 66%,100% 100%,66% 100%,33% 100%,0% 100%,0% 50%)}
+.cr .cre{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.62;
+  transition:opacity 1.5s var(--e3) .3s;
+  background:
+    linear-gradient(118deg,transparent 47.6%,rgba(61,61,54,.2) 49.4%,transparent 51%),
+    linear-gradient(-72deg,transparent 30.4%,rgba(61,61,54,.15) 32%,transparent 33.4%),
+    linear-gradient(26deg,transparent 64.4%,rgba(255,255,255,.8) 66%,transparent 67.4%),
+    linear-gradient(-142deg,transparent 21.4%,rgba(61,61,54,.12) 23%,transparent 24.4%),
+    linear-gradient(88deg,transparent 72.4%,rgba(255,255,255,.66) 74%,transparent 75.4%),
+    linear-gradient(-28deg,transparent 54%,rgba(61,61,54,.09) 55.4%,transparent 56.8%)}
+.cr.in .cre{opacity:.14}
+.cr .shine{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);
+  background-size:260% 100%}
+.cr.in .shine{animation:crshine 1.5s var(--e3) .2s 1}
+@keyframes crshine{0%{opacity:0;background-position:130% 0}24%{opacity:1}100%{opacity:0;background-position:-40% 0}}
+.cr svg.dw{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cr .cap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:7px 11px;
+  font:600 8.5px/1.3 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+  background:linear-gradient(transparent,rgba(252,251,227,.92) 42%)}
+/* a weak device keeps the unfold but not the per-frame polygon rasterisation */
+html.tier-low .cr,html.tier-low .cr.in{clip-path:none;transition:scale .75s var(--e3),rotate .75s var(--e3),opacity .75s linear}
+html.tier-low .cr{opacity:.25}html.tier-low .cr.in{opacity:1}
+html.tier-low .cr .shine{display:none}
+
+/* ---------- SpotlightReveal: the argument of this page, made physical ----------
+   Leaf 02 says your buyer cannot picture the option. So: the base car is on the
+   paper, and the specified car only exists inside the light you are holding.      */
+.spot{position:relative;margin-top:14px;aspect-ratio:16/9;background:var(--paper);overflow:hidden;
+  --sr:clamp(74px,11vw,124px);
+  box-shadow:inset 0 0 0 1px rgba(61,61,54,.14);cursor:none;touch-action:pan-y}
+.spot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.spot .lo{z-index:1}
+.spot .hi{z-index:2;opacity:var(--so,0);
+  -webkit-mask-image:radial-gradient(circle var(--sr,86px) at var(--sx,50%) var(--sy,50%),#000 0%,#000 58%,transparent 100%);
+          mask-image:radial-gradient(circle var(--sr,86px) at var(--sx,50%) var(--sy,50%),#000 0%,#000 58%,transparent 100%)}
+.spot .ring{position:absolute;z-index:3;pointer-events:none;width:calc(var(--sr,86px)*2);height:calc(var(--sr,86px)*2);
+  left:var(--sx,50%);top:var(--sy,50%);translate:-50% -50%;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(130,34,34,.3), 0 0 30px rgba(255,248,214,.4) inset;
+  opacity:var(--so,0);transition:opacity .35s var(--e2)}
+.spot .hint{position:absolute;z-index:4;right:12px;top:11px;
+  font:600 8.5px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  opacity:calc(1 - var(--so,0));transition:opacity .4s var(--e2);pointer-events:none}
+html.tier-low .spot .ring{display:none}
+/* mask-image is repainted per frame - it is not a compositor property. On a phone the
+   reveal becomes one tap between the two drawings: the whole argument, in one tap,
+   with no per-frame mask at all. */
+@media(max-width:760px){
+  .spot{cursor:default;min-height:44px}
+  .spot .hi{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity .5s var(--e3)}
+  .spot.shown .hi{opacity:1}
+  .spot .ring{display:none}
+  .spot .hint{opacity:1}
+  .spot.shown .hint{opacity:0}
+}
+html.tier-low .spot .hi{-webkit-mask-image:none;mask-image:none;transition:opacity .4s linear}
+html.tier-low .spot.shown .hi{opacity:1}
+.spot.rm .hi{opacity:1;-webkit-mask-image:none;mask-image:none}
+.spot.rm .ring,.spot.rm .hint{display:none}
+.spotband{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
+.spotband .sbh{margin:10px 0 10px;font-family:var(--disp);font-weight:800;
+  font-size:clamp(21px,2.3vw,30px);line-height:1.16;color:var(--ink)}
+.spotband .sbp{margin:0;font-size:15px;line-height:1.64;color:var(--mute);font-weight:300;max-width:46ch}
+.spotband .spot{margin-top:0}
+@media(max-width:860px){.spotband{grid-template-columns:1fr;gap:20px}}
+
+/* ---------- Paper Crumple Form: the sheet you send becomes the docket you keep ---------- */
+.pform{position:relative;max-width:470px;margin:30px auto 0;text-align:left}
+.psheet{position:relative;background:var(--paper2);padding:26px 24px 24px;
+  box-shadow:0 12px 30px rgba(61,61,54,.14);transform-origin:50% 54%;
+  transition:scale .8s var(--e5),rotate .8s var(--e5),clip-path .8s var(--e5),translate .8s var(--e5),opacity .3s linear}
+.psheet.fold{scale:.985;rotate:-.5deg;
+  clip-path:polygon(0 0,100% 0,100% 97%,96% 100%,4% 100%,0 97%)}
+.psheet.ball{scale:.14;rotate:-32deg;opacity:.001;
+  clip-path:polygon(34% 8%,56% 4%,73% 14%,83% 30%,88% 51%,80% 71%,64% 85%,46% 91%,28% 84%,16% 67%,10% 45%,18% 23%);
+  transition:scale .62s cubic-bezier(.6,0,.85,.4),rotate .62s cubic-bezier(.6,0,.85,.4),
+             clip-path .62s cubic-bezier(.6,0,.85,.4),opacity .2s linear .5s}
+.pf-row{display:block;margin-bottom:13px}
+.pf-row span{display:block;font:600 8.5px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:7px}
+.pf-row input,.pf-row textarea{width:100%;box-sizing:border-box;background:var(--paper3);border:0;
+  border-bottom:1px solid rgba(61,61,54,.25);padding:11px 12px;font:400 15px/1.4 var(--body);
+  color:var(--ink);border-radius:0;-webkit-appearance:none}
+.pf-row textarea{resize:none;min-height:66px}
+.pf-row input:focus,.pf-row textarea:focus{outline:0;border-bottom-color:var(--seal);background:var(--paper)}
+.pball{position:absolute;left:50%;top:46%;width:62px;height:62px;margin:-31px 0 0 -31px;z-index:6;
+  opacity:0;pointer-events:none;
+  background:radial-gradient(circle at 36% 32%,#fffdf0,var(--paper2) 44%,#ddd8bd 100%);
+  clip-path:polygon(36% 6%,58% 3%,76% 13%,86% 31%,90% 52%,81% 73%,63% 88%,44% 93%,26% 85%,13% 66%,8% 44%,17% 22%);
+  box-shadow:0 10px 18px rgba(61,61,54,.3)}
+.pball.fly{animation:pfly .62s cubic-bezier(.3,0,.5,1) forwards}
+.pball.back{animation:pback .56s cubic-bezier(.4,0,.3,1) forwards}
+@keyframes pfly{0%{opacity:0;translate:0 0;rotate:0deg;scale:.4}
+  14%{opacity:1}
+  50%{translate:96px -128px;rotate:260deg;scale:1}
+  100%{opacity:1;translate:188px -16px;rotate:520deg;scale:.92}}
+@keyframes pback{0%{opacity:1;translate:188px -16px;rotate:520deg;scale:.92}
+  50%{translate:84px -96px;rotate:760deg}
+  100%{opacity:1;translate:0 0;rotate:900deg;scale:1}}
+.pdocket{position:absolute;inset:0;z-index:7;background:var(--paper);padding:30px 26px;
+  box-shadow:0 14px 34px rgba(61,61,54,.17);opacity:0;pointer-events:none;
+  transform-origin:50% 50%;scale:.12;rotate:-26deg;
+  clip-path:polygon(34% 8%,56% 4%,73% 14%,83% 30%,88% 51%,80% 71%,64% 85%,46% 91%,28% 84%,16% 67%,10% 45%,18% 23%)}
+.pdocket.open{opacity:1;pointer-events:auto;scale:1;rotate:0deg;
+  clip-path:polygon(0% 0%,25% 0%,50% 0%,75% 0%,100% 0%,100% 33%,100% 66%,100% 100%,66% 100%,33% 100%,0% 100%,0% 50%);
+  transition:scale 1.05s var(--e3),rotate 1.05s var(--e3),clip-path 1.05s var(--e3),opacity .2s linear}
+.pdocket .cre{position:absolute;inset:0;pointer-events:none;opacity:.45;transition:opacity 1.3s var(--e3) .4s;
+  background:
+    linear-gradient(118deg,transparent 47.6%,rgba(61,61,54,.17) 49.4%,transparent 51%),
+    linear-gradient(-72deg,transparent 30.4%,rgba(61,61,54,.12) 32%,transparent 33.4%),
+    linear-gradient(26deg,transparent 64.4%,rgba(255,255,255,.8) 66%,transparent 67.4%),
+    linear-gradient(-142deg,transparent 21.4%,rgba(61,61,54,.1) 23%,transparent 24.4%)}
+.pdocket.open .cre{opacity:.2}
+.pdocket h4{margin:0 0 4px;font-family:var(--disp);font-weight:800;font-size:clamp(26px,3vw,34px);
+  line-height:1.08;color:var(--ink)}
+.pdocket .dk{font:600 9px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--seal);
+  margin-bottom:13px}
+.pdocket p{margin:0 0 14px;font-size:14.5px;line-height:1.6;color:var(--mute);font-weight:300}
+.pdocket dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 16px;
+  font-size:12.5px;color:var(--mute);border-top:1px dashed rgba(61,61,54,.3);padding-top:13px}
+.pdocket dt{font-weight:600;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-size:9px;
+  align-self:center}
+.pdocket dd{margin:0;color:var(--ink);font-weight:500}
+.pferr{margin:0 0 12px;padding:9px 12px;background:rgba(130,34,34,.08);border-left:2px solid var(--seal);
+  font-size:12.5px;color:var(--seal)}
+.pferr[hidden]{display:none!important}
+html.tier-low .psheet.ball,html.tier-low .pdocket,html.tier-low .pdocket.open{clip-path:none}
+
+/* ---------- crumpled paper reveal (CrumpledPaperReveal, done in CSS not WebGL) ---------- */
+.plate.crump{scale:.58;rotate:-8deg;filter:contrast(1.08) saturate(.92);
+  transition:scale 1.6s var(--e3),rotate 1.6s var(--e3)}
+.plate.crump.in{scale:1;rotate:calc(var(--rot,0deg) + var(--ir,0deg));filter:none}
+.crump .creases{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.6;
+  transition:opacity 1.9s var(--e3) .35s}
+.crump.in .creases{opacity:.13}          /* it keeps every crease — it never flattens all the way */
+.crump .creases path{fill:none;stroke:rgba(61,61,54,.55);stroke-width:1}
+.crump .creases polygon{fill:rgba(61,61,54,.05);stroke:none}
+.crump .rake{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(104deg,transparent 36%,rgba(255,255,255,.72) 50%,transparent 64%);
+  background-size:260% 100%;background-position:120% 0}
+.crump.in .rake{animation:rake 1.9s var(--e3) .25s 1}
+@keyframes rake{0%{opacity:0;background-position:130% 0}22%{opacity:1}100%{opacity:0;background-position:-40% 0}}
+
+/* ---------- aperture card (ApertureAboutCard) ---------- */
+.aper{position:relative;display:grid;grid-template-columns:300px 1fr;gap:38px;align-items:center;
+  padding:38px;background:var(--paper2);box-shadow:5px 7px 0 rgba(61,61,54,.1);
+  rotate:var(--ir,0deg);translate:0 var(--iy,0px)}
+@media(max-width:820px){.aper{grid-template-columns:1fr;gap:26px;padding:26px}}
+.iris{position:relative;width:100%;aspect-ratio:1;max-width:300px;justify-self:center;
+  background:var(--paper3);overflow:hidden}
+.iriswin{position:absolute;inset:0;display:grid;place-items:center;
+  clip-path:polygon(50% 46%,46.5% 48%,46.5% 52%,50% 54%,53.5% 52%,53.5% 48%);
+  transition:clip-path 1.3s var(--e3) .15s}
+.aper.in .iriswin{clip-path:polygon(50% -22%,-12% 14%,-12% 86%,50% 122%,112% 86%,112% 14%)}
+.iriswin svg{width:78%;height:78%}
+.iriswin .ring{fill:none;stroke:var(--seal);stroke-width:5;filter:url(#inkH)}
+.iriswin .mono{font-family:var(--disp);font-weight:800;font-size:58px;fill:var(--ink);text-anchor:middle}
+.blades{position:absolute;inset:0;pointer-events:none;rotate:0deg;transition:rotate 1.3s var(--e3) .15s}
+.aper.in .blades{rotate:38deg}
+.blades line{stroke:rgba(61,61,54,.3);stroke-width:1.2;filter:url(#ink)}
+.aper .role{font:600 10px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--seal);
+  margin-bottom:12px;display:block}
+.aper h3{font-size:34px;margin-bottom:4px}
+.aper .city{font-size:12.5px;color:var(--dim);margin-bottom:16px}
+
+/* ---------- social / contact buttons (Social Links Button) ---------- */
+.slinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.sl{position:relative;display:inline-flex;align-items:center;gap:9px;padding:11px 16px;background:none;
+  font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
+  overflow:hidden;isolation:isolate;transition:color .4s var(--e2),translate .4s var(--e5)}
+.sl::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--seal);
+  transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--e3)}
+.sl svg.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
+  transition:rotate .5s var(--e5)}
+.sl:hover{color:var(--paper);translate:0 -3px}
+.sl:hover::before{transform:scaleY(1)}
+.sl:hover svg.ic{rotate:-12deg}
+.sl:hover .fr rect{stroke:var(--seal)}
+
+/* ---------- modals ---------- */
+.mdl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;
+  background:rgba(60,45,25,.42);backdrop-filter:blur(3px)}
+.mbox{position:relative;width:min(470px,96vw);max-height:92vh;overflow:auto;padding:34px;background:var(--paper);
+  box-shadow:10px 14px 0 rgba(61,61,54,.18), 0 40px 80px rgba(60,45,25,.28)}
+.mbox.wide{width:min(900px,96vw);padding:26px}
+.mbox h3{font-family:var(--disp);font-weight:800;font-size:27px;margin:0 0 8px;letter-spacing:-.01em}
+.mbox .fld{margin-bottom:16px}
+.err{font-size:12.5px;color:var(--seal);margin:-6px 0 12px;font-weight:500}
+.xo{position:absolute;top:16px;right:18px;width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid rgba(61,61,54,.4);color:var(--mute);font-size:18px;line-height:1;transition:.3s var(--e2)}
+.xo:hover{color:var(--paper);background:var(--seal);border-color:var(--seal)}
+.calfr{position:relative;margin-top:18px;overflow:hidden;background:var(--paper3);min-height:min(640px,66vh);
+  box-shadow:inset 0 0 0 1px rgba(61,61,54,.12)}
+.calfr iframe{display:block;width:100%;height:min(640px,66vh);border:0}
+.calload{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;
+  font:600 9.5px/1 var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+.calload i{width:26px;height:26px;border:2px solid rgba(61,61,54,.2);border-top-color:var(--seal);border-radius:50%;
+  animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.calfoot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.lnk{color:var(--seal);font-weight:500;border-bottom:1px solid rgba(130,34,34,.4)}
+.who{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid rgba(61,61,54,.35);
+  font-size:12px;font-weight:500}
+.who b{font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:26px;height:26px;flex:none;display:grid;place-items:center;background:var(--seal);color:var(--paper);
+  font:700 11px/1 var(--disp)}
+@media(max-width:600px){.who{display:none}}
+
+footer{border-top:1px solid rgba(61,61,54,.2);margin-top:90px;padding:46px 0 70px;position:relative;z-index:2}
+@media(max-width:760px){
+  nav{padding:12px 18px;gap:10px}
+  .nb{font-size:17px}
+  .btn{padding:12px 18px;font-size:11px}
+  #hero{padding:104px 0 60px}
+  .sheet{padding:22px}
+}
+/* ---------- phone: less text in the way, bigger taps, nothing off-screen ---------- */
+/* ---------- one disclosure, named ----------
+   The old pass clamped long paragraphs to three lines behind a button reading "Read it".
+   It bought about 3% of the page's height for roughly twenty taps, cut sentences in half
+   so what was left carried no claim, and it was truncating the guarantees - the promise,
+   the number and the consequence. Gone. What replaces it folds a whole block behind a
+   label that says what is inside, which is the mechanic the pricing dog-ear already uses.
+   Height, not blur: a grid row from 0fr to 1fr. */
+.fold>div{overflow:hidden}
+.foldb{display:none}
+@media(max-width:760px){
+  .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--e3)}
+  .fold.open{grid-template-rows:1fr}
+  .foldb{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:2px 0 0;
+    padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    font:600 9.5px/1 var(--body);letter-spacing:.17em;text-transform:uppercase;color:var(--seal)}
+  .foldb::after{content:"";width:7px;height:7px;translate:0 -2px;rotate:45deg;
+    border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+    transition:rotate .4s var(--e3),translate .4s var(--e3)}
+  .foldb[aria-expanded="true"]::after{rotate:-135deg;translate:0 2px}
+}
+@media(max-width:760px){
+  .wrap{padding:0 20px}
+  .pad{padding:60px 0}
+  .sechead{margin-bottom:24px;max-width:none}
+  h2{font-size:clamp(25px,7.4vw,33px);line-height:1.16}
+  .lede{font-size:15.5px;line-height:1.62;max-width:none}
+  .plate,.gcard,.sheet,.leaf{padding:22px 19px 25px}
+  .plate h3,.gcard h3,.leaf h3{font-size:20px;line-height:1.22}
+  .plate p,.gcard p,.leaf p{font-size:14.5px;line-height:1.6}
+  .tn{font-size:9px;letter-spacing:.2em}
+  .tiles{gap:16px}
+  .gtest{font-size:12.5px;padding:12px 13px}
+  .peel{width:84px;height:84px}
+  .tickets{gap:20px}
+  /* a 3deg tilt on a full-width slip hangs its corner off the screen */
+  .tk,.tk.l,.tk.r{--rot:0deg;--dy:0px}
+  .tk:hover,.tk.l:hover,.tk.r:hover,.tk.lift{--rot:0deg;--dy:-6px}
+  .tkin{padding:30px 20px 34px}
+  .bar{grid-template-columns:104px 1fr 56px;gap:9px;font-size:12px}
+  /* two up, not one: one-per-row put ~1,000px of form above the number it produces */
+  .frow{grid-template-columns:1fr 1fr;gap:11px}
+  .fld label,.fld span{font-size:10.5px;letter-spacing:.04em}
+  .aper{padding:20px}
+  /* a 283px square for one letter is a whole screen of nothing on a phone */
+  .iris{max-width:150px}
+  .aper h3{font-size:27px}
+  footer{margin-top:54px;padding:34px 0 88px}
+}
+@media(max-width:420px){.wrap{padding:0 15px}.tickets{max-width:none}}
+
+/* ---------- skip what is not on screen ----------
+   This is what makes the inked borders, the stamps and the idle drift cost nothing until
+   you reach them. contain-intrinsic-size is mandatory or a skipped section collapses to
+   0px and the scrollbar jumps; `auto <len>` means the real size is remembered after the
+   first pass. NOT on #hero (the initial viewport) and NOT on #leak (its .pin is sticky
+   inside a 340vh pinwrap, and containment does not mix with sticky). */
+#system{content-visibility:auto;contain-intrinsic-size:auto 1900px}
+#model {content-visibility:auto;contain-intrinsic-size:auto 1700px}
+#who   {content-visibility:auto;contain-intrinsic-size:auto 800px}
+#tiers {content-visibility:auto;contain-intrinsic-size:auto 1500px}
+#guard {content-visibility:auto;contain-intrinsic-size:auto 2400px}
+#book  {content-visibility:auto;contain-intrinsic-size:auto 900px}
+footer {content-visibility:auto;contain-intrinsic-size:auto 320px}
+@media(max-width:760px){
+  /* the desktop guesses under-report every section on a phone by ~3,400px in total, so
+     until a section has painted once the document is short and a thumb-bar tap is
+     computed against the wrong height - it lands in the wrong place and the scrollbar
+     jumps. These are measured at 375. And on a phone .pinwrap is height:auto and .pin
+     is static, so #leak has no sticky and can be contained too. */
+  #leak  {content-visibility:auto;contain-intrinsic-size:auto 2900px}
+  #system{contain-intrinsic-size:auto 3000px}
+  #model {contain-intrinsic-size:auto 2400px}
+  #who   {contain-intrinsic-size:auto 1050px}
+  #tiers {contain-intrinsic-size:auto 2450px}
+  #guard {contain-intrinsic-size:auto 3350px}
+  #book  {contain-intrinsic-size:auto 1150px}
+  section[id]{scroll-margin-top:60px}
+}
+/* the four Framer effects, sized for a thumb */
+@media(max-width:760px){
+  .cr{margin-top:14px}
+  .cr .cap{font-size:8px;padding:6px 9px}
+  .spotband{gap:16px}
+  .spotband .sbh{font-size:21px}
+  .spotband .sbp{font-size:14.5px}
+  .spot{--sr:clamp(62px,22vw,96px);aspect-ratio:4/3}
+  .spot .hint{right:9px;top:9px;font-size:8px;letter-spacing:.14em}
+  .pform{max-width:none;margin-top:22px}
+  .psheet{padding:20px 17px 19px}
+  .pf-row input,.pf-row textarea{font-size:16px;padding:12px 12px}  /* 16px or iOS zooms the page */
+  .pdocket{padding:22px 18px}
+  .pdocket h4{font-size:25px}
+  .pdocket dl{grid-template-columns:1fr;gap:3px 0}
+  .pdocket dd{margin-bottom:7px}
+  .tk .peel{width:66px;height:66px}
+  .tklim li{font-size:13px}
+  .nog{margin-top:26px;padding-top:24px}
+  .nog h3{font-size:20px}
+  .nog li{font-size:13.5px}
+}
+
+/* thumb bar: the top nav links are hidden under 1060px, so these stand in for them */
+#tabs{position:fixed;left:var(--rod);right:0;bottom:0;z-index:66;display:none;
+  background:var(--paper);border-top:1px solid rgba(61,61,54,.2);
+  box-shadow:0 -6px 20px rgba(61,61,54,.1);padding-bottom:env(safe-area-inset-bottom,0)}
+#tabs ul{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:0}
+#tabs a{display:grid;place-items:center;gap:5px;padding:10px 2px 11px;text-decoration:none;
+  font:600 8.5px/1 var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--mute);
+  border-right:1px solid rgba(61,61,54,.12);-webkit-tap-highlight-color:transparent}
+#tabs li:last-child a{border-right:0}
+#tabs a.on{color:var(--seal)}
+#tabs a svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1060px){#tabs{display:block}}
 
 @media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
-  *{animation-duration:.01ms!important;animation-iteration-count:1!important}
-  .amb .blob{display:none}
-  .asm>.w,.av{opacity:1!important;transform:none!important}
-  #splash{display:none}
-}
-@media(max-width:620px){
-  .wrap{padding:0 16px}
-  .pad,.pad.l{padding:20px 18px}
-  .tr{padding:24px 20px}
 }
 </style>
 </head>
-<body class="lock">
+<body>
 
-<!-- ========== 1 · THE LOGO, ALONE, FIRST ========== -->
-<div id="splash" role="presentation">
-  <div class="sg"></div>
-  <div class="mk">
-    <div class="wm">WEBBER</div>
-    <div class="ln"></div>
-    <div class="tg">The part that does the selling</div>
+<!-- the hand-inked edge filters: every stroke on this page runs through one of these -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="inkH" x="-25%" y="-25%" width="150%" height="150%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="4" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div id="splash"><div class="spl">
+  <svg viewBox="0 0 160 160" aria-hidden="true">
+    <path class="ens" d="M119 36a62 62 0 10 14 46"/>
+  </svg>
+  <b>WEBBER</b><span>Commission Engine</span>
+</div></div>
+
+<div class="rod" aria-hidden="true">
+  <div class="cap t"></div><div class="grainy"></div><div class="prog" id="rodProg"></div><div class="cap b"></div>
+</div>
+<div class="grain"></div><div class="vign"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<nav id="nav">
+  <div class="nb">WEBBER<i>.</i></div>
+  <div class="nl">
+    <a href="#leak">The leak</a><a href="#system">The system</a><a href="#model">Your numbers</a>
+    <a href="#tiers">Pricing</a><a href="#guard">Guarantees</a>
   </div>
-  <div class="sk">Tap or scroll to continue</div>
+  <div id="navAuth" style="display:flex;gap:12px;align-items:center;margin-left:auto"></div>
+</nav>
+
+<div class="page">
+<main>
+
+<section id="hero"><div class="wrap"><div class="hg">
+
+  <div class="vcol rv">
+    <div class="jp">一期一会</div>
+    <div class="en">One meeting · one chance</div>
+    <div class="seal">刻</div>
+  </div>
+
+  <div class="art rv d1" id="art">
+    <svg class="main" viewBox="0 0 560 420" aria-hidden="true">
+      <!-- the enso: a brush circle, drawn, never closed -->
+      <g class="enswrap"><path class="ens drw" style="--L:1180;--T:2.1s" d="M404 96a176 176 0 10 42 156"/></g>
+      <!-- ink wash on the floor -->
+      <ellipse class="carwash" cx="274" cy="273" rx="152" ry="11" transform="translate(274,228) scale(1.18) translate(-274,-228)"/>
+      <!-- the car, inked line by line: long bonnet, raked screen, fastback, kicked tail -->
+      <g class="carln" transform="translate(274,228) scale(1.18) translate(-274,-228)">
+        <path class="drw" style="--L:820;--T:1.6s;--D:.35s"
+          d="M146 262C140.9 241.6 146 235.4 161.3 228.8L214 221.2L253.1 194C258.2 190.6 263.3 188.9 270.1 188.9L305.8 188.9C312.6 188.9 317.7 191.5 322 195.8L355.1 221.2L385.7 225.5C396.8 227.2 402.7 234.8 402.7 245L402.7 262"/>
+        <path class="drw" style="--L:120;--T:.7s;--D:1.15s" d="M161.3 262C161.3 234.8 212.3 234.8 212.3 262"/>
+        <path class="drw" style="--L:120;--T:.7s;--D:1.2s"  d="M336.4 262C336.4 234.8 387.4 234.8 387.4 262"/>
+        <path class="drw" style="--L:200;--T:.8s;--D:1.1s"  d="M212.3 262H336.4M146 262h15.3M387.4 262h15.3"/>
+        <path class="drw" style="--L:340;--T:1.1s;--D:.85s"
+          d="M244.6 221.2L261.6 197.4C265 193.2 269.3 191.5 274.4 191.5L304.1 191.5C310.1 191.5 314.3 194 317.7 198.3L331.3 221.2Z"/>
+        <path class="drw" style="--L:60;--T:.6s;--D:1.25s"  d="M288.8 192.3L290.5 221.2"/>
+        <path class="drw" style="--L:80;--T:.7s;--D:1.3s"   d="M319.4 222.9L322.8 258.6"/>
+        <path class="drw" style="--L:40;--T:.5s;--D:1.4s"   d="M299 229.7L309.2 228.9"/>
+        <path class="drw" style="--L:60;--T:.5s;--D:1.35s"  d="M149.4 239.9L163 237.4M144.3 248.4L147.7 256.9"/>
+        <path class="drw" style="--L:40;--T:.5s;--D:1.45s"  d="M404.4 256.9L412.9 256"/>
+        <circle class="drw" style="--L:170;--T:.9s;--D:1.15s" cx="186.8" cy="262" r="25.5"/>
+        <circle class="drw" style="--L:170;--T:.9s;--D:1.25s" cx="361.9" cy="262" r="25.5"/>
+        <circle class="drw" style="--L:76;--T:.6s;--D:1.5s"   cx="186.8" cy="262" r="11"/>
+        <circle class="drw" style="--L:76;--T:.6s;--D:1.55s"  cx="361.9" cy="262" r="11"/>
+      </g>
+      <!-- ink specks drifting up, like dust in a workshop light -->
+      <circle class="spk" style="--sd:0s"   cx="470" cy="300" r="3"/>
+      <circle class="spk" style="--sd:.7s"  cx="498" cy="272" r="2"/>
+      <circle class="spk" style="--sd:1.3s" cx="446" cy="322" r="2.4"/>
+      <circle class="spk" style="--sd:1.9s" cx="76"  cy="302" r="2.6"/>
+      <circle class="spk" style="--sd:2.3s" cx="52"  cy="268" r="2"/>
+    </svg>
+    <div class="tagp p1">Spec'd by the buyer<b>$214,300</b></div>
+    <div class="tagp p2">Change order, approved<b>+$4,250</b></div>
+    <div class="tagp p3">Build log<b>Week 31 of 58</b></div>
+  </div>
+
+  <div>
+    <div class="eyebrow rv">For shops building six-figure cars</div>
+    <h1 class="wsplit" id="h1" data-rd="picture" data-th="So he orders less of it.">Your buyer can't picture the car. So he orders less of it.</h1>
+    <p class="lede rv d2" style="margin-top:26px">You are selling a $200,000 machine off a phone call and a mood board. Webber builds the spec builder your buyer configures himself, and the application that keeps the dreamers off your phone.</p>
+    <div class="hb rv d3">
+      <a class="btn pri" href="#model"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 48"><rect x="1" y="1" width="198" height="46"/></svg>Run it on your numbers</a>
+      <a class="btn" href="#system"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 48"><rect x="1" y="1" width="198" height="46"/></svg><span class="dot"></span>See the system</a>
+    </div>
+  </div>
 </div>
+<div class="wrap"><div class="hstats rv d4">
+  <div class="hstat"><b class="cnt" data-to="18000" data-pre="$">$0</b><span>Options he couldn't picture</span></div>
+  <div class="hstat"><b class="cnt" data-to="8000" data-pre="$">$0</b><span>Changes you never billed</span></div>
+  <div class="hstat"><b class="cnt" data-to="24000" data-pre="$">$0</b><span>Commission never earned</span></div>
+  <div class="hstat"><b class="cnt" data-to="21">0</b><span>Days to live</span></div>
+</div></div>
+</section>
 
-<div class="amb" aria-hidden="true">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-  <div class="grid" id="pgrid"></div><div class="noise"></div><div class="vig"></div>
-</div>
+<!-- =============== THE LEAK: unrolled sideways, like a handscroll =============== -->
+<section id="leak">
+  <div class="wrap pad" style="padding-bottom:0">
+    <div class="sechead">
+      <div class="eyebrow rv">01 — Where it goes</div>
+      <h2 class="rv d1">Four places money leaves the shop <span class="th">on every single car.</span></h2>
+      <p class="lede rv d2">None of this is a sales problem. It is all already happening in your bays — it just is not being captured.</p>
+    </div>
+  </div>
 
-<div class="shell">
+  <div id="scrollSec"><div class="pinwrap"><div class="pin">
+    <div class="track" id="track">
+      <article class="leaf"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="no">01</div><span class="tn">Unbilled</span>
+        <div class="fig cnt" data-to="8000" data-pre="$">$0</div>
+        <h3>The change you did and never charged for</h3>
+        <p>“While you're in there, can you do the dash as well.” You say yes, you do the work, and you either forget to bill it or bill it later into an argument. In comparable custom trades change orders run 8–14% of contract value.</p>
+      </article>
+      <article class="leaf"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="no">02</div><span class="tn">Unsold</span>
+        <div class="fig cnt" data-to="18000" data-pre="$">$0</div>
+        <h3>The option he couldn't see</h3>
+        <p>Describe a stance change down the phone and your buyer says keep it standard — the downside of a choice he can't picture feels bigger than the upside. Show it to him and he specifies it. Audi's configurator pilot moved option take 9%.</p>
+      </article>
+      <article class="leaf"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="no">03</div><span class="tn">Unclaimed</span>
+        <div class="fig">20 years</div>
+        <h3>Everything that one car needs next</h3>
+        <p>88% of classic owners keep a single car, and they go back to shops they trust rather than shopping around. The repeat money is not a second build. It is two decades of service on the first.</p>
+      </article>
+      <article class="leaf"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="no">04</div><span class="tn">Unearned</span>
+        <div class="fig cnt" data-to="24000" data-pre="$">$0</div>
+        <h3>The commission the day he sells</h3>
+        <p>Eventually that car sells, somewhere else, and the shop that built it earns nothing. You hold the photos, the spec, the receipts and the hours — nobody on earth can sell that car more credibly than you.</p>
+      </article>
+      <article class="leaf"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="no">05</div><span class="tn">Uncounted</span>
+        <div class="fig cnt" data-to="34000" data-pre="$">$0</div>
+        <h3>The hours the tyre-kickers take</h3>
+        <p>One industry analysis puts tyre-kicker enquiries at roughly 780 hours a year — twenty working weeks — on leads that never convert. At the $132/hr independent shops bill in 2026, that is the number on the left.</p>
+      </article>
+    </div>
+    <div class="scrollhint"><i></i>Keep scrolling — the scroll unrolls</div>
+  </div></div>
 
-<header class="nav"><div class="wrap in">
-  <a class="bm" href="#hero" aria-label="Webber — home">WEBBER</a>
-  <nav>
-    <a class="hid" href="#mech">The system</a>
-    <a class="hid" href="#price">Pricing</a>
-    <a href="systems/">Live demos</a>
-    <a href="offer.html">Proposal</a>
-  </nav>
-</div></header>
+  <!-- phones get the same five, stacked -->
+  <div class="wrap stack" id="leakStack"></div>
+  </div>
 
-<!-- ========== HERO ========== -->
-<section id="hero"><div class="wrap">
-  <div class="hgrid">
-    <div>
-      <div class="lbl e av">For shops that build six-figure cars</div>
-      <h1 class="asm" data-split>You are not buying a website.</h1>
-      <p class="lede av">You are buying the part that does the selling: a system that keeps the dreamers
-        off your phone, lets a buyer configure and see his car before he commits, and shows him the
-        build happening while he waits. The three-dimensional work is how it is delivered.
-        <strong>It is not the thing you are paying for.</strong></p>
-      <div class="hmeta av">
-        <span class="pill"><span class="dotg"></span> Live in <b>21</b> days, or you take 10% off per week</span>
-        <span class="pill">From <b>$6,500</b></span>
+  <div class="wrap" style="padding-bottom:110px;padding-top:30px">
+    <div class="tiles g2">
+      <div class="plate rv" style="--rot:-.7deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="stamp">直</div>
+        <p class="quote">“Change orders that get processed make money. Change orders that get argued about lose money.”</p>
+        <p class="small">What fixes it is not more discipline from a man already holding a welder. It is a two-minute path: a priced change order raised from a phone on the shop floor — what is being added, what it costs, what it does to the date — and one tap for your buyer to approve it.</p>
       </div>
-      <div class="cta av" style="margin-top:28px">
-        <a class="btn pri" href="#start">Start a commission engine</a>
-        <a class="btn" href="systems/">Open the live demos →</a>
+      <div class="plate rv d1" style="--rot:.6deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+        <div class="stamp">時</div>
+        <h3>And the one nobody counts</h3>
+        <p style="margin-bottom:16px">In a shop your size the owner is also the lead fabricator, so every “just give me a rough number” call is an hour off a car.</p>
+        <div class="bar"><span style="color:var(--mute);font-size:12.5px">At $132/hr billable</span><div class="tr"><i data-w="100"></i></div><span class="vv cnt" data-to="34000" data-pre="$">$0</span></div>
+        <p class="small" style="margin:0">Independent restoration shops bill around $132/hr in 2026; specialists $160–$260.</p>
       </div>
     </div>
+  </div>
 
+  <div class="wrap" style="margin-top:54px">
+    <div class="spotband rv">
+      <div>
+        <span class="tn">The whole problem, in one picture</span>
+        <h3 class="sbh">Say it down the phone and he keeps it standard.</h3>
+        <p class="sbp">He is not being careful with his money. He is being careful with a car he cannot picture. Move the light across it and watch the same conversation change.</p>
+      </div>
+      <div class="spot" id="spot"><svg class="lo" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#f7f4de"/><path d="M40 118 L55 92 Q69 78 97 76 L187 76 Q217 78 233 94 L253 118" fill="none" stroke="#3c3c35" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 118 h244" stroke="#3c3c35" stroke-width="2.2"/><path d="M78 92 L186 92" stroke="#3c3c35" stroke-width="1" opacity=".4"/><circle cx="86" cy="120" r="16" fill="none" stroke="#3c3c35" stroke-width="2.4"/><circle cx="86" cy="120" r="6" fill="#3c3c35" opacity=".3"/><circle cx="214" cy="120" r="16" fill="none" stroke="#3c3c35" stroke-width="2.4"/><circle cx="214" cy="120" r="6" fill="#3c3c35" opacity=".3"/><text x="18" y="166" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" letter-spacing="1.8" fill="#6b6b60">AS YOU DESCRIBED IT DOWN THE PHONE</text></svg><svg class="hi" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#f7f4de"/><path d="M40 118 L55 92 Q69 78 97 76 L187 76 Q217 78 233 94 L253 118" fill="#822222" stroke="#4e1313" stroke-width="2.2" stroke-linejoin="round"/><path d="M34 118 h244" stroke="#4e1313" stroke-width="2.2"/><path d="M78 92 L186 92" stroke="rgba(255,255,255,.45)" stroke-width="1" opacity=".4"/><path d="M55 92 Q69 78 97 76 L140 76 L140 92 Z" fill="rgba(255,255,255,.14)"/><circle cx="86" cy="120" r="16" fill="#2e2e28"/><circle cx="214" cy="120" r="16" fill="#2e2e28"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(0 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(60 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(120 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(180 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(240 86 120)"/><line x1="86" y1="120" x2="99" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(300 86 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(0 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(60 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(120 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(180 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(240 214 120)"/><line x1="214" y1="120" x2="227" y2="120" stroke="#fcfbe3" stroke-width="1.6" transform="rotate(300 214 120)"/><circle cx="86" cy="120" r="7" fill="none" stroke="#c9a227" stroke-width="2"/><circle cx="214" cy="120" r="7" fill="none" stroke="#c9a227" stroke-width="2"/><text x="18" y="166" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" letter-spacing="1.8" fill="#822222">AS HE SEES IT &#183; FORGED 18&#8243; &#183; &#8722;40MM &#183; +$6,400</text></svg><div class="ring"></div><div class="hint">Move the light across the car</div></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- =============== THE SYSTEM =============== -->
+<section class="pad" id="system" style="background:var(--paper3)"><div class="wrap">
+  <div class="sechead">
+    <div class="eyebrow rv">02 — What gets built</div>
+    <h2 class="rv d1">One system, six parts. <span class="th">Nobody is assembling all of them for a shop doing three to six cars a year.</span></h2>
+    <p class="lede rv d2">Agencies sell websites. Software companies sell portals. Configurator vendors sell seats. The 3D is how it gets delivered, not what you are buying.</p>
+  </div>
+  <div class="tiles g3">
+    <div class="plate rv" style="--rot:-1deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">見</div><span class="tn">Closes the imagination gap</span>
+      <h3>Build configurator</h3>
+      <p>Your buyer picks the platform, stance, wheels, drivetrain tier and interior in real time, and you receive a spec sheet with a budget band attached. Renderings and project planning alone cost $10k–$30k in this trade.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><ellipse cx="124" cy="128" rx="78" ry="8" fill="#3c3c35" opacity=".1"/><path d="M54 118 L70 94 Q82 82 106 80 L146 80 Q170 82 184 96 L198 118" fill="none" stroke="#3c3c35" stroke-width="2.2" stroke-linejoin="round"/><path d="M48 118 h156" stroke="#3c3c35" stroke-width="2.2"/><path d="M80 94 L146 94" stroke="#3c3c35" stroke-width="1" opacity=".35"/><circle cx="78" cy="120" r="12.5" fill="none" stroke="#822222" stroke-width="2.6"/><circle cx="176" cy="120" r="12.5" fill="none" stroke="#822222" stroke-width="2.6"/><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="8.5" fill="#6b6b60"><rect x="214" y="28" width="90" height="20" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="221" y="41">Stance &#8722;40mm</text><rect x="214" y="54" width="90" height="20" fill="#822222"/><text x="221" y="67" fill="#fcfbe3">Forged 18&#8243; &#183; +$6,400</text><rect x="214" y="80" width="90" height="20" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="221" y="93">Interior oxblood</text></g><g font-family="ui-sans-serif,system-ui,sans-serif"><text x="214" y="124" font-size="7" letter-spacing="1.5" fill="#6b6b60">BUDGET BAND</text><text x="214" y="146" font-size="18" font-weight="700" fill="#3c3c35">$186&#8211;214k</text></g></svg><div class="cap">He builds the spec. You receive it priced.</div><div class="cre"></div><div class="shine"></div></div></div>
+    <div class="plate rv d1" style="--rot:.8deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">門</div><span class="tn">Keeps the dreamers off your phone</span>
+      <h3>Commission application</h3>
+      <p>Not “contact us”. A qualifier: budget band, timeline, donor car owned or not, shipping. Qualified enquiries reach your calendar. Everyone else gets an honest “what a build actually costs” PDF.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="8" fill="#6b6b60"><text x="26" y="34" font-size="7" letter-spacing="1.6" fill="#822222">COMMISSION APPLICATION</text><rect x="26" y="44" width="150" height="17" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="32" y="56">Donor car owned &#183; Yes</text><rect x="26" y="66" width="150" height="17" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="32" y="78">Budget band &#183; $150&#8211;250k</text><rect x="26" y="88" width="150" height="17" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="32" y="100">Wanted by &#183; Q3 next year</text><rect x="26" y="110" width="150" height="17" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".16"/><text x="32" y="122">Shipping &#183; Collecting myself</text></g><g transform="rotate(-9 246 86)"><rect x="196" y="58" width="100" height="56" fill="none" stroke="#822222" stroke-width="2.4"/><text x="246" y="84" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" font-weight="700" fill="#822222" text-anchor="middle" letter-spacing="1">QUALIFIED</text><text x="246" y="100" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" fill="#822222" text-anchor="middle" letter-spacing="1.4">TO YOUR CALENDAR</text></g><text x="26" y="150" font-family="ui-sans-serif,system-ui,sans-serif" font-size="8" fill="#6b6b60">Everyone else gets the honest cost PDF.</text></svg><div class="cap">The 40 that waste your week never reach you</div><div class="cre"></div><div class="shine"></div></div></div>
+    <div class="plate rv d2" style="--rot:-.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">銭</div><span class="tn">Build this first</span>
+      <h3>Change-order engine</h3>
+      <p>Raise a priced, documented change from a phone in the workshop. Render, price, date impact, one-tap approval, logged against the build and onto the final invoice automatically. The one part that puts money in this quarter, not next year.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><rect x="86" y="20" width="148" height="150" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".2"/><g font-family="ui-sans-serif,system-ui,sans-serif"><text x="100" y="40" font-size="7" letter-spacing="1.6" fill="#822222">CHANGE ORDER 014</text><text x="100" y="60" font-size="12.5" font-weight="700" fill="#3c3c35">Dash retrim, oxblood</text><line x1="100" y1="70" x2="220" y2="70" stroke="#3c3c35" stroke-opacity=".2"/><text x="100" y="86" font-size="8" fill="#6b6b60">Parts and hide</text><text x="220" y="86" font-size="8" fill="#3c3c35" text-anchor="end">$1,420</text><text x="100" y="101" font-size="8" fill="#6b6b60">Trim labour 11h</text><text x="220" y="101" font-size="8" fill="#3c3c35" text-anchor="end">$980</text><line x1="100" y1="110" x2="220" y2="110" stroke="#3c3c35" stroke-opacity=".2"/><text x="100" y="126" font-size="8" fill="#6b6b60">Added to contract</text><text x="220" y="127" font-size="13" font-weight="700" fill="#822222" text-anchor="end">+$2,400</text><text x="100" y="141" font-size="8" fill="#6b6b60">Handover moves</text><text x="220" y="141" font-size="8" fill="#3c3c35" text-anchor="end">+3 days</text><rect x="100" y="150" width="120" height="15" fill="#822222"/><text x="160" y="160.5" font-size="7.5" letter-spacing="1.6" fill="#fcfbe3" text-anchor="middle">OWNER APPROVED 11:04</text></g></svg><div class="cap">Raised in the bay. Approved before lunch.</div><div class="cre"></div><div class="shine"></div></div></div>
+    <div class="plate rv" style="--rot:.7deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">巻</div><span class="tn">Kills “where's my car?”</span>
+      <h3>Build-log client portal</h3>
+      <p>A gated page per project: photo timeline, milestone tracker, documents, next-step look-ahead. It closes new commissions on the sales call and stops the interruptions in the same build.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><line x1="44" y1="30" x2="44" y2="162" stroke="#3c3c35" stroke-opacity=".22"/><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="8" fill="#6b6b60"><circle cx="44" cy="44" r="5" fill="#822222"/><text x="58" y="47">Shell blasted &#183; wk 4</text><circle cx="44" cy="80" r="5" fill="#822222"/><text x="58" y="83">Engine in &#183; wk 19</text><circle cx="44" cy="116" r="5" fill="#822222"/><text x="58" y="119">Paint booth &#183; wk 31</text><circle cx="44" cy="152" r="5" fill="none" stroke="#3c3c35" stroke-opacity=".35"/><text x="58" y="155" fill="#a09d8e">Trim &#183; wk 40</text></g><g><rect x="186" y="30" width="52" height="38" fill="#e9e5c9" stroke="#3c3c35" stroke-opacity=".16"/><rect x="244" y="30" width="52" height="38" fill="#ded9ba" stroke="#3c3c35" stroke-opacity=".16"/><rect x="186" y="74" width="52" height="38" fill="#d6d1b0" stroke="#3c3c35" stroke-opacity=".16"/><rect x="244" y="74" width="52" height="38" fill="#e9e5c9" stroke="#3c3c35" stroke-opacity=".16"/><path d="M190 60 l12-11 9 8 11-13 12 16 z" fill="#3c3c35" opacity=".28"/><path d="M248 60 l11-10 10 9 10-12 11 13 z" fill="#3c3c35" opacity=".22"/></g><g font-family="ui-sans-serif,system-ui,sans-serif"><text x="186" y="134" font-size="7" letter-spacing="1.5" fill="#6b6b60">HIS CAR, THIS WEEK</text><text x="186" y="154" font-size="16" font-weight="700" fill="#3c3c35">Week 31 of 58</text></g></svg><div class="cap">He stops ringing. He starts showing people.</div><div class="cre"></div><div class="shine"></div></div></div>
+    <div class="plate rv d1" style="--rot:-.8deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">証</div><span class="tn">Provenance</span>
+      <h3>The handover file</h3>
+      <p>The build log exported as a permanent record — specification, parts, hours, photographic sequence. Collectors are coached to demand exactly this, and a documented build sells for more when it moves on.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><g transform="rotate(-5 150 100)"><rect x="60" y="30" width="118" height="142" fill="#eeead0" stroke="#3c3c35" stroke-opacity=".14"/></g><g transform="rotate(-2 150 100)"><rect x="70" y="26" width="118" height="142" fill="#f3efd8" stroke="#3c3c35" stroke-opacity=".14"/></g><rect x="80" y="22" width="118" height="142" fill="#fffdf0" stroke="#3c3c35" stroke-opacity=".22"/><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" fill="#6b6b60"><text x="92" y="42" font-size="7" letter-spacing="1.5" fill="#822222">HANDOVER RECORD</text><text x="92" y="62">01 &#183; Specification as built</text><text x="92" y="78">02 &#183; Parts and suppliers</text><text x="92" y="94">03 &#183; Hours by trade</text><text x="92" y="110">04 &#183; 1,840 photographs</text><text x="92" y="126">05 &#183; Dyno and road sheets</text><line x1="92" y1="136" x2="186" y2="136" stroke="#3c3c35" stroke-opacity=".2"/><text x="92" y="151" font-size="8" fill="#3c3c35">Signed over at handover</text></g><g transform="rotate(-11 240 118)"><circle cx="240" cy="118" r="26" fill="none" stroke="#822222" stroke-width="2"/><text x="240" y="123" font-size="17" fill="#822222" text-anchor="middle" font-family="serif">&#35388;</text></g></svg><div class="cap">The provenance a collector is told to demand</div><div class="cre"></div><div class="shine"></div></div></div>
+    <div class="plate rv d2" style="--rot:.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">速</div><span class="tn">Written into the contract</span>
+      <h3>Mobile performance</h3>
+      <p>Three.js is about half a megabyte before a single car is added, and most 3D sites fail every Core Web Vitals metric because the canvas blocks the page. That is a build decision, not a property of 3D. See guarantee 02.</p>
+      <div class="cr rv"><svg class="dw" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f7f4de"/><circle cx="92" cy="96" r="44" fill="none" stroke="#3c3c35" stroke-opacity=".14" stroke-width="9"/><circle cx="92" cy="96" r="44" fill="none" stroke="#822222" stroke-width="9" stroke-linecap="round" stroke-dasharray="268 276" transform="rotate(-90 92 96)"/><text x="92" y="105" font-family="ui-sans-serif,system-ui,sans-serif" font-size="30" font-weight="700" fill="#3c3c35" text-anchor="middle">97</text><text x="92" y="158" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7" letter-spacing="1.5" fill="#6b6b60" text-anchor="middle">LIGHTHOUSE &#183; MOBILE</text><g font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" fill="#6b6b60"><text x="168" y="48">LCP</text><rect x="200" y="41" width="96" height="7" fill="#3c3c35" opacity=".12"/><rect x="200" y="41" width="78" height="7" fill="#822222"/><text x="300" y="48" text-anchor="end" fill="#3c3c35">1.4s</text><text x="168" y="76">INP</text><rect x="200" y="69" width="96" height="7" fill="#3c3c35" opacity=".12"/><rect x="200" y="69" width="86" height="7" fill="#822222"/><text x="300" y="76" text-anchor="end" fill="#3c3c35">92ms</text><text x="168" y="104">CLS</text><rect x="200" y="97" width="96" height="7" fill="#3c3c35" opacity=".12"/><rect x="200" y="97" width="90" height="7" fill="#822222"/><text x="300" y="104" text-anchor="end" fill="#3c3c35">0.01</text><text x="168" y="132">TBT</text><rect x="200" y="125" width="96" height="7" fill="#3c3c35" opacity=".12"/><rect x="200" y="125" width="72" height="7" fill="#822222"/><text x="300" y="132" text-anchor="end" fill="#3c3c35">60ms</text></g></svg><div class="cap">On a cheap phone, on shop wifi &#8212; or you don&#8217;t pay</div><div class="cre"></div><div class="shine"></div></div></div>
+  </div>
+</div></section>
+
+<!-- =============== YOUR NUMBERS =============== -->
+<section class="pad" id="model"><div class="wrap">
+  <div class="sechead">
+    <div class="eyebrow rv">03 — Your numbers, not mine</div>
+    <h2 class="rv d1">Change every input. <span class="th">Every default here is an assumption, not a finding.</span></h2>
+    <p class="lede rv d2">Recovered owner hours are shown separately and kept out of the cash total, because no owner turns saved hours one-for-one into billable work, and pretending otherwise would make the rest of it less worth trusting.</p>
+  </div>
+  <div class="sheet rv d1"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 1000 600"><rect x="1" y="1" width="998" height="598"/></svg>
+  <div class="cgrid">
     <div>
-      <div class="stage mag" id="stage" data-mag-r="400" data-mag-pull="5" data-idle=".5" data-idle-mode="breathe">
-        <div class="bl"></div><div class="pool"></div>
-        <!-- real HTML/SVG renders first; WebGL replaces it on intersection (rule 7) -->
-        <div class="fb" id="fb">
-          <svg viewBox="0 0 440 170" role="img" aria-label="Line drawing of a classic restomod coupe">
-            <g data-idle="1.1">
-              <path class="cl" d="M18 122h404"/>
-              <path class="cl" d="M44 122c-6-30 4-44 16-48 24-8 44-30 62-36 24-8 76-9 104 0 22 7 44 24 64 32 18 7 38 10 48 18 8 7 10 22 6 34"/>
-              <path class="cl" d="M118 44c22-7 68-8 96 0 16 5 32 16 44 23-44 6-140 6-180 2 12-9 26-20 40-25z"/>
-              <path class="cl" d="M196 41v28"/>
-              <path class="cl" d="M62 96h58M300 96h66"/>
-              <circle class="wh" cx="124" cy="122" r="25"/><circle class="wh" cx="124" cy="122" r="10"/>
-              <circle class="wh" cx="312" cy="122" r="25"/><circle class="wh" cx="312" cy="122" r="10"/>
-            </g>
-          </svg>
-          <div class="fbnote">Interactive render loads on wider screens</div>
+      <div class="frow">
+        <div class="fld"><label>Average build value <em>USD</em></label><input type="number" id="bv" value="200000" step="10000"></div>
+        <div class="fld"><label>Builds per year</label><input type="number" id="bpy" value="4" step="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Option-take uplift <em>% · Audi saw 9</em></label><input type="number" id="ot" value="9" step="1"></div>
+        <div class="fld"><label>Change orders <em>% of contract</em></label><input type="number" id="co" value="10" step="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Of those, absorbed now <em>%</em></label><input type="number" id="abs" value="40" step="5"></div>
+        <div class="fld"><label>Share you'd recover <em>%</em></label><input type="number" id="rec" value="60" step="5"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Service / storage <em>$ per month</em></label><input type="number" id="sm" value="400" step="25"></div>
+        <div class="fld"><label>Paying months per year</label><input type="number" id="smn" value="6" step="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Past clients on service</label><input type="number" id="sc" value="3" step="1"></div>
+        <div class="fld"><label>Consignment commission <em>%</em></label><input type="number" id="cc" value="12" step="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Cars sold through you / yr</label><input type="number" id="cs" value="1" step="1"></div>
+        <div class="fld"><label>Tyre-kicker hrs saved / wk</label><input type="number" id="tk" value="5" step="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fld"><label>Shop hourly rate <em>USD</em></label><input type="number" id="hr" value="132" step="1"></div>
+        <div class="fld"><label>Webber, build + 12 months</label><input type="number" id="fee" value="48500" step="500"></div>
+      </div>
+    </div>
+    <div>
+      <div class="out">
+        <div class="eyebrow" style="margin-bottom:12px">Annual gain, by mechanism</div>
+        <div class="orow"><span class="k">Option take at spec time</span><span class="v" id="r1">—</span></div>
+        <div class="orow"><span class="k">Change orders recovered</span><span class="v" id="r2">—</span></div>
+        <div class="orow"><span class="k">Service &amp; storage captured</span><span class="v" id="r3">—</span></div>
+        <div class="orow"><span class="k">Consignment commission</span><span class="v" id="r4">—</span></div>
+        <div class="orow"><span class="k">Owner hours recovered <em style="font-style:normal;color:var(--dim)">(capacity, not cash)</em></span><span class="v" id="r5">—</span></div>
+        <div class="tot">
+          <div style="font:600 9.5px/1 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--mute)">Cash gain per year</div>
+          <div class="big" id="cash">—</div>
+          <div class="small" style="margin-top:4px">Excluding recovered hours</div>
         </div>
-        <div class="r3d" id="r3d" data-r3d data-model="chevrolet-malibu-65.glb"
-             data-color="#8d2f22" data-finish="metallic" data-az="-0.72" data-dist="10.9"></div>
-        <div class="hint" id="hint">Drag to turn · pick a colour below</div>
+        <div class="roi">Against a fee of <b id="feeout">—</b> that is <b id="roiv">—</b> in year one.<br>Per car, the shop gains <b id="percar">—</b>.</div>
       </div>
-      <div class="swatches" id="sw">
-        <button class="sw on" data-c="#8d2f22" style="background:#8d2f22" aria-label="Oxblood" title="Oxblood"></button>
-        <button class="sw" data-c="#14233c" style="background:#14233c" aria-label="Midnight" title="Midnight"></button>
-        <button class="sw" data-c="#1d4034" style="background:#1d4034" aria-label="British racing green" title="British racing green"></button>
-        <button class="sw" data-c="#b8842a" style="background:#b8842a" aria-label="Bronze" title="Bronze"></button>
-        <button class="sw" data-c="#cfd3d6" style="background:#cfd3d6" aria-label="Silver" title="Silver"></button>
-        <button class="sw" data-c="#141619" style="background:#141619" aria-label="Graphite" title="Graphite"></button>
+      <div class="flag" style="margin-top:20px">
+        <p style="margin:0;font-size:13.5px;color:var(--mute)"><b style="color:var(--warn)">Set the option-take figure to zero.</b> It is the number you are most likely to dispute, because it comes from Audi and not from your trade. On the defaults the remaining three mechanisms still just cover the fee — at about 1.0×. Worth saying out loud: the case gets strong when the configurator works, and you should know which part is load-bearing before you spend anything.</p>
       </div>
-      <p class="note" style="text-align:center;margin-top:13px">A stand-in platform from our own library.
-        Your client's build gets his own.</p>
+    </div>
+  </div></div>
+  <p class="small rv" style="margin-top:26px;max-width:94ch">Every statistic behind these defaults comes from outside the restomod trade — construction change orders, Audi's new-car configurator, CPQ studies in industrial manufacturing, a Wharton referral study in retail banking. They are evidence that a mechanism exists, not a forecast of your result. The absorbed-change share and the recovery rate are estimates, not findings. No figure here is a measured result from any client.</p>
+</div></section>
+
+<!-- =============== PRICING: torn receipts =============== -->
+<section class="pad" id="who"><div class="wrap">
+  <div class="sechead">
+    <div class="eyebrow rv">04 — Who you are actually hiring</div>
+    <h2 class="rv d1">One person. <span class="th">That is the whole pitch and the whole risk, so here it is in writing.</span></h2>
+  </div>
+
+  <div class="aper rv d1">
+    <svg class="fr" preserveAspectRatio="none" viewBox="0 0 1000 400"><rect x="1" y="1" width="998" height="398"/></svg>
+    <div class="iris">
+      <div class="iriswin">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path class="ring" d="M152 44a74 74 0 10 18 62"/>
+          <text class="mono" x="100" y="122">W</text>
+        </svg>
+      </div>
+      <svg class="blades" viewBox="0 0 200 200" aria-hidden="true"><line x1="100" y1="100" x2="250.0" y2="100.0"/><line x1="100" y1="100" x2="175.0" y2="229.9"/><line x1="100" y1="100" x2="25.0" y2="229.9"/><line x1="100" y1="100" x2="-50.0" y2="100.0"/><line x1="100" y1="100" x2="25.0" y2="-29.9"/><line x1="100" y1="100" x2="175.0" y2="-29.9"/></svg>
+    </div>
+    <div>
+      <span class="role">Webber — one-man studio</span>
+      <h3>Ezra</h3>
+      <div class="city">Builds the thing he sells you · remote, works your hours for the handover call</div>
+      <p style="color:var(--mute);font-weight:300;font-size:15px">You deal with me from the first call to the handover, because there is nobody to hand you to. No account manager, no offshore build team, no “our developer will be in touch”. The person who takes the brief is the person writing the configurator.</p>
+      <p style="color:var(--mute);font-weight:300;font-size:15px;margin-bottom:0">The honest cost of that: <b style="color:var(--ink);font-weight:600">I take two builds at a time.</b> That is the real constraint behind the dates in guarantee 01 — not a sales line. If both slots are full when you call, I will tell you the next date I can start rather than take your deposit and queue you.</p>
+      <div class="slinks" id="slinks"></div>
     </div>
   </div>
 </div></section>
-
-<!-- ========== THE COST OF THE PHONE ========== -->
-<section id="cost"><div class="wrap">
-  <div class="lbl e av">What the phone is costing you</div>
-  <h2 class="asm ser" data-split>Twenty full working weeks, answering people who were never going to buy.</h2>
-  <p class="lede av" style="margin-top:22px">You already know which calls those are. You take them anyway,
-    because the one in thirty is real and you cannot tell which one until you have spent the hour.
-    <strong>That hour has a rate, and you are paying it.</strong></p>
-
-  <div class="stats">
-    <div class="st glass mag av"><span class="v grad" data-count="780">780</span>
-      <span class="k">Hours a year lost to tyre-kicker leads — about twenty full working weeks.</span></div>
-    <div class="st glass mag av"><span class="v grad"><sup>$</sup><span data-count="132">132</span></span>
-      <span class="k">Average shop rate for independent restoration work, per hour.</span></div>
-    <div class="st glass mag av"><span class="v grad"><sup>$</sup><span data-count="34000" data-fmt="k">34,000</span></span>
-      <span class="k">Recovered from just five hours a week back — $660 a week of capacity.</span></div>
-    <div class="st glass mag av"><span class="v grad"><span data-count="9">9</span><sup>%</sup></span>
-      <span class="k">More options selected per vehicle when the buyer configures it himself.</span></div>
+<section class="pad" id="tiers" style="background:var(--paper3)"><div class="wrap">
+  <div class="sechead" style="text-align:center;margin-left:auto;margin-right:auto">
+    <div class="eyebrow rv" style="justify-content:center">05 — Pricing</div>
+    <h2 class="rv d1">Three tiers. <span class="th">Most shops land in the middle.</span></h2>
   </div>
-  <p class="note av" style="margin-top:20px">Shop-rate and lost-hour figures from the Webber offer
-    architecture; the 9% option-take and 66% engagement lift are Audi's own measured results on
-    self-configuration. Every number here is a model, not a promise.</p>
-</div></section>
-
-<!-- ========== THREE MECHANISMS ========== -->
-<section id="mech"><div class="wrap">
-  <div class="lbl e av">What it actually does</div>
-  <h2 class="asm ser" data-split>Three mechanisms, one system.</h2>
-
-  <div class="mech">
-    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
-      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round" data-idle="1.4">
-        <path d="M5 29h38M10 29l5-11h18l5 11"/><circle cx="16" cy="33" r="4.2"/><circle cx="32" cy="33" r="4.2"/>
-        <path d="M20 18v-5M28 18v-5" stroke="#ffb347"/></svg></div>
-      <div class="bd">
-        <div class="no">01</div>
-        <h3>The Build Configurator</h3>
-        <p>He picks the platform, then works through six option groups — drivetrain, stance, wheels,
-          finish, interior, modern comforts — watching the car change and an indicative band move with
-          it. He leaves with a branded specification sheet. You receive the full configuration, the
-          band and his contact details.</p>
-        <div class="out">Nine per cent more option take on a $200,000 commission is roughly
-          <b>$18,000</b> on a car you were already building.</div>
-      </div>
-    </div>
-
-    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
-      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round" data-idle="1.2">
-        <rect x="10" y="7" width="28" height="34" rx="3"/><path d="M17 17h14M17 24h14M17 31h8" stroke="#ffb347"/>
-        <circle cx="34" cy="34" r="7.5" fill="#0a0c10"/><path d="M30.6 34l2.4 2.4 4.4-4.6" stroke="#45d67a"/></svg></div>
-      <div class="bd">
-        <div class="no">02</div>
-        <h3>The Commission Application</h3>
-        <p>What replaces “Contact Us”. Six questions, then routing. A qualified buyer books your
-          calendar himself with his budget band already on the screen. Anyone under your minimum never
-          reaches the phone — he receives an honest price-anchor document and a note on where your
-          builds start.</p>
-        <div class="out">You are not blocking customers. <b>You are blocking the ones who were never
-          customers</b> — and sending them away better informed than they arrived.</div>
-      </div>
-    </div>
-
-    <div class="mc glass mag av" data-mag-r="340" data-mag-pull="7">
-      <div class="art"><svg viewBox="0 0 48 48" fill="none" stroke="#ff8a3d" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round" data-idle="1.1">
-        <rect x="6" y="10" width="36" height="28" rx="3.5"/><path d="M6 19h36"/>
-        <circle cx="16" cy="29" r="4.2" stroke="#ffb347"/><path d="M25 27h12M25 33h8" stroke="#ffb347"/></svg></div>
-      <div class="bd">
-        <div class="no">03</div>
-        <h3>The Build-Log Portal</h3>
-        <p>A private page per project: photographic timeline, milestone tracker, documents, and what
-          happens next. You drop the week's photographs in and type one line. He gets the digest.
-          Deliberately thin — this is not a shop management system, and the boundaries below say why.</p>
-        <div class="out"><b>The Friday afternoon call stops happening.</b></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="cta av" style="margin-top:34px">
-    <a class="btn" href="systems/">All nine components, as working demos →</a>
-  </div>
-</div></section>
-
-<!-- ========== PRICING ========== -->
-<section id="price"><div class="wrap">
-  <div class="lbl e av">Pricing</div>
-  <h2 class="asm ser" data-split>Three ways to buy it.</h2>
-
-  <div class="tiers">
-    <div class="tr glass mag av">
-      <h3>The Showroom</h3>
-      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="3500">3,500</span></div>
-      <div class="who">Shops not yet doing six-figure builds.</div>
+  <div class="tickets">
+    <div class="tk l rv"><div class="tkin">
+      <div class="tag"></div>
+      <div class="nm">The Showroom</div><div class="pr">$3,500</div>
+      <div class="wh">Smaller shops · founding places</div>
+      <hr class="tkrule">
       <ul>
-        <li>Five pages, built on build-log architecture rather than as a portfolio grid</li>
+        <li>5-page build-log architecture, not a portfolio grid</li>
         <li>One hero 3D scroll sequence</li>
-        <li>The Commission Application with full routing, plus the price-anchor document</li>
-        <li>Google Business Profile build-out and review automation</li>
-        <li>Core Web Vitals warranty with a Lighthouse report at handover</li>
-        <li>Three build pages seeded · thirty days of revisions</li>
-        <li><em>No configurator. That absence is the upgrade path.</em></li>
+        <li>Commission application + price-anchor PDF</li>
+        <li>Google Business Profile + review automation</li>
+        <li>Mobile performance guarantee + Lighthouse report</li>
+        <li>3 build pages seeded from your photos</li>
+        <li>30 days of post-launch revisions</li>
+        <li><b>No configurator</b> — deliberately. It is the upgrade path.</li>
       </ul>
-      <a class="btn" href="#start">Start here</a>
-    </div>
+      <button class="btn" data-auth="Showroom"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 46"><rect x="1" y="1" width="198" height="44"/></svg>Start here</button>
+      <div class="tklim"><div><b>What this tier does not do</b><ul><li>No configurator and no spec capture</li><li>No change-order engine &#8212; the one part that bills this quarter</li><li>No client portal, so &#8220;where&#8217;s my car?&#8221; still comes to your phone</li><li>3 build pages, and revisions stop at day 30</li></ul></div></div>
+    </div><button class="peel" aria-label="Lift the corner: what this tier does not do" aria-expanded="false"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg><span class="lbl">Lift</span></button></div>
 
-    <div class="tr glass mag pick av">
-      <span class="bg">Recommended</span>
-      <h3>The Commission Engine</h3>
-      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="6500">6,500</span></div>
-      <div class="who">A shop taking three to six cars a year at six figures each.</div>
+    <div class="tk m rv d1"><div class="tkin">
+      <div class="tag">Most shops</div>
+      <div class="nm">The Commission Engine</div><div class="pr">$6,500</div>
+      <div class="wh">60% to start · 40% on your approval at launch</div>
+      <hr class="tkrule">
       <ul>
-        <li>Everything in the Showroom</li>
-        <li><b>The Build Configurator</b> — one platform, up to six option categories, indicative banding</li>
-        <li>Specification capture, so every configuration arrives as a lead with a budget attached</li>
-        <li><b>The Build-Log Portal</b> — up to five active projects, weekly digest automation</li>
-        <li>The proposal generator, with configured renders</li>
-        <li>After-hours responder trained on your process, lead times and minimum build value</li>
-        <li>Eight build pages seeded · sixty days of revisions</li>
-        <li><b>First sixty days of the Build Log retainer included</b>, then $3,500/month unless cancelled</li>
+        <li>Everything in Showroom</li>
+        <li><b>Build configurator</b> — 1 platform, up to 6 option categories, variant counts capped in writing</li>
+        <li>Spec capture — every configuration emails you a qualified lead with a budget band</li>
+        <li><b>Change-order engine</b> — phone-first, three taps, one-tap approval from your buyer</li>
+        <li><b>Build-log client portal</b> — up to 5 active projects</li>
+        <li>Proposal generator with configured renders</li>
+        <li>After-hours responder trained on your process</li>
+        <li>8 build pages seeded · 60 days of revisions</li>
       </ul>
-      <a class="btn pri" href="#start">Start a commission engine</a>
-    </div>
+      <button class="btn pri" data-auth="Commission Engine"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 46"><rect x="1" y="1" width="198" height="44"/></svg>Book the screen share</button>
+      <div class="tklim"><div><b>What this tier does not do</b><ul><li>One vehicle platform, not three. A second is quoted separately</li><li>The portal caps at 5 active projects at a time</li><li>8 build pages migrated, not 20</li><li>Revisions stop at day 60. After that it is hourly, at a rate you see first</li></ul></div></div>
+    </div><button class="peel" aria-label="Lift the corner: what this tier does not do" aria-expanded="false"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg><span class="lbl">Lift</span></button></div>
 
-    <div class="tr glass mag av">
-      <h3>The Marque</h3>
-      <div class="pr grad"><sup style="font-size:.5em;vertical-align:super">$</sup><span data-count="12500">12,500</span></div>
-      <div class="who">Established shops with a deep back catalogue and more than one platform.</div>
+    <div class="tk r rv d2"><div class="tkin">
+      <div class="tag">Two founding places</div>
+      <div class="nm">The Marque</div><div class="pr">$12,500</div>
+      <div class="wh">A shop doing $1M+ reads this as a rounding error</div>
+      <hr class="tkrule">
       <ul>
-        <li>Everything in the Commission Engine</li>
-        <li><b>Three platforms</b> in the configurator</li>
+        <li>Everything in Commission Engine</li>
+        <li><b>3 vehicle platforms</b> in the configurator</li>
         <li>Unlimited portal projects</li>
-        <li><b>A render library</b> — twelve renders across configured specifications</li>
-        <li>Milestone-billing transparency page and documented build-process page</li>
-        <li>Collector email capture with a five-part nurture sequence</li>
-        <li>Twenty build pages migrated and optimised</li>
-        <li>Ninety days of revisions, plus a quarterly strategy call</li>
+        <li>Full render library — 12 renders across configured specs</li>
+        <li>Milestone-billing transparency page</li>
+        <li>Collector email capture + 5-part nurture sequence</li>
+        <li>20 build pages migrated and optimised</li>
+        <li>90 days of revisions + a quarterly strategy call</li>
       </ul>
-      <a class="btn" href="#start">Talk about the Marque</a>
+      <button class="btn" data-auth="Marque"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 46"><rect x="1" y="1" width="198" height="44"/></svg>Talk it through</button>
+      <div class="tklim"><div><b>What this tier does not do</b><ul><li>Still one person. No 24/7 line and no 3am SLA</li><li>I do not run your ads, your list or your socials</li><li>The quarterly call is strategy, not unlimited build time</li><li>None of it makes a car sell that should not sell</li></ul></div></div>
+    </div><button class="peel" aria-label="Lift the corner: what this tier does not do" aria-expanded="false"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg><span class="lbl">Lift</span></button></div>
+  </div>
+</div></section>
+
+<!-- =============== GUARANTEES =============== -->
+<section class="pad" id="guard"><div class="wrap">
+  <div class="sechead">
+    <div class="eyebrow rv">06 — What I carry</div>
+    <h2 class="rv d1">Four guarantees. <span class="th">Each one names the test you can run on me.</span></h2>
+    <p class="lede rv d2">A guarantee is only worth the sentence it is written in if you can check it without taking my word for anything. So each of these has a number, a deadline and a consequence — and every one covers something I control.</p>
+  </div>
+
+  <div class="tiles g2">
+    <div class="gcard rv" style="--rot:-.6deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <span class="gnum">Guarantee 01</span>
+      <h3>The date is on me, not on you</h3>
+      <p style="color:var(--mute);font-size:14.5px;font-weight:300">Live inside <b style="color:var(--ink);font-weight:600">21 days</b> of the day you hand over your photos, logo and copy. For every week I am late past that, <b style="color:var(--ink);font-weight:600">10% comes off the balance</b> — not off some future invoice, off what you still owe. Four weeks late and the back 40% is gone.</p>
+      <div class="gtest"><b>How you check it</b>The date goes in the contract in writing, and the clock starts the day your assets land, not the day I feel like starting.</div>
+      <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
+      <div class="gseal">期</div>
+    </div>
+
+    <div class="gcard rv d1" style="--rot:.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <span class="gnum">Guarantee 02</span>
+      <h3>It passes on a phone, or you don't pay the balance</h3>
+      <p style="color:var(--mute);font-size:14.5px;font-weight:300">Google Lighthouse, mobile profile, run on the live URL at handover with the configurator loaded: <b style="color:var(--ink);font-weight:600">Performance 90+ and all three Core Web Vitals passing</b>. If it does not, the 40% balance is not due until it does. No clock on it, no caveat.</p>
+      <div class="gtest"><b>How you check it</b>Open Chrome, press F12, click Lighthouse, pick Mobile, press Analyse. It is a free tool on your own machine and I do not get to be in the room.</div>
+      <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
+      <div class="gseal">速</div>
+    </div>
+
+    <div class="gcard rv d2" style="--rot:.7deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <span class="gnum">Guarantee 03</span>
+      <h3>Every finished spec reaches you, or I fix it free for a year</h3>
+      <p style="color:var(--mute);font-size:14.5px;font-weight:300">A buyer who completes a configuration produces an email in your inbox <b style="color:var(--ink);font-weight:600">inside 60 seconds</b>, carrying the full option list, the budget band and his contact details. If a completed spec ever fails to arrive, I fix it at no charge for <b style="color:var(--ink);font-weight:600">12 months</b> from launch.</p>
+      <div class="gtest"><b>How you check it</b>Configure a car on your own site and time it. Then do it again in month eleven.</div>
+      <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
+      <div class="gseal">届</div>
+    </div>
+
+    <div class="gcard rv d3" style="--rot:-.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <span class="gnum">Guarantee 04</span>
+      <h3>A change order in under 60 seconds, from the shop floor</h3>
+      <p style="color:var(--mute);font-size:14.5px;font-weight:300">Standing at the car, on your phone, with dirty hands: raise a priced change order and send it for approval in <b style="color:var(--ink);font-weight:600">under 60 seconds and no more than three taps</b>. If it takes longer than that in front of me, I rebuild it until it does not.</p>
+      <div class="gtest"><b>How you check it</b>You do it, not me, on your own phone, on the handover call. Stopwatch on the table.</div>
+      <button class="peel" aria-label="Lift the corner"><span class="flap"></span><svg class="hintln" viewBox="0 0 62 62" aria-hidden="true"><line x1="62" y1="16" x2="16" y2="62"/></svg></button>
+      <div class="gseal">秒</div>
     </div>
   </div>
 
-  <div class="two">
-    <div class="glass pad mag av">
-      <div class="lbl e" style="margin-bottom:11px">Payment — standard</div>
-      <p class="sm mute" style="margin:0"><strong>60% on signature, 40% on launch approval.</strong>
-        Higher than the usual 30–50%, for a specific reason: the three-dimensional assets are produced
-        and paid for before anything appears on your screen.</p>
+  <div class="nog rv">
+    <div>
+      <span class="tn">And the other half, in writing</span>
+      <h3>Four things I will not guarantee</h3>
+      <p>A guarantee you cannot hold me to is just a sentence with confidence in it. These are the four people ask for most, and I will not give any of them &#8212; every one depends on your cars, your photos or your market rather than on me.</p>
     </div>
-    <div class="glass pad mag av">
-      <div class="lbl e" style="margin-bottom:11px">Payment — alternative</div>
-      <p class="sm mute" style="margin:0"><strong>50% on signature, 25% on approval of the design
-        direction, 25% at launch.</strong> Sits inside the market norm and gives you a checkpoint
-        before the larger half is spent. Say the word and we use this one.</p>
+    <ul>
+      <li><b>A number of enquiries.</b> That is your cars, your photography and your market. I guarantee the machine, not the traffic through it.</li>
+      <li><b>A close rate.</b> You close. What this gives you is a buyer who has already specified the car, and a spec sheet to quote from.</li>
+      <li><b>A return inside one quarter.</b> The change-order engine is the fastest part of it and it still needs a build on the ramp to earn on.</li>
+      <li><b>A position on Google.</b> It is built so it can rank, and the review automation is real. The ranking itself is not mine to promise.</li>
+    </ul>
+  </div>
+
+  <div class="tiles g2" style="margin-top:26px">
+    <div class="plate crump rv" style="--rot:.5deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <svg class="creases" preserveAspectRatio="none" viewBox="0 0 400 300" aria-hidden="true">
+        <polygon points="0,0 168,0 96,138 0,104"/><polygon points="168,0 400,0 342,96 96,138"/>
+        <polygon points="0,104 96,138 54,228 0,210"/><polygon points="342,96 400,0 400,152 268,186"/>
+        <polygon points="96,138 342,96 268,186 150,214"/><polygon points="54,228 150,214 118,300 0,300"/>
+        <polygon points="268,186 400,152 400,300 232,300"/><polygon points="150,214 268,186 232,300 118,300"/>
+        <path d="M0 104 96 138 342 96M96 138 54 228 150 214 118 300M342 96 268 186 232 300M150 214 268 186M168 0 96 138M400 152 268 186M0 210 54 228"/>
+      </svg>
+      <span class="rake"></span>
+      <span class="tn">Why I will not</span>
+      <h3>Anyone who guarantees those has already priced it into your quote</h3>
+      <p style="margin-bottom:14px">Not because they do not matter — they are the whole point — but because I do not control your market, your region, your reputation, your pricing, or how fast you call people back. A $250k commission has a six-to-eighteen-month cycle, so a twelve-month revenue guarantee could not even be measured inside its own window.</p>
+      <p style="margin:0">Anyone who does guarantee those has either priced the risk into your quote already, or has no intention of paying out. <b style="color:var(--ink);font-weight:600">I guarantee the mechanism works. The decision to use it stays yours.</b></p>
+    </div>
+    <div class="plate rv d1" style="--rot:-.6deg"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="1" y="1" width="398" height="298"/></svg>
+      <div class="stamp">始</div>
+      <span class="tn">Before any of that</span>
+      <h3>A $500 Build Spec Session, credited in full</h3>
+      <p style="margin-bottom:14px">Twenty-five minutes, screen shared. I put your numbers into the model while you watch, and you leave with a written spec of your commission funnel whether or not you ever hire me.</p>
+      <p style="margin-bottom:14px">If you go ahead, the <b style="color:var(--ink);font-weight:600">$500 comes off the build in full</b> — so it costs you nothing but the time.</p>
+      <p class="small" style="margin:0">And the honest part: I am taking <b style="color:var(--ink);font-weight:600">two founding places at $3,500</b> instead of $6,500, because I want the before-and-after enquiry numbers more than I want the money. That carries a written case-study clause. When they are gone, the price is the price.</p>
     </div>
   </div>
 </div></section>
 
-<!-- ========== GUARANTEES ========== -->
-<section id="gtee"><div class="wrap narrow">
-  <div class="lbl e av">Risk</div>
-  <h2 class="asm ser" data-split>Three guarantees — and all three are mine to keep.</h2>
 
-  <div class="gl">
-    <div class="gt av"><div class="no">01</div>
-      <div class="t">Live twenty-one days from the day I receive your assets —
-        <span>or you take ten per cent off for every week I am late.</span></div></div>
-    <div class="gt av"><div class="no">02</div>
-      <div class="t">It passes a mobile Core Web Vitals assessment at handover, verified by Lighthouse —
-        <span>or the balance is not due.</span></div></div>
-    <div class="gt av"><div class="no">03</div>
-      <div class="t">If the configurator does not produce a single completed specification inquiry
-        within sixty days of launch —
-        <span>I rebuild the funnel, intake, copy and traffic path, at no charge.</span></div></div>
-    <div class="hr"></div>
+<!-- =============== WHO YOU ARE ACTUALLY HIRING =============== -->
+
+<section class="pad" id="book"><div class="wrap" style="text-align:center">
+  <div class="eyebrow rv" style="justify-content:center">07 — Next</div>
+  <h2 class="rv d1" style="max-width:20ch;margin:0 auto 22px">Twenty-five minutes. <span class="th">Your numbers. The demo running.</span></h2>
+  <p class="lede rv d2" style="margin:0 auto 36px">Bring your average build value, your builds a year, and an honest answer to one question: of the changes that happen mid-build, what share do you actually bill for? I will put them in the model while you watch.</p>
+  <div class="pform rv d3">
+    <form class="psheet" id="pfForm" novalidate autocomplete="on">
+      <label class="pf-row"><span>Your name</span><input id="pfName" name="name" type="text" autocomplete="name" placeholder="First name is enough"></label>
+      <label class="pf-row"><span>The shop</span><input id="pfShop" name="shop" type="text" autocomplete="organization" placeholder="What it says on the building"></label>
+      <label class="pf-row"><span>Where I reply</span><input id="pfMail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@theshop.com"></label>
+      <label class="pf-row"><span>What is on the ramp right now</span><textarea id="pfNote" name="note" placeholder="A &#8217;69 Mustang, chassis in, paint booked for March."></textarea></label>
+      <div class="pferr" id="pfErr" hidden></div>
+      <button class="btn pri" id="pfGo" type="submit" style="width:100%;justify-content:center"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 400 48"><rect x="1" y="1" width="398" height="46"/></svg>Send it across</button>
+      <p class="small" style="margin:13px 0 0;text-align:center">Nothing is uploaded from this page. It writes the note and hands it to your own mail app.</p>
+    </form>
+    <div class="pball" id="pfBall" aria-hidden="true"></div>
+    <div class="pdocket" id="pfDock" role="status" aria-live="polite"></div>
   </div>
-
-  <div class="glass pad l mag av" style="margin-top:30px">
-    <h3 class="ser" style="font-weight:400">What I will not guarantee</h3>
-    <p class="mute sm" style="margin-top:13px">How many cars you sell. Your close rate depends on your
-      reputation, your pricing, your region and your follow-up — none of which I control. Anyone who
-      guarantees you a number of signed commissions is either guessing or about to go out of business.
-      <strong>What I guarantee is that my work functions, on my clock, to a measurable standard.</strong></p>
-  </div>
+  <div class="rv d4" style="margin-top:26px"><a class="btn" href="#model"><svg class="fr" preserveAspectRatio="none" viewBox="0 0 200 48"><rect x="1" y="1" width="198" height="46"/></svg><span class="dot"></span>Run the model first</a></div>
 </div></section>
 
-<!-- ========== BOUNDARIES ========== -->
-<section id="not"><div class="wrap narrow">
-  <div class="lbl e av">Boundaries</div>
-  <h2 class="asm ser" data-split>What this is not.</h2>
-  <p class="lede av" style="margin-top:22px">It is not a shop management system. Parts inventory,
-    technician time tracking, line-item authorisation, inspection findings, invoicing and internal
-    notes are a software product — months of work, permanent support obligations, and at the end of it
-    I am your IT department on a fixed fee. <strong>I will say no to that, and I would rather say it
-    now than in month four.</strong> The portal delivers the part your client actually sees, which is
-    the part that wins you the job.</p>
-  <p class="lede av">There are no unlimited revisions, unlimited variants, unlimited pages or unlimited
-    projects. Every one of those is an uncapped liability sitting behind a fixed fee, and the shops
-    that get hurt by them are the ones whose agency quietly stops answering.</p>
-</div></section>
-
-<!-- ========== SCHEDULE A ========== -->
-<section id="need"><div class="wrap narrow">
-  <div class="lbl e av">Schedule A</div>
-  <h2 class="asm ser" data-split>What I need from you to start the clock.</h2>
-  <ol class="asks">
-    <li class="av">Your real option list for one platform, and the indicative price bands that go with
-      it. If you cannot produce bands, we fix that first — I will not publish invented figures under
-      your name.</li>
-    <li class="av">Your minimum build value, and your honest answer on what share of callers can
-      actually commission one.</li>
-    <li class="av">Photographs of your own completed builds — ideally the teardown and mid-build
-      frames, not only the finished hero shots.</li>
-    <li class="av">Written confirmation that you hold the rights to every image, video and vehicle
-      likeness you send me.</li>
-    <li class="av">Access to your Google Business Profile, or the authority to claim it.</li>
-    <li class="av">One named person who can approve the design direction. One.</li>
-  </ol>
-  <p class="note av" style="margin-top:22px">The twenty-one day window starts when I have all six.
-    A delay in supplying them extends the window by the length of the delay and suspends the
-    late-delivery credit.</p>
-</div></section>
-
-<!-- ========== CLOSE ========== -->
-<section id="start"><div class="wrap narrow">
-  <div class="box glass mag av">
-    <div class="lbl e">The next step</div>
-    <h2 class="ser">Open the demos. Then decide whether it is a website.</h2>
-    <p class="lede">Nine working components, no logins, nothing that sends data anywhere. Click
-      through them, and if the configurator does what I say it does, the proposal is one page and
-      every number in it is on this site already.</p>
-    <div class="cta">
-      <a class="btn pri" href="systems/">Open the live demos</a>
-      <a class="btn" href="offer.html">Read the proposal</a>
-    </div>
-    <p class="note" style="margin-top:24px">Webber builds the selling system for restoration and
-      restomod shops. One shop per region at a time.</p>
-  </div>
-</div></section>
-
-<footer><div class="wrap in">
-  <span class="bm">WEBBER</span>
-  <span class="lg">The part that does the selling</span>
-  <span class="sp"></span>
-  <a href="systems/">Live demos</a>
-  <a href="offer.html">Proposal</a>
-  <a href="#hero">Top</a>
+<footer><div class="wrap" style="display:flex;gap:26px;flex-wrap:wrap;align-items:baseline">
+  <div class="nb">WEBBER<i>.</i></div>
+  <p class="small" style="margin:0;flex:1;min-width:280px;max-width:74ch">Market figures researched November 2026 from public sources. Change-order, configurator, CPQ and referral statistics originate outside the restomod trade and are included as evidence of a mechanism, not as forecasts. No figure on this page is a measured result from any client.</p>
+  <button class="small" id="opBtn" style="color:var(--seal);border-bottom:1px solid rgba(130,34,34,.4)">Operator access →</button>
 </div></footer>
 
-</div><!-- /shell -->
+</main>
+</div>
 
-<script type="importmap">
-{"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-}}
-</script>
+<div id="tabs"><ul><li><a href="#system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>System</a></li><li><a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Numbers</a></li><li><a href="#tiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v9H3zM3 8l3-4h12l3 4M8 17v2M16 17v2"/></svg>Pricing</a></li><li><a href="#book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M9 15h6"/></svg>Book</a></li></ul></div>
+<div id="mdlHost"></div>
 
 <script>
-/* ============================================================
-   WEBBER.WORKS — motion engine
-   assemble -> transform | magnet -> translate: | idle -> rotate:/scale:
-   ============================================================ */
-(function(){
-  'use strict';
-  var W=window,D=document;
-  var reduce=W.matchMedia&&W.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var clamp=function(v){return v<0?0:v>1?1:v};
-  var smooth=function(v){v=clamp(v);return v*v*(3-2*v)};
+var $=function(id){return document.getElementById(id)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- 1 · splash: the logo gets the screen to itself ---------- */
-  (function(){
-    var sp=D.getElementById('splash');
-    if(!sp){D.body.classList.remove('lock');setTimeout(introFirstViewport,60);return}
-    var gone=false;
-    function go(){
-      if(gone)return; gone=true;
-      sp.classList.add('out');
-      D.body.classList.remove('lock');
-      /* the hero assembles as the logo clears — that hand-off is the opening shot */
-      introFirstViewport();
-      setTimeout(function(){sp.remove();sweep()},720);
-    }
-    if(reduce){go();return}
-    var t=setTimeout(go,2500);
-    ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){
-      W.addEventListener(e,function(){clearTimeout(t);go()},{once:true,passive:true});
-    });
-    /* failsafe: never trap the page behind the splash */
-    setTimeout(go,5200);
-  })();
+/* ===== ACCOUNT =====
+   CONVENIENCE GATE, NOT SECURITY. It runs in the browser, so anyone who opens dev tools
+   can read or fake it. Real protection needs a server.
+   The business email is the key — name and business are NOT matched exactly, because
+   typing "Ezra Bell" or "Webber Studio" must never lock you out of your own cockpit. */
+var AKEY='webber.account';
+var OP={emails:[]};   /* public build: no operator door, no addresses in source */
+function acct(){ try{return JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){return null} }
+function isOperator(a){ return !!a && OP.emails.indexOf((a.email||'').trim().toLowerCase())>-1 }
+function saveAcct(a){ localStorage.setItem(AKEY,JSON.stringify(a)); renderNav(); }
+function signOut(){ localStorage.removeItem(AKEY); renderNav(); }
 
-  /* ---------- 2 · split words for scroll assembly (rule 3) ---------- */
-  D.querySelectorAll('[data-split]').forEach(function(el){
-    var words=el.textContent.trim().split(/\s+/);
-    el.textContent='';
-    words.forEach(function(w,i){
-      var s=D.createElement('span');
-      s.className='w'; s.style.setProperty('--w',i);
-      s.textContent=w;
-      el.appendChild(s);
-      if(i<words.length-1) el.appendChild(D.createTextNode(' '));
+function frameSvg(w,h){
+  return '<svg class="fr" preserveAspectRatio="none" viewBox="0 0 '+w+' '+h+'"><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'"/></svg>';
+}
+function renderNav(){
+  var a=acct(), host=$('navAuth');
+  if(!a){
+    host.innerHTML='<button class="btn" id="navIn">'+frameSvg(200,44)+'Sign in</button>'+
+                   '<button class="btn pri" id="navUp">'+frameSvg(200,44)+'Get the brief</button>';
+    $('navIn').onclick=function(){authModal('in')};
+    $('navUp').onclick=function(){authModal('up')};
+  } else {
+    var ini=(a.name||'?').trim().charAt(0).toUpperCase();
+    host.innerHTML='<div class="who"><span class="av">'+ini+'</span><b>'+esc(a.business||a.name)+'</b></div>'
+      +(isOperator(a)
+        ? '<a class="btn pri" href="#">'+frameSvg(200,44)+'Command &rarr;</a>'
+        : '<button class="btn" id="navOut">'+frameSvg(200,44)+'Sign out</button>');
+    if($('navOut')) $('navOut').onclick=signOut;
+  }
+}
+
+function authModal(mode,intent){
+  var up = mode!=='in', a=acct()||{};
+  modal(
+    '<button class="xo" id="mX">&times;</button>'+
+    '<h3>'+(up?'Get your commission brief':'Sign in')+'</h3>'+
+    '<p class="small" style="margin-bottom:22px">'+(up
+      ? 'Three fields. You get your saved numbers, the written spec from the session, and a place to pick a time.'
+      : 'The same three details you signed up with.')+(intent?' <span style="color:var(--seal)">Interested in: '+esc(intent)+'.</span>':'')+'</p>'+
+    '<label class="fld"><span>Your name</span><input type="text" id="auName" autocomplete="name" value="'+esc(a.name||'')+'" placeholder="Dale Whitcomb"></label>'+
+    '<label class="fld"><span>Business name</span><input type="text" id="auBiz" autocomplete="organization" value="'+esc(a.business||'')+'" placeholder="Whitcomb Fabrication"></label>'+
+    '<label class="fld"><span>Business email</span><input type="text" id="auMail" autocomplete="email" value="'+esc(a.email||'')+'" placeholder="dale@whitcombfab.com"></label>'+
+    '<div class="err" id="auErr" hidden></div>'+
+    '<button class="btn pri" id="auGo" style="width:100%;justify-content:center;margin-top:8px">'+frameSvg(400,48)+(up?'Create my brief':'Sign in')+'</button>'+
+    '<p class="small" style="margin:16px 0 0;text-align:center">'+(up
+      ? 'Already did this? <button id="auSwap" class="lnk">Sign in</button>'
+      : 'First time? <button id="auSwap" class="lnk">Get the brief</button>')+'</p>'
+  ,function(){
+    $('mX').onclick=closeModal;
+    $('auSwap').onclick=function(){ authModal(up?'in':'up',intent) };
+    var go=function(){
+      var name=$('auName').value.trim(), business=$('auBiz').value.trim(), email=$('auMail').value.trim();
+      var err=$('auErr');
+      if(!name||!business||!email){ err.textContent='All three, please — name, business, business email.'; err.hidden=false; return }
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ err.textContent='That email does not look right.'; err.hidden=false; return }
+      var acc={name:name,business:business,email:email,at:Date.now(),intent:intent||''};
+      saveAcct(acc); closeModal();
+      if(isOperator(acc)){ location.href='#'; return }
+      brief(acc);
+    };
+    $('auGo').onclick=go;
+    ['auName','auBiz','auMail'].forEach(function(i){
+      $(i).addEventListener('keydown',function(e){ if(e.key==='Enter') go() });
     });
-    el.classList.add('asm');
+    setTimeout(function(){$('auName').focus()},60);
   });
+}
 
-  /* ---------- registries ---------- */
-  var ASM=[].slice.call(D.querySelectorAll('.asm')).map(function(el){
-        return {el:el,ws:[].slice.call(el.querySelectorAll('.w'))}; }),
-      AV =[].slice.call(D.querySelectorAll('.av')),
-      IDLE=[].slice.call(D.querySelectorAll('[data-idle]')).map(function(el,i){
-        return {el:el,amp:parseFloat(el.dataset.idle)||1,ph:(i*0.9)%6.283,
-                sp:0.00026+(i%5)*0.00005,breathe:el.dataset.idleMode==='breathe'}; }),
-      MAGS=[].slice.call(D.querySelectorAll('.mag')).map(function(el){
-        el.setAttribute('data-prox-on','');
-        return {el:el,r:parseFloat(el.dataset.magR)||300,
-                pull:parseFloat(el.dataset.magPull)||5,tx:0,ty:0,pr:0}; }),
-      PGRID=D.getElementById('pgrid');
+/* ===== booking =====
+   ONE place to point this at your scheduler. Leave `url` empty and every booking
+   button falls back to email, so the page never ends up with a dead CTA. */
+var BOOK={
+  kind:'cal',     /* cal | calendly | savvycal | tidycal | google | plain */
+  url:'',         /* <-- PASTE YOUR BOOKING LINK HERE (e.g. https://cal.com/ezra/build-spec-session) */
+  email:'ezra@webber.works',
+  embed:false     /* false = open in a new tab (always works). true = inline iframe,
+                     only once you have checked your provider allows framing.
+                     Phones always get a new tab either way. */
+};
+function bookNote(a,cash,bpy){
+  return 'Business: '+a.business+' | Modelled cash gain/yr: $'+Math.round(cash).toLocaleString('en-US')
+       + ' | Builds/yr: '+bpy+(a.intent?' | Looking at: '+a.intent:'');
+}
+function bookUrl(a,cash,bpy,forEmbed){
+  if(!BOOK.url) return '';
+  var u; try{ u=new URL(BOOK.url) }catch(e){ return BOOK.url }
+  var q=u.searchParams, note=bookNote(a,cash,bpy);
+  if(BOOK.kind==='cal'){ q.set('name',a.name); q.set('email',a.email); q.set('notes',note); if(forEmbed) q.set('embed','1') }
+  else if(BOOK.kind==='calendly'){ q.set('name',a.name); q.set('email',a.email); q.set('a1',note); q.set('hide_gdpr_banner','1');
+    if(forEmbed){ q.set('embed_domain',location.hostname); q.set('embed_type','Inline') } }
+  else if(BOOK.kind==='savvycal'){ q.set('display_name',a.name); q.set('email',a.email) }
+  else if(BOOK.kind==='tidycal'){ q.set('name',a.name); q.set('email',a.email) }
+  return u.toString();
+}
+function mailtoUrl(a,cash,bpy){
+  var body='Name: '+a.name+'\nBusiness: '+a.business+'\nEmail: '+a.email
+         +'\nModelled cash gain/yr: $'+Math.round(cash).toLocaleString('en-US')
+         +'\nBuilds per year: '+bpy+(a.intent?'\nLooking at: '+a.intent:'')
+         +'\n\nBest times for a 25 minute screen share:\n';
+  return 'mailto:'+BOOK.email+'?subject='+encodeURIComponent('Build Spec Session — '+a.business)
+       + '&body='+encodeURIComponent(body);
+}
+function booking(a){
+  var cash=LAST.cash||0, bpy=parseFloat($('bpy').value)||1;
+  var href=bookUrl(a,cash,bpy,true), mail=mailtoUrl(a,cash,bpy);
+  if(!href){ location.href=mail; return }
+  if(!BOOK.embed || innerWidth<720){ window.open(bookUrl(a,cash,bpy,false),'_blank','noopener'); return }
+  modal(
+    '<button class="xo" id="mX">&times;</button>'+
+    '<h3>Build Spec Session</h3>'+
+    '<p class="small" style="margin:0">25 minutes, screen shared. $500, credited in full against the build. Your name, email and your figures are already on the booking.</p>'+
+    '<div class="calfr"><div class="calload" id="calLoad"><i></i>Loading times</div>'+
+      '<iframe id="calFrame" title="Book a Build Spec Session" loading="lazy" src="'+esc(href)+'"></iframe></div>'+
+    '<div class="calfoot">'+
+      '<a class="small lnk" href="'+esc(bookUrl(a,cash,bpy,false))+'" target="_blank" rel="noopener">Not loading? Open the calendar in a new tab &rarr;</a>'+
+      '<a class="btn" href="'+esc(mail)+'">'+frameSvg(200,44)+'Email me instead</a>'+
+    '</div>'
+  ,function(box){
+    box.classList.add('wide'); $('mX').onclick=closeModal;
+    var f=$('calFrame'), l=$('calLoad');
+    f.onload=function(){ if(l&&l.parentNode) l.remove() };
+    setTimeout(function(){ if(l&&l.parentNode) l.remove() },6000);
+  });
+}
 
-  /* ---------- 3 · assembly sweep: pure function of scroll, so it reverses ----
-     Elements are never left invisible once passed: t saturates at 1 and holds. */
-  /* Anything already on screen when the splash clears plays a one-shot intro and
-     is then held at full. Without this, a block sitting low in the first
-     viewport renders as a ghost until the visitor scrolls — which is exactly
-     what a primary CTA must never do. Below the fold, scroll assembly runs. */
-  function introFirstViewport(){
-    var vh=W.innerHeight, n=0;
-    ASM.forEach(function(a){
-      if(a.hold||a.el.getBoundingClientRect().top>vh*0.98) return;
-      a.hold=true;
-      a.ws.forEach(function(w,j){
-        w.style.transition='opacity .7s var(--ease) '+(j*52)+'ms,transform .7s var(--ease) '+(j*52)+'ms';
-        w.style.opacity='1'; w.style.transform='none';
-      });
-    });
-    AV.forEach(function(e){
-      if(e._hold||e.getBoundingClientRect().top>vh*0.98) return;
-      e._hold=true; n++;
-      e.style.transition='opacity .75s var(--ease) '+(110+n*70)+'ms,transform .75s var(--ease) '+(110+n*70)+'ms';
-      e.style.opacity='1'; e.style.transform='none';
-    });
-  }
+function brief(a){
+  var money=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
+  var cash=LAST.cash||0, fee=LAST.fee||0, bpy=parseFloat($('bpy').value)||1, hasCal=!!BOOK.url;
+  modal(
+    '<button class="xo" id="mX">&times;</button>'+
+    '<h3>You are in, '+esc(a.name.split(' ')[0])+'</h3>'+
+    '<p class="small" style="margin-bottom:20px">Saved against <b style="color:var(--ink)">'+esc(a.business)+'</b>. Here is where your numbers landed.</p>'+
+    '<div class="out">'+
+      '<div class="orow"><span class="k">Modelled cash gain / year</span><span class="v" style="color:var(--seal)">'+money(cash)+'</span></div>'+
+      '<div class="orow"><span class="k">Per car</span><span class="v">'+money(cash/bpy)+'</span></div>'+
+      '<div class="orow"><span class="k">Against a year-one fee of</span><span class="v">'+money(fee)+'</span></div>'+
+      (a.intent?'<div class="orow"><span class="k">You were looking at</span><span class="v" style="color:var(--seal)">'+esc(a.intent)+'</span></div>':'')+
+    '</div>'+
+    '<p class="small" style="margin:18px 0 20px">Those are your inputs run through a model built on evidence from outside this trade. On the screen share I will strip out the number you trust least and we will see what is left.</p>'+
+    '<button class="btn pri" id="bkGo" style="width:100%;justify-content:center">'+frameSvg(400,48)+'Pick a time &rarr;</button>'+
+    '<p class="small" style="margin:14px 0 0;text-align:center">'+(hasCal
+      ? 'Your figures travel with the booking. Nothing leaves this browser until you confirm a slot.'
+      : 'Opens an email with your figures already in it. Nothing leaves this browser until you send it.')+'</p>'
+  ,function(){ $('mX').onclick=closeModal; $('bkGo').onclick=function(){ booking(a) } });
+}
 
-  function sweep(){
-    var vh=W.innerHeight;
-    for(var i=0;i<ASM.length;i++){
-      var a=ASM[i], r=a.el.getBoundingClientRect();
-      if(a.hold||r.bottom<-200||r.top>vh+200) continue;
-      var t=clamp(1-(r.top-vh*0.14)/(vh*0.70));
-      for(var j=0;j<a.ws.length;j++){
-        var wt=smooth((t-j*0.028)/0.52);
-        var s=a.ws[j].style;
-        s.opacity=wt.toFixed(3);
-        s.transform='translateY('+((1-wt)*0.46).toFixed(3)+'em)';
-      }
-    }
-    for(var k=0;k<AV.length;k++){
-      var e=AV[k], b=e.getBoundingClientRect();
-      if(e._hold||b.bottom<-200||b.top>vh+200) continue;
-      var p=smooth(1-(b.top-vh*0.12)/(vh*0.66));
-      e.style.opacity=p.toFixed(3);
-      e.style.transform='translateY('+((1-p)*26).toFixed(2)+'px)';
-    }
-    /* parallax layer group 2 (rule 2): the blueprint grid drifts against the page */
-    if(PGRID) PGRID.style.transform='translateY('+(W.scrollY*-0.085).toFixed(2)+'px)';
-  }
+$$('[data-auth]').forEach(function(b){
+  b.onclick=function(){ var a=acct(); if(a){brief(a)}else{authModal('up',b.getAttribute('data-auth'))} };
+});
+$('opBtn').onclick=function(){ var a=acct(); if(isOperator(a)){location.href='#'}else{authModal('in')} };
 
-  /* ---------- 4 · numbers always count (rule 4) ----------
-     The real value is already in the HTML, so a throttled tab never shows a zero. */
-  function runCounters(){
-    D.querySelectorAll('[data-count]').forEach(function(el){
-      var to=parseFloat(el.dataset.count);
-      if(isNaN(to)) return;
-      var fired=false;
-      function maybe(){
-        if(fired) return;
-        var r=el.getBoundingClientRect();
-        if(r.top>W.innerHeight*0.94||r.bottom<0) return;
-        fired=true;
-        var from=to*0.62, t0=performance.now(), dur=1150;
-        (function step(now){
-          var p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
-          el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-US');
-          if(p<1) requestAnimationFrame(step);
-        })(t0);
-      }
-      el._c=maybe; maybe();
-    });
-  }
-  function pumpCounters(){
-    D.querySelectorAll('[data-count]').forEach(function(el){ if(el._c) el._c(); });
-  }
+/* ===== modal ===== */
+function modal(html,after){
+  closeModal();
+  var d=document.createElement('div'); d.className='mdl';
+  d.innerHTML='<div class="mbox">'+html+'</div>';
+  d.onclick=function(e){ if(e.target===d) closeModal() };
+  $('mdlHost').appendChild(d);
+  if(after) after(d.querySelector('.mbox'));
+}
+function closeModal(){ $('mdlHost').innerHTML='' }
+addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal() });
 
-  /* ---------- 5 · main loop: idle + magnetic, channels kept apart ---------- */
-  var BLOBS=[].slice.call(D.querySelectorAll('.amb .blob'));
-  var px=-9999,py=-9999,hasPointer=false,last=0;
-  W.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;hasPointer=true},{passive:true});
-  W.addEventListener('pointerleave',function(){hasPointer=false;px=py=-9999},{passive:true});
-
-  function frame(t){
-    if(!reduce&&t-last>28){
-      last=t;
-      for(var i=0;i<BLOBS.length;i++){
-        var s=0.000045+i*0.000021, ph=i*2.1;
-        BLOBS[i].style.transform='translate('+(Math.sin(t*s+ph)*7).toFixed(2)+'%,'+
-          (Math.cos(t*s*0.78+ph)*5.5).toFixed(2)+'%) scale('+
-          (1+Math.sin(t*s*1.3+ph)*0.07).toFixed(3)+')';
-      }
-      for(var n=0;n<IDLE.length;n++){
-        var o=IDLE[n], a=Math.sin(t*o.sp+o.ph);
-        if(!o.breathe) o.el.style.rotate=(a*0.55*o.amp).toFixed(3)+'deg';
-        o.el.style.scale=(1+Math.sin(t*o.sp*0.74+o.ph)*0.0045*o.amp).toFixed(4);
-      }
-    }
-    for(var m=0;m<MAGS.length;m++){
-      var g=MAGS[m], el=g.el, tx=0, ty=0, pr=0;
-      if(hasPointer&&!reduce){
-        var b=el.getBoundingClientRect();
-        if(b.bottom>-200&&b.top<W.innerHeight+200){
-          var cx=b.left+b.width/2, cy=b.top+b.height/2;
-          var dx=px-cx, dy=py-cy, d=Math.sqrt(dx*dx+dy*dy);
-          if(d<g.r){
-            var f=1-d/g.r; pr=f*f;
-            tx=(dx/g.r)*g.pull*f; ty=(dy/g.r)*g.pull*f;
-            el.style.setProperty('--gx',((px-b.left)/b.width*100).toFixed(1)+'%');
-            el.style.setProperty('--gy',((py-b.top)/b.height*100).toFixed(1)+'%');
-          }
-        }
-      }
-      g.tx+=(tx-g.tx)*0.12; g.ty+=(ty-g.ty)*0.12; g.pr+=(pr-g.pr)*0.12;
-      el.style.setProperty('--tx',g.tx.toFixed(2)+'px');
-      el.style.setProperty('--ty',g.ty.toFixed(2)+'px');
-      el.style.setProperty('--prox',g.pr.toFixed(3));
-    }
-    requestAnimationFrame(frame);
-  }
-
-  /* ---------- 6 · 3D, deferred and gated (rule 7) ---------- */
-  function boot3D(){
-    var stage=D.getElementById('stage'), host=D.getElementById('r3d');
-    if(!stage||!host) return;
-    var conn=navigator.connection||{};
-    var slow=/(^|-)2g$/.test(conn.effectiveType||'')||conn.saveData===true;
-    var able=W.innerWidth>=768 && (navigator.deviceMemory||4)>=4 && !slow && !reduce;
-    if(!able){ host.remove(); return; }  /* the SVG line drawing stays as the hero */
-
-    var started=false;
-    function start(){
-      if(started) return; started=true;
-      var s=D.createElement('script');
-      s.type='module';
-      s.src='render3d.js';
-      s.onload=function(){
-        if(!W.R3D) return;
-        W.R3D.boot();
-        stage.classList.add('lit');
-        host.addEventListener('r3dready',function(){ wireSwatches(); },{once:true});
-        /* if the model never arrives, put the line drawing back */
-        setTimeout(function(){
-          if(host.classList.contains('r3d-fail')) stage.classList.remove('lit');
-        },9000);
-      };
-      s.onerror=function(){ stage.classList.remove('lit'); };
-      D.body.appendChild(s);
-    }
-    function wireSwatches(){
-      var box=D.getElementById('sw');
-      if(!box) return;
-      box.addEventListener('click',function(e){
-        var b=e.target.closest('.sw'); if(!b) return;
-        box.querySelectorAll('.sw').forEach(function(x){x.classList.remove('on')});
-        b.classList.add('on');
-        W.R3D.set(host,{color:b.dataset.c});
-      });
-      stage.addEventListener('pointerdown',function(){stage.classList.add('grabbed')},{once:true});
-    }
-    if('IntersectionObserver' in W){
-      var io=new IntersectionObserver(function(es){
-        es.forEach(function(en){ if(en.isIntersecting){ io.disconnect(); start(); } });
-      },{rootMargin:'120px'});
-      io.observe(stage);
-    } else { start(); }
-  }
-
-  /* ---------- boot ---------- */
-  function boot(){
-    sweep(); runCounters();
-    requestAnimationFrame(frame);
-    W.addEventListener('scroll',function(){sweep();pumpCounters()},{passive:true});
-    W.addEventListener('resize',function(){sweep();pumpCounters()},{passive:true});
-    /* 3D waits for first paint, then for the stage to be near the viewport */
-    if('requestIdleCallback' in W) requestIdleCallback(boot3D,{timeout:1600});
-    else setTimeout(boot3D,900);
-    /* failsafe: content is never left invisible */
-    setTimeout(function(){
-      sweep(); introFirstViewport();
-      D.querySelectorAll('.asm>.w,.av').forEach(function(e){
-        if(parseFloat(e.style.opacity||'0')<0.02&&e.getBoundingClientRect().top<W.innerHeight){
-          e.style.opacity='1'; e.style.transform='none';
-        }
-      });
-    },4200);
-  }
-  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',boot); else boot();
+/* ===== loader: hold, then snap away (the preloader component's timing) ===== */
+/* It used to wait for `load` - which waits for ten font files - and then hold two more
+   seconds, with a 4.2s fallback as the only escape. On a slow or flaky connection the
+   page sat behind a z-index:95 panel long after it had painted. Now: DOMContentLoaded
+   plus a short beat, hard-capped from parse, and shorter still when the device or the
+   connection is weak. It also stops swallowing taps the instant it starts moving, and
+   the car's 13 stroke transitions are handed to the frame AFTER the snap so the two
+   raster spikes do not land together. */
+function dropSplash(){
+  var s=$('splash'); if(!s||s.classList.contains('gone')) return;
+  s.classList.add('gone');
+  s.style.pointerEvents='none';
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ var a=$('art'); if(a) a.classList.add('go') });
+  });
+  setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s) },1100);
+}
+(function(){
+  var T=window.TIER||{rank:2,thrift:false};
+  var weak=(T.thrift||T.rank<1);
+  var hold= RM?200:(weak?700:1100), cap= RM?300:(weak?1400:2200);
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){ setTimeout(dropSplash,hold) });
+  } else { setTimeout(dropSplash,hold) }
+  setTimeout(dropSplash,cap);
+  /* the car must never be left undrawn if a frame callback is starved */
+  setTimeout(function(){ var a=$('art'); if(a) a.classList.add('go') }, cap+400);
 })();
+
+/* ===== headline split ===== */
+(function(){
+  var h=$('h1');
+  var rd=(h.getAttribute('data-rd')||'').toLowerCase().split(',').map(function(s){return s.trim()}).filter(Boolean);
+  var thin=(h.getAttribute('data-th')||'').trim();
+  var text=h.textContent.trim(), thinAt=thin?text.indexOf(thin):-1, i=0;
+  function build(chunk,cls){
+    return chunk.split(/(\s+)/).map(function(w){
+      if(/^\s*$/.test(w)) return w;
+      var bare=w.replace(/[^\w']/g,'').toLowerCase();
+      var c=[cls, rd.indexOf(bare)>-1?'rd':''].filter(Boolean).join(' ');
+      return '<span class="'+c+'" style="--w:'+(i++)+'">'+esc(w)+'</span>';
+    }).join('');
+  }
+  h.innerHTML = thinAt>0 ? build(text.slice(0,thinAt),'')+'<br>'+build(text.slice(thinAt),'th') : build(text,'');
+})();
+
+/* ===== phones get the handscroll leaves as a stack ===== */
+(function(){
+  var t=$('track'), st=$('leakStack'); if(!t||!st) return;
+  $$('#track .leaf').forEach(function(l,i){
+    var c=l.cloneNode(true); c.className='plate rv'+(i%2?' d1':'');
+    c.style.setProperty('--rot',(i%2?0.6:-0.7)+'deg');
+    st.appendChild(c);
+  });
+})();
+
+/* ===== reveals: observed, not polled =====
+   The old version read a rect per pending element on every scroll event and again on a
+   220ms interval. With content-visibility:auto that is actively harmful: touching a rect
+   inside a skipped section forces that subtree to lay out, which is the one thing the
+   containment exists to prevent. An observer never touches layout.
+   The backstop below is why the old comment was there - an anchor jump can carry a
+   section from under the fold to above it, so one sweep runs after a jump. */
+/* It stays a sweep. An IntersectionObserver only reports at a rendering update, so
+   anything that starves those starves the reveal with it, and a page whose text never
+   appears is a worse failure than a few rect reads. What was expensive was not the
+   sweep - it was running querySelectorAll every frame and reading a rect for all 60
+   elements, including ones inside a content-visibility section, where touching a rect
+   forces the skipped subtree to lay out.
+   So: the list is built once, grouped by section. A section costs ONE rect while it is
+   far away (cheap - a skipped section answers from contain-intrinsic-size), and its
+   children are only measured once the section itself is close. Groups drop out as they
+   finish, and the whole thing stops when nothing is left. */
+function groupOf(el){ return el.closest('section') || el.closest('footer') || document.body }
+var GROUPS=(function(){
+  var map=[], find=function(sec){
+    for(var i=0;i<map.length;i++) if(map[i].sec===sec) return map[i];
+    var g={sec:sec,els:[],bars:[],near:false}; map.push(g); return g;
+  };
+  $$('.rv:not(.in), .wsplit:not(.in)').forEach(function(el){ find(groupOf(el)).els.push(el) });
+  $$('.bar .tr i[data-w]').forEach(function(i){ find(groupOf(i)).bars.push(i) });
+  return map;
+})();
+function reveal(el){ el.classList.add('in') }
+function fillBar(i){ i._f=1; i.style.width=i.getAttribute('data-w')+'%' }
+function sweep(){
+  var h=innerHeight, k;
+  for(k=GROUPS.length-1;k>=0;k--){
+    var g=GROUPS[k];
+    if(!g.near){
+      if(g.sec.getBoundingClientRect().top > h*1.2) continue;   /* one rect, not forty */
+      g.near=true;
+    }
+    g.els=g.els.filter(function(el){
+      if(el.getBoundingClientRect().top<h*0.9){ reveal(el); return false }
+      return true;
+    });
+    g.bars=g.bars.filter(function(i){
+      if(i.getBoundingClientRect().top<h*0.92){ fillBar(i); return false }
+      return true;
+    });
+    if(!g.els.length && !g.bars.length) GROUPS.splice(k,1);
+  }
+  if(!GROUPS.length && !CNTS.length) stopWatch();
+}
+
+/* ===== counters: one ticker for all of them =====
+   Was nine concurrent 16ms intervals, each formatting a number and writing text on every
+   tick - roughly 560 of each per second during the burst, and precisely the work a
+   background tab throttles hardest. Now one rAF that stops when the last number lands,
+   and a write only when the rendered string has actually changed. */
+var CNTS=$$('.cnt');
+CNTS.forEach(function(el){ el._to=+el.getAttribute('data-to'); el._pre=el.getAttribute('data-pre')||''; el._last=''; el.textContent=el._pre+'0' });
+var RUN=[], TICKING=false;
+function tickAll(now){
+  for(var k=RUN.length-1;k>=0;k--){
+    var el=RUN[k], pr=Math.min(1,(now-el._t0)/1250), e=1-Math.pow(1-pr,3);
+    var txt=el._pre+Math.round(el._to*e).toLocaleString('en-US');
+    if(txt!==el._last){ el._last=txt; el.textContent=txt }
+    if(pr>=1) RUN.splice(k,1);
+  }
+  if(RUN.length) requestAnimationFrame(tickAll); else TICKING=false;
+}
+function land(el){
+  var txt=el._pre+el._to.toLocaleString('en-US');
+  if(txt!==el._last){ el._last=txt; el.textContent=txt }
+  var k=RUN.indexOf(el); if(k>=0) RUN.splice(k,1);
+}
+function runCount(el){
+  if(el._done) return;
+  el._done=true; el._t0=performance.now(); RUN.push(el);
+  /* a starved rAF - a background tab, a throttled frame loop - must never leave one of
+     these reading $0, because the number IS the argument. 2s and it simply lands. */
+  setTimeout(function(){ land(el) },2000);
+  if(!TICKING){ TICKING=true; requestAnimationFrame(tickAll) }
+}
+/* driven by the same sweep, and each one leaves the list the moment it starts */
+function counters(){
+  for(var k=CNTS.length-1;k>=0;k--){
+    var el=CNTS[k];
+    if(el.getBoundingClientRect().top<innerHeight*0.94){ CNTS.splice(k,1); runCount(el) }
+  }
+}
+
+/* ===== cursor ink trail ===== */
+(function(){
+  var cv=$('trail'), ctx=cv.getContext('2d');
+  /* 1.6x of a 1920x1080 viewport is a 5.3 megapixel backing store cleared and re-uploaded
+     on every frame, for a one-pixel ink line. 1x is 2.07Mpx and reads the same. */
+  var DPR=(window.TIER&&TIER.rank>=2)?Math.min(devicePixelRatio||1,1.5):1;
+  var pts=[], W,H, last=0;
+  function size(){ W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px' }
+  size(); addEventListener('resize',size);
+  if(RM || matchMedia('(pointer: coarse)').matches){ cv.remove(); return }
+  addEventListener('pointermove',function(e){
+    var t=performance.now(); if(t-last<14) return; last=t;
+    pts.push({x:e.clientX*DPR,y:e.clientY*DPR,a:1});
+    if(pts.length>22) pts.shift();
+  },{passive:true});
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=1;i<pts.length;i++){
+      var p=pts[i-1], q=pts[i], t=i/pts.length;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+      ctx.strokeStyle='rgba(61,61,54,'+(0.3*t*p.a).toFixed(3)+')';
+      ctx.lineWidth=(9*t+0.6)*DPR*p.a; ctx.lineCap='round'; ctx.stroke();
+    }
+    for(var j=0;j<pts.length;j++){ pts[j].a*=0.93 }
+    while(pts.length && pts[0].a<0.05) pts.shift();
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ===== boiling ink =====
+   Hand-drawn animation "boils": the same line redrawn each frame is never identical.
+   Re-seeding the two turbulence filters a few times a second gives every inked border,
+   button and the enso that same live wobble. Two attribute writes per tick, nothing more. */
+(function(){
+  if(RM) return;
+  /* #ink drives ~48 hairline borders at a 3.2px displacement: re-rolling its seed
+     invalidated 48 filter graphs seven times a second for a wobble nobody can see, so
+     that one is frozen in the markup now. #inkH drives three heavy strokes at 9px,
+     where the boil is the whole point, and it stops when they are off screen. */
+  var T=window.TIER||{rank:2,rm:RM};
+  if(T.rm||T.rank<1) return;
+  var f=document.querySelector('#inkH feTurbulence'); if(!f) return;
+  var i=0, iv=null, rate=(T.rank>=2?140:200);
+  function tick(){ i=(i+1)%6; f.setAttribute('seed', 3+i) }
+  function start(){ if(!iv) iv=setInterval(tick,rate) }
+  function stop(){ if(iv){ clearInterval(iv); iv=null } }
+  start();
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden') stop(); else start();
+  });
+  if(window.IntersectionObserver){
+    var live=0;
+    var io=new IntersectionObserver(function(es){
+      for(var k=0;k<es.length;k++) live+=es[k].isIntersecting?1:-1;
+      if(live>0 && document.visibilityState!=='hidden') start(); else stop();
+    },{rootMargin:'200px'});
+    var hosts=[$('art'), document.querySelector('.aper')];
+    for(var j=0;j<hosts.length;j++) if(hosts[j]) io.observe(hosts[j]);
+  }
+  if(T.onDown) T.onDown(function(to){ if(to==='low') stop() });
+})();
+
+/* ===== frame loop ===== */
+var SY=0, MX=-999, MY=-999;
+addEventListener('scroll',function(){SY=scrollY},{passive:true});
+var HOVER=matchMedia('(hover:hover)').matches;
+/* A scroll-drag fires pointermove on a phone, and MX/MY were then never reset - so a
+   card somewhere in the page stayed .lit for good and the hero art kept a cursor-shaped
+   offset. Both are mouse-only now, and a touch always clears the coordinates. */
+if(HOVER){
+  addEventListener('pointermove',function(e){MX=e.clientX;MY=e.clientY},{passive:true});
+  addEventListener('pointerleave',function(){MX=MY=-999},{passive:true});
+} else {
+  addEventListener('pointerup',function(){MX=MY=-999},{passive:true});
+  addEventListener('pointercancel',function(){MX=MY=-999},{passive:true});
+}
+var TRACK=$('track'), PINW=document.querySelector('.pinwrap'), ART=$('art'), ROD=$('rodProg');
+/* the handscroll keeps a composited layer for five filtered cards only while it is
+   actually on screen, instead of for the life of the page (and below 860px, where the
+   track is display:none, never) */
+if(PINW && window.IntersectionObserver){
+  new IntersectionObserver(function(es){
+    PINW.classList.toggle('live', es[0].isIntersecting && innerWidth>860);
+  },{rootMargin:'300px'}).observe(PINW);
+}
+function frame(){
+  $('nav').classList.toggle('solid',SY>40);
+
+  /* the scroll rod fills as you unroll the page */
+  if(ROD){
+    var mx=document.documentElement.scrollHeight-innerHeight;
+    ROD.style.height=(mx>0?Math.min(100,SY/mx*100):0).toFixed(2)+'%';
+  }
+
+  /* the handscroll: scrolling down pulls the leaves sideways */
+  if(TRACK && PINW && innerWidth>860){
+    var r=PINW.getBoundingClientRect(), span=PINW.offsetHeight-innerHeight;
+    var p=span>0?Math.min(1,Math.max(0,-r.top/span)):0;
+    var dist=Math.max(0,TRACK.scrollWidth-innerWidth+innerWidth*0.1);
+    TRACK.style.transform='translate3d('+(-p*dist).toFixed(1)+'px,0,0)';
+  } else if(TRACK){ TRACK.style.transform='' }
+
+  /* the hero ink drifts a little with the cursor — a nudge, not a tilt-globe */
+  /* the hero ink drifts a little: with the cursor on a mouse, with the scroll on a
+     thumb. Still a nudge of the drawing itself - never a light following anything. */
+  if(ART && !HOVER){
+    if(SY<innerHeight*1.3) ART.style.transform='translate3d(0,'+Math.min(26,SY*0.05).toFixed(1)+'px,0)';
+  } else if(ART && MX>-900){
+    ART.style.transform='translate3d('+(((MX/innerWidth)-.5)*-14).toFixed(1)+'px,'+
+                        (((MY/innerHeight)-.5)*-9).toFixed(1)+'px,0)';
+  }
+
+  /* paper cards lift when the cursor gets near */
+  /* cursor proximity is a mouse idea. On touch it read a rect for every card on every
+     frame to light one at random and then leave it lit, so it simply does not run - the
+     cards keep their own idle drift, which costs nothing. The list is also cached now
+     instead of being queried 60 times a second. */
+  if(HOVER){
+    if(!LITEL) LITEL=$$('.plate, .gcard');
+    for(var i=0;i<LITEL.length;i++){
+      var el=LITEL[i], b=el.getBoundingClientRect();
+      if(b.bottom<-160||b.top>innerHeight+160){ el.classList.remove('lit'); continue }
+      var dx=MX-(b.left+b.width/2), dy=MY-(b.top+b.height/2);
+      el.classList.toggle('lit', (dx*dx+dy*dy) < Math.pow(Math.max(280,b.width*0.78),2));
+    }
+  }
+
+  /* the reveal pass is no longer called from here: it is coalesced below and unhooks
+     itself once everything has appeared, so a finished page does no reveal work at all */
+  RAF=requestAnimationFrame(frame);
+}
+var LITEL=null, RAF=requestAnimationFrame(frame);
+/* rAF is paused for a hidden tab; intervals and observers are not. Shed them too. */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'){
+    if(RAF){ cancelAnimationFrame(RAF); RAF=0 }
+  } else if(!RAF){
+    SY=scrollY; RAF=requestAnimationFrame(frame);
+  }
+});
+/* The 220ms poll is gone. What is left is coalesced to one pass per frame no matter how
+   many scroll events arrive, and it unhooks itself the moment there is nothing left to
+   reveal - so on a finished page this costs exactly nothing. */
+var WQ=false, WIV=null;
+function pass(){ WQ=false; SY=scrollY; sweep(); counters() }
+function queue(){ if(!WQ){ WQ=true; requestAnimationFrame(pass) } }
+function stopWatch(){
+  removeEventListener('scroll',queue);
+  if(WIV){ clearInterval(WIV); WIV=null }
+}
+addEventListener('scroll',queue,{passive:true});
+addEventListener('hashchange',function(){ setTimeout(pass,80) });
+WIV=setInterval(pass,500);                 /* the backstop for an anchor jump */
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(pass);
+pass();
+
+/* ===== ROI model ===== */
+var LAST={cash:0,fee:0};
+(function(){
+  var ids=['bv','bpy','ot','co','abs','rec','sm','smn','sc','cc','cs','tk','hr','fee'], el={};
+  ids.forEach(function(i){el[i]=$(i)});
+  function v(i){ var n=parseFloat(el[i].value); return isFinite(n)?n:0 }
+  function money(n){ return '$'+Math.round(n).toLocaleString('en-US') }
+  function calc(){
+    var bv=v('bv'), bpy=v('bpy');
+    var opt=bv*bpy*(v('ot')/100);
+    var co=bv*bpy*(v('co')/100)*(v('abs')/100)*(v('rec')/100);
+    var svc=v('sm')*v('smn')*v('sc');
+    var cons=bv*(v('cc')/100)*v('cs');
+    var hours=v('tk')*50*v('hr');
+    var cash=opt+co+svc+cons, fee=v('fee');
+    LAST.cash=cash; LAST.fee=fee;
+    $('r1').textContent=money(opt); $('r2').textContent=money(co);
+    $('r3').textContent=money(svc); $('r4').textContent=money(cons);
+    $('r5').textContent=money(hours)+' of time';
+    $('cash').textContent=money(cash);
+    $('feeout').textContent=money(fee);
+    $('roiv').textContent=fee>0?(cash/fee).toFixed(1)+'×':'—';
+    $('percar').textContent=bpy>0?money(cash/bpy):'—';
+  }
+  ids.forEach(function(i){ el[i].addEventListener('input',calc) });
+  calc();
+})();
+
+/* ===== contact / social links (Social Links Button) =====
+   Nothing is invented: a link only renders if you put it here. Empty ones stay off the page. */
+var LINKS={
+  email:'ezra@webber.works',
+  linkedin:'',          /* e.g. https://www.linkedin.com/in/... */
+  instagram:'',         /* e.g. https://instagram.com/... */
+  site:''               /* e.g. https://webber.works */
+};
+var CARD={name:'Ezra', org:'Webber', role:'Founder · builds the thing he sells you'};
+
+/* a .vcf your phone's contacts app understands, built in the browser — nothing is uploaded */
+function vcardHref(){
+  var BS=String.fromCharCode(92), NL=String.fromCharCode(10), CRLF=String.fromCharCode(13,10);
+  var f=function(v){
+    return String(v).split(BS).join(BS+BS).split(NL).join(BS+'n')
+                    .split(',').join(BS+',').split(';').join(BS+';');
+  };
+  var L=['BEGIN:VCARD','VERSION:3.0','FN:'+f(CARD.name),'N:;'+f(CARD.name)+';;;',
+         'ORG:'+f(CARD.org),'TITLE:'+f(CARD.role)];
+  if(LINKS.email) L.push('EMAIL;TYPE=WORK:'+LINKS.email);
+  if(LINKS.site)  L.push('URL:'+LINKS.site);
+  L.push('END:VCARD','');
+  return 'data:text/vcard;charset=utf-8,'+encodeURIComponent(L.join(CRLF));
+}
+var ICON={
+  mail:'<path d="M2 4h12v9H2z"/><path d="M2 4l6 5 6-5"/>',
+  card:'<rect x="1.5" y="3" width="13" height="10"/><path d="M1.5 6.5h13M4.5 10h3"/>',
+  link:'<path d="M6.5 9.5a3 3 0 004.2 0l2.3-2.3a3 3 0 10-4.2-4.2L7.6 4.2"/><path d="M9.5 6.5a3 3 0 00-4.2 0L3 8.8a3 3 0 104.2 4.2l1.2-1.2"/>',
+  inst:'<rect x="2" y="2" width="12" height="12" rx="3.6"/><circle cx="8" cy="8" r="3"/><circle cx="11.8" cy="4.2" r=".7" fill="currentColor" stroke="none"/>',
+  li:'<rect x="2" y="2" width="12" height="12"/><path d="M5 7v5M5 4.6v.1M8 12V9.2a1.6 1.6 0 013.2 0V12"/>'
+};
+(function(){
+  var host=$('slinks'); if(!host) return;
+  var out=[], add=function(href,label,icon,dl){
+    out.push('<a class="sl" href="'+esc(href)+'"'+(dl?' download="ezra-webber.vcf"':' target="_blank" rel="noopener"')+'>'
+      +frameSvg(200,42)
+      +'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+icon+'</svg>'+esc(label)+'</a>');
+  };
+  if(LINKS.email) add('mailto:'+LINKS.email,'Email me',ICON.mail);
+  add(vcardHref(),'Save my contact',ICON.card,true);
+  if(LINKS.linkedin) add(LINKS.linkedin,'LinkedIn',ICON.li);
+  if(LINKS.instagram) add(LINKS.instagram,'Instagram',ICON.inst);
+  if(LINKS.site) add(LINKS.site,'Website',ICON.link);
+  host.innerHTML=out.join('');
+})();
+
+/* ===== peelable corners: hover on a mouse, tap on a phone ===== */
+/* .tk.lift was in the stylesheet and nothing in the page ever set it, so on a phone
+   the price slips answered a tap with nothing. One tap raises one slip. */
+(function(){
+  if(matchMedia('(hover:hover)').matches) return;
+  var tks=$$('.tk');
+  tks.forEach(function(tk){
+    tk.addEventListener('click',function(e){
+      if(e.target.closest('.peel')||e.target.closest('.btn')) return;
+      var on=!tk.classList.contains('lift');
+      tks.forEach(function(o){ o.classList.remove('lift') });
+      tk.classList.toggle('lift',on);
+    });
+  });
+})();
+
+$$('.peel').forEach(function(b){
+  var tk=b.parentNode && b.parentNode.classList.contains('tk') ? b.parentNode : null;
+  b.onclick=function(e){
+    e.preventDefault();
+    var open=b.classList.toggle('open');
+    if(tk) tk.classList.toggle('open',open);
+    b.setAttribute('aria-expanded',open?'true':'false');
+  };
+});
+
+/* ===== phone: fold by the block, with a label that says what is inside =====
+   The picture stays. The paragraph that repeats the picture folds. Each button names
+   its own content, so nothing is hidden behind the words "Read it". */
+(function(){
+  var built=false;
+  function fold(el, label){
+    if(!el || el.parentNode.classList.contains('fold')) return;
+    var wrap=document.createElement('div'); wrap.className='fold';
+    var inner=document.createElement('div');
+    el.parentNode.insertBefore(wrap, el);
+    inner.appendChild(el); wrap.appendChild(inner);
+    var b=document.createElement('button');
+    b.type='button'; b.className='foldb'; b.textContent=label;
+    b.setAttribute('aria-expanded','false');
+    b.onclick=function(){
+      var on=wrap.classList.toggle('open');
+      b.setAttribute('aria-expanded', on?'true':'false');
+    };
+    wrap.parentNode.insertBefore(b, wrap);
+  }
+  function build(){
+    if(built || innerWidth>760) return; built=true;
+    /* the six drawings already say what these paragraphs say */
+    $$('#system .plate > p').forEach(function(el){ fold(el,'What it does') });
+    /* the number on a leak card is the argument; the paragraph is the evidence */
+    $$('#leakStack .plate > p').forEach(function(el){ fold(el,'Where it goes') });
+    /* the guarantee itself always stays open. Only the test folds. */
+    $$('#guard .gtest').forEach(function(el){
+      var b=el.querySelector('b'); if(b) b.remove();
+      fold(el,'How you check it');
+    });
+  }
+  build();
+  addEventListener('resize', build, {passive:true});
+})();
+
+/* ===== thumb bar: mark the section being read ===== */
+(function(){
+  var links=$$('#tabs a'); if(!links.length) return;
+  var secs=links.map(function(a){ return $(a.getAttribute('href').slice(1)) });
+  function mark(){
+    var best=-1, bestTop=-1e9;
+    for(var i=0;i<secs.length;i++){
+      if(!secs[i]) continue;
+      var t=secs[i].getBoundingClientRect().top - innerHeight*0.35;
+      if(t<=0 && t>bestTop){ bestTop=t; best=i }
+    }
+    for(var j=0;j<links.length;j++) links[j].classList[j===best?'add':'remove']('on');
+  }
+  mark(); addEventListener('scroll', mark, {passive:true});
+})();
+
+/* ===== SpotlightReveal — ported from the Framer component, same read, no React =====
+   The original springs a radial-gradient mask under the pointer. So does this, with a
+   lerp instead of a spring and a rAF that stops the moment it has settled. It is on
+   leaf 02 and nowhere else: that leaf is the one argument on this page about seeing,
+   and the hero is off limits for cursor lights. */
+(function(){
+  var el=$('spot'); if(!el) return;
+  if(RM){ el.classList.add('rm'); return }
+  var TOUCH=!matchMedia('(hover:hover)').matches;
+  if(TOUCH || (window.TIER && window.TIER.rank<1)){
+    /* One tap flips between "as you described it" and "as he sees it". The drag version
+       faded the car out on every finger-lift, so the reader could never actually look at
+       the thing being argued about - and it repainted a mask every frame to do it. */
+    var ht=el.querySelector('.hint'); if(ht) ht.textContent='Tap to see it specified';
+    el.setAttribute('role','button');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label','Compare the car as described with the car as specified');
+    el.onclick=function(){
+      var on=el.classList.toggle('shown');
+      if(ht) ht.textContent = on ? '' : 'Tap to see it specified';
+    };
+    el.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click() } };
+    return;
+  }
+  var sx=.5, sy=.54, tx=.5, ty=.54, on=0, ton=0, raf=0, auto=0, touched=false;
+  function paint(){
+    el.style.setProperty('--sx',(sx*100).toFixed(2)+'%');
+    el.style.setProperty('--sy',(sy*100).toFixed(2)+'%');
+    el.style.setProperty('--so',on.toFixed(3));
+  }
+  function tick(){
+    sx+=(tx-sx)*.2; sy+=(ty-sy)*.2; on+=(ton-on)*.13; paint();
+    if(Math.abs(tx-sx)>.001||Math.abs(ty-sy)>.001||Math.abs(ton-on)>.005){ raf=requestAnimationFrame(tick) }
+    else { raf=0; sx=tx; sy=ty; on=ton; paint() }
+  }
+  function kick(){ if(!raf) raf=requestAnimationFrame(tick) }
+  function at(e){
+    var r=el.getBoundingClientRect();
+    tx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    ty=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+    ton=1; kick();
+  }
+  function hand(e){ touched=true; if(auto){cancelAnimationFrame(auto);auto=0} at(e) }
+  el.addEventListener('pointerenter',hand);
+  el.addEventListener('pointermove',hand,{passive:true});
+  el.addEventListener('pointerdown',hand);
+  el.addEventListener('pointerleave',function(){ ton=0; kick() });   /* mouse only: see the touch branch above */
+  /* a phone never hovers, so the light takes two slow passes by itself the first
+     time the leaf is on screen, then hands over to the finger for good */
+  var swept=false;
+  function sweep(t0){
+    if(touched) return;
+    var d=(performance.now()-t0)/5000;
+    if(d>=1){ ton=0; kick(); auto=0; swept=true; return }
+    var ph=d%1;
+    tx=.13+.74*(ph<.5?ph*2:2-ph*2); ty=.54; ton=1; kick();
+    auto=requestAnimationFrame(function(){ sweep(t0) });
+  }
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting && !touched && !auto && !swept){ sweep(performance.now()) }
+        else if(!en.isIntersecting && auto){ cancelAnimationFrame(auto); auto=0; ton=0; kick() }
+      });
+    },{threshold:.5}).observe(el);
+  }
+  paint();
+})();
+
+/* ===== Paper Crumple Form — the sheet you send becomes the docket you keep =====
+   The Framer component rasterises the live form to a canvas and warps a mesh. That is
+   ~250KB and a per-frame repaint; this is the same four beats (fold, crumple, throw,
+   unfold) on compositor transforms and a clip-path, and it only ever runs once. */
+(function(){
+  var f=$('pfForm'); if(!f) return;
+  var ball=$('pfBall'), dock=$('pfDock'), err=$('pfErr');
+  /* hover only. On touch, pointerenter fires on the first touch of a FIELD, so tapping
+     the email box ran a .8s clip-path + scale + rotate on the whole sheet while the
+     keyboard was coming up - jank at the exact moment of conversion. */
+  if(!RM && matchMedia('(hover:hover)').matches){
+    f.addEventListener('pointerenter',function(){ f.classList.add('fold') });
+    f.addEventListener('pointerleave',function(){ f.classList.remove('fold') });
+    f.addEventListener('focusin',function(){ f.classList.remove('fold') });
+  }
+  function docketNo(seed){
+    var h=0,i; for(i=0;i<seed.length;i++){ h=(h*31+seed.charCodeAt(i))>>>0 }
+    return '0'+(h%800+120);
+  }
+  function note(name,shop,mail,ramp){
+    return 'Name: '+name+'\nShop: '+shop+'\nEmail: '+mail+
+           (ramp?'\nOn the ramp: '+ramp:'')+
+           '\n\nI would like the 25-minute Build Spec Session — my numbers in the model, the demo running.';
+  }
+  function show(name,shop,mail,ramp){
+    var no=docketNo(shop+mail);
+    var href='mailto:'+LINKS.email+'?subject='+encodeURIComponent('Build Spec Session — '+shop)+
+             '&body='+encodeURIComponent(note(name,shop,mail,ramp));
+    dock.innerHTML='<div class="cre"></div>'+
+      '<div class="dk">Build spec session &#183; docket '+no+'</div>'+
+      '<h4>It is written, '+esc(name.split(' ')[0])+'.</h4>'+
+      '<p>Nothing left this page. The note below is yours to send &#8212; one tap opens it in your own mail app, already filled in.</p>'+
+      '<dl><dt>Shop</dt><dd>'+esc(shop)+'</dd>'+
+      '<dt>Reply to</dt><dd>'+esc(mail)+'</dd>'+
+      '<dt>I answer in</dt><dd>One working day</dd></dl>'+
+      '<a class="btn pri" href="'+esc(href)+'" style="width:100%;justify-content:center;margin-top:16px">'+
+      frameSvg(400,48)+'Open it in your mail app</a>'+
+      '<button class="btn" id="pfAgain" type="button" style="width:100%;justify-content:center;margin-top:10px">'+
+      frameSvg(400,44)+'Change something</button>';
+    dock.classList.add('open');
+    var again=$('pfAgain');
+    if(again) again.onclick=function(){
+      dock.classList.remove('open'); dock.innerHTML='';
+      f.classList.remove('ball'); ball.className='pball'; ball.style.opacity='';
+    };
+  }
+  function run(name,shop,mail,ramp){
+    if(RM){ f.classList.add('ball'); show(name,shop,mail,ramp); return }
+    f.classList.remove('fold');
+    f.classList.add('ball');                                   /* 1. it crumples   */
+    setTimeout(function(){ ball.className='pball fly' },540);   /* 2. it is thrown  */
+    setTimeout(function(){ ball.className='pball back' },1180); /* 3. it comes back */
+    setTimeout(function(){ ball.style.opacity='0'; show(name,shop,mail,ramp) },1720); /* 4. it opens */
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('pfName').value.trim(), shop=$('pfShop').value.trim(),
+        mail=$('pfMail').value.trim(), ramp=$('pfNote').value.trim();
+    var miss=[];
+    if(!name) miss.push('your name');
+    if(!shop) miss.push('the shop');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) miss.push('an email I can reply to');
+    if(miss.length){
+      err.hidden=false;
+      err.textContent='I still need '+(miss.length>1?miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]:miss[0])+'.';
+      return;
+    }
+    err.hidden=true;
+    run(name,shop,mail,ramp);
+  });
+})();
+
+renderNav();
+if(location.hash==='#signin') authModal('in');
 </script>
 </body>
 </html>
