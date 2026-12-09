@@ -57,6 +57,19 @@ When the brief wants motion but WebGL can't be verified, a static page driven by
 - **Beat the 500KB bundle warning:** three.js alone is ~290KB gzip. Lazy-load the `<Canvas>` (dynamic import) so first paint isn't blocked, and split vendor with `build.rollupOptions.output.manualChunks`. Acceptable to skip for a throwaway concept; fix before any paid delivery (it's in the web3d-perf gate).
 - **Scroll→3D wiring that works:** a tall sticky "reveal" section + a Lenis raf loop that computes progress from `getBoundingClientRect()` into a `progressRef`, then ease that ref inside `useFrame` (never apply raw scroll — it snaps). Keep DOM content in normal flow *over* a `position:fixed` Canvas.
 
+## Framer builds (Framer MCP) — patterns that work
+
+When the stack is Framer (client-owned site), everything goes through `exec` programs. Learned on Veloz Studio (see LEARNINGS 2026-12-09):
+- **Read before you write numbers/enums.** `api.controls.components([id])` first: external components use their own scales (0–1 vs 0–100), enums often want **variant IDs** not titles, string arrays want `{ value }` items.
+- **External components:** `api.modules.lookup(url)` / `tree.installComponent(id)` → insert the returned `module:...` id. Raw catalog ids fail.
+- **One template, many distinct pages:** CMS detail page + a full-width wrapper whose `fill` is bound to a colour field, and every text's `textColor` bound to an ink field. Pages under a layout template can't take `fill`/padding on the breakpoint — use the wrapper.
+- **"Items of the current detail item":** list filter `{ variableId: ref(referenceVar, list), transforms: [{ name: "equals", value: ref("id", page) }] }`. Verify with `screenshot(page, { collectionItemId })`.
+- **New pages need breakpoints:** `tree.createVariant(primary, id, { gesture: null, left, width: "810px" | "390px" })`, then override replicas via compound ids (`${replicaId}${nodeId}`).
+- **Duplicated text presets carry responsive slots** — re-set `breakpoint.medium/small.fontSize` after `tree.duplicate`.
+- **Code components:** keep a static/canvas fallback; animate transform/opacity only; respect reduced motion. Their runtime behaviour does NOT show in screenshots — tell the user what is unverified.
+- **Prove asset properties visually** (e.g. PNG transparency: screenshot it on a black frame) instead of assuming.
+- Do a responsive pass on Tablet/Phone replicas for every new section before calling it done (horizontal headers → vertical, grids → fewer columns, pixel-positioned code-component props re-set per breakpoint).
+
 ## Don't
 
 - Don't fake 3D with CSS transforms and call it a 3D site.

@@ -51,6 +51,7 @@ Reject our own work against this list before showing the client. We failed here 
 - **Vanilla three.js + Vite** — when bundle size / fine control matters or the site is one bespoke scene.
 - **OGL / raw WebGL** — shader-first, ultra-light, hero pieces where every kb counts.
 - **Pre-rendered (UE5/Blender video) + light DOM** — when the "3D" is cinematic, not interactive. Cheapest to ship, often the smartest call.
+- **Framer (via the Framer MCP)** — when the client's site already lives in Framer or they must edit content themselves (CMS, forms, hosting built in). Motion via Framer effects + TSX code components; verify with Framer screenshots. See the Framer section in `web3d-build`.
 
 Pick explicitly and write the choice + reason into the project's LEARNINGS entry.
 

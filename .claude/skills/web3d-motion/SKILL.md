@@ -26,6 +26,12 @@ These are not optional flourishes; their absence is what made past work "bland".
 
 (When WebGL can't be verified — see web3d-build verifiability rule — implement ALL of the above in plain DOM/CSS/JS + a scrubbed `<video>`. None of it requires WebGL.)
 
+12. **Pattern-interrupt bands between sections** (when the brief asks for "hectic" transitions): short full-width bands that bridge two section colours with a hard diagonal split and add motion — crossing marquee ribbons whose speed jumps with scroll velocity, scroll-linked shutter slats, or a "blip" (scanline → flash → new colour + RGB-split word). The band's top colour = the previous section's fill, bottom = the next one's, so there is still no visible seam.
+13. **Entrance-then-stay.** Hero objects that "move in" (slide from a side, or small→big) should land once and stay put — compute layout at the final position, animate from an offset with a decelerating curve (`cubic-bezier(0.16,1,0.3,1)`), trigger on view, never loop.
+14. **Dwell reactions, not cursor-chasing**, when asked: after the pointer rests on an item for ~1s, *every* item makes one small choreographed move (staggered), independent of cursor position.
+
+Framer-native equivalents (when the stack is Framer): `textEffect` (word/character tokens, `blur` + `y`, onMount/onInView) for headline assembly; `appearEffect` for entrances; `styleTransformEffect` with `trigger: "onScroll"` for scroll-synced offsets; `parallaxEffect` for depth; code overrides/components for anything scroll-scrubbed.
+
 ## The stack
 
 - **Lenis** — smooth/inertial scroll. Foundation of the premium feel. Sync it to GSAP's ticker and to the R3F render loop.
