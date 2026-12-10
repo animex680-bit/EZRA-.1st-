@@ -31,6 +31,34 @@ A 3D site that stutters is slop no matter how it looks. This is a **gate**: a bu
 - [ ] Lighthouse run; Performance reasonable given the 3D (don't chase 100, but no obvious red flags).
 - [ ] No console errors; memory stable over time (no leak from undisposed objects).
 
+## Network efficiency (when the client says speed is priority #1)
+
+Frame budget is only half of it. A site that renders at 60fps but stalls for
+900ms when you reach a section still feels slow. Add these to the gate:
+
+- [ ] Two bundles, split per device at the edge by `user-agent` rewrite — a
+      phone never downloads desktop-only code or a smooth-scroll library.
+- [ ] A prefetch scheduler: nearest-first (N+1, N+2), then heaviest-first in
+      idle time. **Prove the order** under CDP throttling by sitting on the
+      hero and logging the request sequence.
+- [ ] Images decoded with `img.decode()` in the idle window, never during a
+      scroll frame. Hard parallel cap (4) so warming cannot starve a real
+      request.
+- [ ] `navigator.connection`: on `saveData` / `slow-2g` / `2g`, warm the hero
+      only and skip the prefetch sweep. Assert the image count.
+- [ ] `content-visibility: auto` on sections, with `contain-intrinsic-size` set
+      to the **content-box** height (measured height minus vertical padding),
+      and pinned sections exempted. Then walk the page and assert
+      `document.body.scrollHeight` is stable to within single-digit pixels —
+      an unstable document height silently mis-positions every scroll trigger
+      below it.
+- [ ] Immutable, year-long cache headers on hashed assets; `must-revalidate` on
+      the HTML entries.
+- [ ] `preconnect` to the image CDN and the font host; `preload` the LCP image
+      with `fetchpriority="high"`.
+- [ ] Marquees and other always-running tweens paused by IntersectionObserver
+      while offscreen.
+
 ## Measurement
 
 - `stats.js` / R3F `Perf` (drei) for FPS, draw calls, memory during dev.

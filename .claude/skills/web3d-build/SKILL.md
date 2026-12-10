@@ -57,6 +57,137 @@ When the brief wants motion but WebGL can't be verified, a static page driven by
 - **Beat the 500KB bundle warning:** three.js alone is ~290KB gzip. Lazy-load the `<Canvas>` (dynamic import) so first paint isn't blocked, and split vendor with `build.rollupOptions.output.manualChunks`. Acceptable to skip for a throwaway concept; fix before any paid delivery (it's in the web3d-perf gate).
 - **Scroll→3D wiring that works:** a tall sticky "reveal" section + a Lenis raf loop that computes progress from `getBoundingClientRect()` into a `progressRef`, then ease that ref inside `useFrame` (never apply raw scroll — it snaps). Keep DOM content in normal flow *over* a `position:fixed` Canvas.
 
+## When to LEAVE a visual builder (decide before you start)
+
+Framer, Webflow and friends are the right call for most marketing sites. Three
+requirements, and only these three, mean you must build it coded instead:
+
+1. **Separate bundles per device.** A builder ships one bundle to every device.
+   If the brief says the heavy desktop experience must not reach phones, the
+   split has to happen at the edge, not in CSS.
+2. **A true scroll lock.** Viewport-triggered effects cannot hold the viewport.
+   Only a pinned, scrubbed timeline can guarantee an animation finishes before
+   the next section can arrive.
+3. **Ordered prefetch.** Builders give no hook for "warm the heavy sections
+   below while the visitor reads the hero."
+
+If a brief needs any of these, say so up front and rebuild coded. Do not spend
+a round trying to approximate them with overrides — it reads as a workaround
+and the client will feel it. Everything else (CMS, visual editing, fast
+iteration) argues for staying.
+
+## The two-build pattern (device split at the edge)
+
+```
+veloz/
+  site.config.js          # the ONLY file to edit to re-skin
+  build/markup*.js        # HTML generated from the config at build time
+  vite.config.js          # two HTML entries -> dist/desktop, dist/mobile
+  vercel.json             # user-agent rewrite picks the build at the edge
+  shared/{css,js}         # core + per-section modules, imported explicitly
+  desktop/{index.html,main.js}
+  mobile/{index.html,main.js}
+```
+
+- Two `rollupOptions.input` entries, one per device. Nothing in `desktop/` is
+  reachable from `mobile/`, so a phone cannot download desktop-only code.
+- `vercel.json` rewrites `/` by `user-agent` header to `/mobile/index.html` or
+  `/desktop/index.html`. No client-side redirect, so no extra round trip. Add
+  `/d` and `/m` routes so either build can be opened from any device for QA.
+- Generate the markup from the config with a Vite `transformIndexHtml` plugin.
+  Load the config via a `file://` URL plus a cache-buster and
+  `/* @vite-ignore */`, or Vite tries to resolve the query as a bundle path and
+  the build fails. This keeps real copy in the served HTML (fast first paint,
+  indexable) with one source of truth for both builds.
+- Mobile gets **no smooth-scroll library**. Import Lenis behind a dynamic
+  `import()` on the desktop path only; native momentum scrolling is already
+  GPU-driven and wrapping it in JS is the main cause of phone "drag". Confirm
+  with `performance.getEntriesByType("resource")` that the mobile build never
+  fetches it.
+
+## The prefetch scheduler (nearest-first, then heaviest-first)
+
+When a brief says "prioritize heavy" or "it should already be waiting for me":
+
+1. Each section registers `{ id, el, weight, load: () => import(...), assets }`.
+   `weight` is a rough cost, 1 trivial to 10 heaviest.
+2. An IntersectionObserver with `rootMargin: "-45% 0px -45% 0px"` tracks the
+   current section.
+3. **Nearest-first**: warm N+1 and N+2 with a large priority boost (+100, +90),
+   and N−1 with a smaller one, so they jump the queue.
+4. **Heaviest-first**: once the neighbours are warm and `requestIdleCallback`
+   fires, take the still-cold sections sorted by descending weight and warm one
+   or two per idle slice.
+5. One queue, hard parallel cap of 4, sorted by weight on every pump.
+6. Warm images with `new Image()` + `img.decode()` inside the idle window, so no
+   scroll frame pays the decode.
+7. `navigator.connection`: on `saveData`, `slow-2g` or `2g`, warm N+1 only and
+   skip the heaviest-first sweep entirely.
+
+**Prove the order, don't claim it.** Throttle with CDP
+`Network.emulateNetworkConditions`, add a delay in a `page.route` handler, sit
+on the hero without scrolling, and log the request order. It should come out
+hero → heaviest → next heaviest. Also assert that on a simulated 2g/save-data
+connection only the hero image is fetched.
+
+## content-visibility: the padding trap
+
+`content-visibility: auto` plus `contain-intrinsic-size` is a big win on a long
+page, but **`contain-intrinsic-size` reserves the CONTENT box**. Reserving a
+section's measured `offsetHeight` inflates it by exactly its own vertical
+padding while it is skipped, which drags every ScrollTrigger position below it.
+
+- Set the reserve to `offsetHeight − paddingTop − paddingBottom`.
+- Exempt pinned sections with a `.no-cv` class; a pin spacer and
+  content-visibility do not mix.
+- **Verification is mandatory**: walk the whole page in ~24 steps and diff
+  `document.body.scrollHeight` at each. Spread should be single-digit pixels.
+  On this project the naive version drifted 1392px; the fix brought it to 6px.
+
+## Scroll locks
+
+To guarantee an animation completes before the next section can arrive, pin and
+scrub — never guess a scroll distance and never use a timer:
+
+```js
+ScrollTrigger.create({
+  trigger: section, start: "top top",
+  end: () => "+=" + Math.round(innerHeight * 1.25),
+  pin: inner, pinSpacing: true, anticipatePin: 1,
+  scrub: 0.55, invalidateOnRefresh: true
+})
+```
+
+Verify by sampling the animated value against
+`nextSection.getBoundingClientRect().top` at increasing `scrollY`: the value
+must reach its end state while the next section is still below the fold.
+
+## Framer components cannot be reused in a coded build
+
+Framer marketplace components are React modules compiled against Framer's own
+runtime. There is no path to dropping one into a Vite site. If a client asks
+for "those Framer buttons", say so plainly and build the interaction to the same
+standard: a fill that sweeps in from whichever edge the pointer crossed, a label
+that swaps upward, a few pixels of magnetic pull, all transform/clip-path, all
+skipped on `(hover: none)` and `prefers-reduced-motion`.
+
+## Never request an asset that is not there
+
+A config field for an optional asset (a brand logo, a client photo) defaults to
+`null`, and the markup emits **no element at all** until a path is set. An early
+version of this build emitted eight `<img>` tags for logo files that did not
+exist — 16 404s on every page load. Ship a README in the asset folder telling
+the client where to drop the real files and how to point the config at them.
+
+## Measure "fit one screen" claims
+
+When a brief says "fit all three in one screen", measure it:
+`innerHeight − stickyHeaderHeight − margin` against the rendered block height,
+then step a CSS scale custom property down in 4% increments to a hard
+readability floor (0.72 worked here). If it still does not fit, switch to a
+scrollable fallback and log a warning naming the numbers. Then assert in a real
+browser that every card's `getBoundingClientRect()` sits inside the viewport.
+
 ## Framer builds (Framer MCP) — patterns that work
 
 When the stack is Framer (client-owned site), everything goes through `exec` programs. Learned on Veloz Studio (see LEARNINGS 2026-12-09):

@@ -139,3 +139,83 @@ This file is the memory of the pipeline. Read it at the start of every 3D web pr
 - MISTAKES: first liquid version used feTile (bands without displacement) and missed the post-mount viewBox change (clipped filter) — both caught only because I screenshotted the real Framer render after the harness. Patching an array control to a shorter array silently kept the old last item.
 - Not verifiable here (reported to user): the live site in a real browser (sandbox can't reach framer.app), Framer-native parallax/scroll effects, 3D-Rotate's own animation, real-device FPS of the SVG displacement filter.
 - SKILL EDITS made: web3d-build Framer section — brief re-read rule, display:contents override wrapper + export-function detection, enhancing non-localizable components via DOM, liquid SVG recipe, CustomEvent sync, cursor-proximity recipe, API formats, parallax placement rule; framer-harness/overrides/ gains GlassReact, LiquidWater, PathReveal, MarqueSync as reusable patterns.
+
+## 2026-12-10 — Veloz Studio, round 4: Framer → coded two-build rebuild
+
+### Why we left Framer
+The client's #1 priority was "no lag, no drag at all", with predictive loading
+("if I spend five minutes on the hero, the sections below should already be
+finished and waiting") and a scroll-LOCKED hero. None of those three are
+reachable in Framer: it ships one bundle to every device, its effects are
+viewport-triggered rather than pinned-scrub, and there is no hook for an
+idle-time prefetch scheduler. Framer is right up to the point where the
+performance contract becomes the deliverable. **Rule: when a brief makes
+device-split bundles, true pinning, or prefetch ordering a requirement, that
+is the signal to leave a visual builder, not a reason to fight it.**
+
+### contain-intrinsic-size reserves the CONTENT box
+`content-visibility: auto` on sections is a large win, but
+`contain-intrinsic-size: auto <h>` specifies the **content** box. Reserving
+the measured `offsetHeight` therefore inflates each skipped section by exactly
+its own vertical padding. On this build that drifted the document height by
+1392px over a full scroll pass, dragging every ScrollTrigger position below it.
+Setting the reserve to `offsetHeight − paddingTop − paddingBottom` cut the
+drift to 6px desktop / 4px mobile. The observed per-section deltas matched the
+padding to the pixel (services 216 = 2×12vh, book 234 = 2×13vh), which is how
+the cause was identified. **Always verify by walking the whole page and
+diffing `document.body.scrollHeight` at each step; a scroll-animated page with
+content-visibility and no such check is silently mis-positioned.**
+
+### A pin IS the scroll lock
+"The animation has not finished before the next section arrives" does not need
+a scroll-distance guess or a timer. Pin the section and scrub the animation
+across the pin: the viewport physically cannot advance until the scrub
+completes. Verified by sampling car scale against `#next.getBoundingClientRect().top`
+at increasing scrollY — the scale reached 1 while the next section was still
+below the fold.
+
+### Scheduler: nearest-first, then heaviest-first
+Two phases beat one. Warm N+1 and N+2 (what the visitor is about to hit) with a
+large priority boost, then, once those settle and the main thread goes idle,
+sweep everything still cold in descending weight order. A weight-sorted queue
+with a hard parallel cap (4) is all it takes. Proven under CDP throttling: the
+request order came out hero → services(6 images) → gallery(6) → runaround(1) →
+testimonials(4), i.e. heaviest first. Decode with `img.decode()` inside the idle
+window so no scroll frame pays the decode. Honour `saveData`/2g by warming only
+the hero — verified: 1 image instead of 18.
+
+### Mobile means no smooth-scroll library
+The biggest single source of "drag" on phones is wrapping native momentum
+scrolling in JS. Native scrolling is already GPU-driven on iOS and Android.
+Load Lenis behind a dynamic `import()` on the desktop path only; the mobile
+bundle then never fetches it (confirmed: no lenis entry in the mobile
+`performance.getEntriesByType("resource")` list).
+
+### Build-time markup from the config file
+Generating the HTML from `site.config.js` through a Vite `transformIndexHtml`
+plugin gives all three things at once: real copy in the served HTML (fast first
+paint, indexable), one file to re-skin the template, and no duplication between
+the desktop and mobile markup beyond the layout differences. Load the config
+through a `file://` URL with a cache-buster and `/* @vite-ignore */`, otherwise
+Vite tries to resolve the query string as a bundle path and the build fails.
+
+### Framer marketplace components do not transfer to a coded build
+They are React modules compiled against Framer's own runtime. There is no way
+to drop one into a Vite site. When a client asks for "Framer's buttons" in a
+coded build, say so plainly and build the interaction to the same standard
+instead — sweep fill keyed to the pointer's entry side, label swap, small
+magnetic pull, all transform/clip-path, all skipped on touch.
+
+### Do not request placeholder assets that are not there
+An early version emitted `<img src="/marks/<brand>.svg">` for eight brands that
+had no files, producing 16 404s on every load. Make the config field null by
+default and emit no element at all until a path is set. A 404 is a round trip
+spent on nothing.
+
+### Measure the "fit one screen" claims, never assert them
+For "all three prices in one mobile screen", measure the rendered header plus
+card-stack height against `innerHeight` minus the sticky header, step a CSS
+scale variable down in 4% increments to a hard readability floor (0.72), and
+if it still does not fit, fall back to a scrollable list and say so in the
+console. On an iPhone 13 it fit at scale 1.0 (cards 227→567px in a 664px
+viewport) — but the mechanism is there for smaller screens.
