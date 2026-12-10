@@ -8,6 +8,7 @@
    ============================================================ */
 
 import { gsap, ScrollTrigger, reducedMotion } from "../core/scroll.js"
+import { onFirstVisible } from "../core/visible.js"
 
 export function mount(el, { mode }) {
   const svg = el.querySelector("#prSvg")
@@ -52,6 +53,10 @@ export function mount(el, { mode }) {
   }
 
   place()
+  // The mount happens during the prefetch pass, when content-visibility
+  // may still be skipping this section and every measurement reads zero.
+  // Place again the moment it is genuinely laid out.
+  onFirstVisible(el, place)
   // Re-place after fonts settle, since the stage height can shift.
   if (document.fonts?.ready) document.fonts.ready.then(place)
   ScrollTrigger.addEventListener("refreshInit", place)

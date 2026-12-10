@@ -49,8 +49,28 @@
 /* ---- pricing: three plans inside one screen ----
    --pc-fit is driven by the pricing module, which measures the real
    height and steps this down until the three plans fit. */
-.pc { padding: 20px 0 40px; }
-.pc-compact { --pc-fit: 1; min-height: 100svh; display: grid; align-content: center; }
+/* The vertical padding lives on the inner wrap, not the section, so the
+   section's content box equals its border box. That makes the
+   contain-intrinsic-size reserve exact instead of padding-dependent -
+   and the skipped and rendered states report a padding of 60/60 and
+   20/40 respectively, so a pixel constant could never match both. */
+.pc { padding: 0; }
+.pc-compact > .wrap { padding-block: 20px 40px; }
+.pc-compact {
+  /* No svh here. Chromium resolves 100svh to 611px and then to 664px on
+     the same emulated phone, which moves the document by 53px as you
+     scroll past. The pricing module sets min-height from innerHeight
+     instead - the same number its one-screen fit budget uses - so the
+     CSS and the measurement agree by construction. */
+  --pc-fit: 1; display: grid; align-content: center;
+  /* Opted OUT of content-visibility on purpose. Its height is driven by
+     min-height:100svh, and Chromium resolves 100svh differently for
+     min-height (611px) than for contain-intrinsic-size (664px) on a
+     phone, so the reserve can never match and the document height moves
+     by ~53px as you scroll past. A three-row price list costs nothing to
+     lay out, so there is no benefit worth that. */
+  content-visibility: visible;
+}
 .pc-compact .pc-head { gap: 10px; margin-bottom: calc(14px * var(--pc-fit)); }
 .pc-compact .pc-size, .pc-compact .pc-b {
   padding: calc(7px * var(--pc-fit)) calc(11px * var(--pc-fit));
@@ -80,7 +100,8 @@
                         padding: 3px 8px; margin-top: calc(4px * var(--pc-fit)); }
 /* If the floor is reached and they still do not fit, let the list
    scroll rather than clip anything off the screen. */
-.pc-compact:not(.pc-fits) { min-height: auto; padding: 60px 0; }
+.pc-compact:not(.pc-fits) { min-height: auto; }
+.pc-compact:not(.pc-fits) > .wrap { padding-block: 60px; }
 
 /* ---- iceberg: smaller, words inside the ice, tap to read ---- */
 .ic-sm .ic-stage { max-width: 420px; }
@@ -107,6 +128,15 @@
 .gl-rail::-webkit-scrollbar { display: none; }
 .gl-card { scroll-snap-align: center; }
 
+/* ---- before/after, stats, word band ---- */
+.ba-stage { aspect-ratio: 4 / 3; }
+.ba-grip { width: 40px; height: 40px; }
+.ba-cap { font-size: 8.5px; padding: 6px 10px; bottom: 10px; }
+.ba-cap-b { left: 10px; }
+.ba-cap-a { right: 10px; }
+.st-grid { grid-template-columns: 1fr; gap: 26px; }
+.wc-in { flex-direction: column; align-items: center; gap: 2px; }
+
 /* ---- testimonials / booking / faq ---- */
 .ts-grid { grid-template-columns: 1fr; }
 .bk-grid, .bk-form, .fq-grid { grid-template-columns: 1fr; }
@@ -124,14 +154,19 @@
    that padding until the section first renders, which drags every
    scroll position below it. Measured at 1440x900 and iPhone 13; the
    `auto` keyword means the browser uses its own size once a section
-   has rendered, so any residual error applies to the first pass only. */
+   has rendered, so any residual error applies to the first pass only.
+   Pinned sections (hero, marques) opt out with .no-cv.
+   Any module that measures its own layout must do so via
+   onFirstVisible, not at mount - see shared/js/core/visible.js. */
+#reveal { contain-intrinsic-size: auto 302px; }
+#trust { contain-intrinsic-size: auto 336px; }
 #process { contain-intrinsic-size: auto 1466px; }
 #services { contain-intrinsic-size: auto 2658px; }
-#pricing { contain-intrinsic-size: auto 604px; }
+/* #pricing is exempt from content-visibility - see .pc-compact above. */
 #iceberg { contain-intrinsic-size: auto 660px; }
 #gallery { contain-intrinsic-size: auto 470px; }
 #voices { contain-intrinsic-size: auto 1020px; }
 #book { contain-intrinsic-size: auto 749px; }
 #runaround { contain-intrinsic-size: auto 392px; }
 #faq { contain-intrinsic-size: auto 536px; }
-.mr { content-visibility: auto; contain-intrinsic-size: auto 29px; }
+.mr { content-visibility: auto; contain-intrinsic-size: auto 27px; }

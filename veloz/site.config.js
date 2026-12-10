@@ -40,6 +40,37 @@ export const site = {
     scrollHint: "SCROLL"
   },
 
+  /* ---------- BEFORE / AFTER REVEAL ---------- */
+  beforeAfter: {
+    label: "THE DIFFERENCE",
+    before: { img: CDN + "Tq5clp4oxSUS45bm8HExGAkgM.png", caption: "BEFORE \u00b7 DIRTY & MUD" },
+    after:  { img: CDN + "LRYwQ6byL58FKCBHNojjLyVYBo.png", caption: "AFTER \u00b7 SPOTLESS & GLOSSY" },
+    // Where the divider sits when the section first arrives, 0-1.
+    start: 0.62,
+    hint: "Drag"
+  },
+
+  /* ---------- TRUST / STATS BAND ----------
+     OFF by default and deliberately empty. These are business claims, so
+     nothing is invented here: put YOUR OWN verified figures in and flip
+     `enabled` to true. Each number counts up from zero when it scrolls in.
+     `value` is the number, `suffix` what follows it ("+", "%", "/5").   */
+  stats: {
+    enabled: false,
+    items: [
+      { value: null, suffix: "/5", decimals: 1, label: "RATING",      note: "" },
+      { value: null, suffix: "+",  decimals: 0, label: "CARS DETAILED", note: "" },
+      { value: null, suffix: "%",  decimals: 0, label: "RETURN RATE",  note: "" }
+    ]
+  },
+
+  /* ---------- ROTATING WORD BAND ---------- */
+  wordCycle: {
+    prefix: "We",
+    words: ["DETAIL.", "CORRECT.", "PROTECT.", "RESTORE."],
+    holdMs: 1700
+  },
+
   /* ---------- SECTION 2 — PROCESS ---------- */
   process: {
     label: "THE PROCESS",

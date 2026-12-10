@@ -4,6 +4,13 @@
    prefetch set automatically. */
 
 export const SECTIONS = [
+  { id: "reveal",   sel: "#reveal",   weight: 8,
+    load: () => import("./sections/beforeafter.js"),
+    assets: s => [s.beforeAfter.before.img, s.beforeAfter.after.img] },
+
+  { id: "trust",    sel: "#trust",    weight: 1,
+    load: () => import("./sections/stats.js") },
+
   { id: "process",  sel: "#process",  weight: 3,
     load: () => import("./sections/process.js") },
 
@@ -26,6 +33,9 @@ export const SECTIONS = [
   { id: "gallery",  sel: "#gallery",  weight: 9,
     load: () => import("./sections/gallery.js"),
     assets: s => s.gallery.items.map(i => i.img) },
+
+  { id: "wordCycle",sel: "#wordCycle",weight: 1,
+    load: () => import("./sections/wordcycle.js") },
 
   { id: "voices",   sel: "#voices",   weight: 6,
     load: () => import("./sections/testimonials.js"),

@@ -7,6 +7,7 @@ export function mount(el, { mode }) {
   if (reducedMotion) return
   cards.forEach((c, i) => {
     const img = c.querySelector("img")
-    if (img) parallax(img, 0.05 + (i % 4) * 0.03, el)
+    // Capped so the travel stays inside the image's 6% overscan.
+    if (img) parallax(img, 0.04 + (i % 4) * 0.02, el)
   })
 }

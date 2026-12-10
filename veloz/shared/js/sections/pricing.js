@@ -16,6 +16,7 @@
 
 import { gsap, ScrollTrigger, reducedMotion } from "../core/scroll.js"
 import { revealBlocks } from "../core/reveal.js"
+import { onFirstVisible } from "../core/visible.js"
 
 const MAX_TILT = 6
 const LIFT = 10
@@ -79,6 +80,8 @@ export function mount(el, { site, mode }) {
     el.style.setProperty("--pc-fit", "1")
     const avail = innerHeight - (document.querySelector(".hd")?.offsetHeight || 56) - 24
     const need = () => head.offsetHeight + wrap.offsetHeight + 28
+    // If the section is still being skipped there is nothing to measure.
+    if (!head.offsetHeight || !wrap.offsetHeight) return
     let k = 1
     // Step down in 4% increments, never below 0.72 (readability floor).
     while (need() > avail && k > 0.72) {
@@ -95,10 +98,19 @@ export function mount(el, { site, mode }) {
   }
 
   if (mode === "m") {
-    fitOneScreen()
+    // Claim exactly one screen, in pixels, from the same number the fit
+    // budget below uses. This needs no layout read, so it is safe to do
+    // at mount, and it keeps the section's height from changing later.
+    const claim = () => (el.style.minHeight = innerHeight + "px")
+    claim()
+    addEventListener("resize", claim)
+    // NOT at mount: this section is mounted during the prefetch pass,
+    // while content-visibility is still skipping it, so every height
+    // would measure zero and the fit would be a false pass.
+    onFirstVisible(el, fitOneScreen)
     let t
     addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitOneScreen, 150) })
-    if (document.fonts?.ready) document.fonts.ready.then(fitOneScreen)
+    if (document.fonts?.ready) document.fonts.ready.then(() => { if (el.dataset.fit) fitOneScreen() })
     return
   }
 

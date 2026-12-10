@@ -1,16 +1,20 @@
 import * as A from "./markup-a.js"
 import * as B from "./markup-b.js"
+import * as C from "./markup-c.js"
 import { esc } from "./esc.js"
 
 /* Section order, as requested:
-   hero, process, marques, services, strip, pricing, iceberg,
-   gallery, testimonials, BOOKING CTA, runaround (planet+car),
-   strip, FAQ + bot last, footer. */
+   hero, before/after reveal, trust band (off unless configured),
+   process, marques, services, strip, pricing, iceberg, gallery,
+   rotating word band, testimonials, BOOKING CTA, runaround
+   (planet+car), strip, FAQ + bot last, footer. */
 export function pageBody(s, mode) {
   return [
     A.header(s, mode),
     '<main id="main">',
     A.hero(s, mode),
+    C.beforeAfter(s, mode),
+    C.stats(s, mode),
     A.process(s, mode),
     A.marques(s, mode),
     A.services(s, mode),
@@ -18,6 +22,7 @@ export function pageBody(s, mode) {
     B.pricing(s, mode),
     B.iceberg(s, mode),
     B.gallery(s, mode),
+    C.wordCycle(s, mode),
     B.testimonials(s, mode),
     B.booking(s, mode),
     B.runaround(s, mode),
@@ -26,6 +31,25 @@ export function pageBody(s, mode) {
     "</main>",
     B.footer(s)
   ].join("\n")
+}
+
+const MOBILE_UA = "/Android|iPhone|iPod|IEMobile|BlackBerry|Opera Mini|webOS|Windows Phone|Mobile Safari/i"
+
+/** Inline, minified by hand because it must run before anything else. */
+function routeGuard(mode) {
+  const want = mode === "m" ? "wrong-desktop" : "wrong-mobile"
+  const test =
+    mode === "m"
+      ? "!m&&innerWidth>=1024"   // mobile build served to a real desktop
+      : "m"                       // desktop build served to a phone
+  const to = mode === "m" ? "/d" : "/m"
+  return (
+    "(function(){try{if(location.pathname!=='/')return;" +
+    "if(sessionStorage.getItem('vzr'))return;" +
+    "var m=" + MOBILE_UA + ".test(navigator.userAgent);" +
+    "if(" + test + "){sessionStorage.setItem('vzr','1');location.replace('" + to + "')}" +
+    "}catch(e){}})()"
+  )
 }
 
 /** <head> bits that depend on the config. */
@@ -45,7 +69,12 @@ export function pageHead(s, mode) {
     "<style>:root{" +
       "--ink:" + t.ink + ";--paper:" + t.paper + ";--accent:" + t.accent + ";--muted:" + t.muted +
     "}</style>",
-    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
+    // One-shot safety net. The edge rewrite normally picks the right
+    // build; if it ever does not, this corrects it before any module
+    // loads. It only runs on "/", never on the explicit /d and /m
+    // routes, and sessionStorage makes a redirect loop impossible.
+    "<script>" + routeGuard(mode) + "</script>"
   ].join("\n")
 }
 

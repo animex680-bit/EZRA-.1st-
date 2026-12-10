@@ -25,7 +25,24 @@
 .pc-head { grid-template-columns: auto auto auto; align-items: center;
            justify-content: start; gap: 24px; }
 
-.gl-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Gallery accordion: the hovered or focused panel takes the room, the
+   others give it up. Pure CSS - no JS runs on hover at all. */
+.gl-rail {
+  display: flex; gap: 10px;
+  height: clamp(420px, 56vh, 660px);
+}
+.gl-card { flex: 1 1 0; min-width: 0; height: 100%; transition: flex-grow 0.6s var(--e-out); }
+.gl-card:first-child { flex-grow: 2.8; }
+.gl-rail:hover .gl-card { flex-grow: 1; }
+.gl-rail .gl-card:hover,
+.gl-rail .gl-card:focus-visible { flex-grow: 2.8; }
+/* The card owns the height now, so the image must not set an aspect ratio.
+   112% with a -6% offset gives the parallax room to move without
+   uncovering an edge. */
+.gl-card img { aspect-ratio: auto; height: 112%; margin-top: -6%; }
+
+.ba-stage { aspect-ratio: 16 / 9; }
+.st-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bk-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: start; }
 .bk-form { grid-template-columns: 1fr 1fr; }
@@ -40,7 +57,8 @@
   .sv-row:nth-child(even) .sv-copy,
   .sv-row:nth-child(even) .sv-media { order: unset; }
   .ts-grid, .fq-grid, .bk-grid { grid-template-columns: 1fr; }
-  .gl-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gl-rail { height: clamp(360px, 46vh, 520px); }
+  .st-grid { grid-template-columns: 1fr; }
   .pc-cards { grid-template-columns: 1fr; }
 }
 
@@ -51,12 +69,17 @@
    that padding until the section first renders, which drags every
    scroll position below it. Measured at 1440x900 and iPhone 13; the
    `auto` keyword means the browser uses its own size once a section
-   has rendered, so any residual error applies to the first pass only. */
+   has rendered, so any residual error applies to the first pass only.
+   Pinned sections (hero, marques) opt out with .no-cv.
+   Any module that measures its own layout must do so via
+   onFirstVisible, not at mount - see shared/js/core/visible.js. */
+#reveal { contain-intrinsic-size: auto 769px; }
+#trust { contain-intrinsic-size: auto 142px; }
 #process { contain-intrinsic-size: auto 1326px; }
 #services { contain-intrinsic-size: auto 2979px; }
-#pricing { contain-intrinsic-size: auto 377px; }
+#pricing { contain-intrinsic-size: auto 383px; }
 #iceberg { contain-intrinsic-size: auto 1278px; }
-#gallery { contain-intrinsic-size: auto 1241px; }
+#gallery { contain-intrinsic-size: auto 621px; }
 #voices { contain-intrinsic-size: auto 553px; }
 #book { contain-intrinsic-size: auto 349px; }
 #runaround { contain-intrinsic-size: auto 398px; }
