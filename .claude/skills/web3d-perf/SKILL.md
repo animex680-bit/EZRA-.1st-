@@ -59,6 +59,41 @@ Frame budget is only half of it. A site that renders at 60fps but stalls for
 - [ ] Marquees and other always-running tweens paused by IntersectionObserver
       while offscreen.
 
+## Position a test by measuring, never by arithmetic
+
+Most "broken component" findings are broken tests, and each one costs an hour.
+Three this round: a count-up that sat at `top: 919px` in a 900px viewport
+against a `top 88%` trigger; a sweep whose test scrolled to `offsetTop - 650`
+and landed **2px** short of its trigger; and a drag that never landed because
+that same scroll left the element's centre below the fold.
+
+Centre the target live and iterate instead:
+
+```js
+for (let i = 0; i < 8; i++) {
+  const d = await page.evaluate(() => {
+    const r = document.querySelector(SEL).getBoundingClientRect()
+    return Math.round(r.top + r.height / 2 - innerHeight / 2)
+  })
+  if (Math.abs(d) < 6) break
+  await page.evaluate(dy => scrollBy(0, dy), d); await sleep(220)
+}
+```
+
+- Drag tests move in `{ steps: 8 }` and assert the **end** value. One move
+  passes against a handler that has already been cancelled.
+- Touch behaviour needs real touch events (CDP `Input.dispatchTouchEvent`);
+  Playwright's mouse reports `pointerType: "mouse"` and will not exercise the
+  touch path.
+- Prove the gesture does **not** do damage too: swipe vertically over a slider
+  and assert the page scrolled *and* the value did not change.
+- When a probe's own fixture is missing, print `"SKIPPED - reason"`. Never
+  report `false`, which reads as a measurement. A rebuild deleted a temporary
+  test page and the suite kept printing a reassuring `false` for days.
+- Before every run, confirm zero non-OK responses: listen on `response` for
+  `status() >= 400` and on `requestfailed`. That is how 16 404s from
+  placeholder logo paths were found.
+
 ## Measurement
 
 - `stats.js` / R3F `Perf` (drei) for FPS, draw calls, memory during dev.

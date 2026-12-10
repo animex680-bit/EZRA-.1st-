@@ -219,3 +219,137 @@ scale variable down in 4% increments to a hard readability floor (0.72), and
 if it still does not fit, fall back to a scrollable list and say so in the
 console. On an iPhone 13 it fit at scale 1.0 (cards 227→567px in a 664px
 viewport) — but the mechanism is there for smaller screens.
+
+### Anything that measures its own layout must wait for its first paint
+This is a bug class, not a bug. With `content-visibility: auto`, a section's
+contents are skipped until it nears the viewport. The prefetch scheduler mounts
+modules *before* that happens — which is the whole point of prefetching — so any
+module that reads `offsetHeight`, `getBoundingClientRect()` or
+`getPointAtLength()` at mount reads **zero** and computes nonsense from it.
+
+It fails silently. The "all three prices fit one mobile screen" check reported a
+pass because it had measured a zero-height section: the budget it compared
+against was ~28px. The conclusion happened to be right; the evidence was
+worthless.
+
+The fix is a four-line helper, and every measuring module goes through it:
+
+```js
+export function onFirstVisible(el, fn, { rootMargin = "200px" } = {}) {
+  if (!el) return
+  const run = () => requestAnimationFrame(() => requestAnimationFrame(fn))
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { io.disconnect(); run(); return }
+  }, { rootMargin })
+  io.observe(el); return io
+}
+```
+
+Two rAFs, not one: the first lets the browser un-skip the section, the second
+runs after it has laid out. Pair it with a zero guard inside the function
+(`if (!el.offsetHeight) return`) so a mis-wiring fails loudly instead of
+computing from zero. Also re-run on `document.fonts.ready` and on
+ScrollTrigger's `refreshInit`.
+
+### Chromium resolves svh differently for min-height and contain-intrinsic-size
+On one emulated iPhone 13, `100svh` resolved to **611px** for `min-height` and
+**664px** for `contain-intrinsic-size`. The section therefore changed height by
+53px the moment it was painted, dragging every ScrollTrigger below it.
+
+Exempting the section from content-visibility did not fix it, because the shift
+was in `min-height` itself. The fix was to stop using viewport units for a
+height that JavaScript also budgets against: the module sets
+`el.style.minHeight = innerHeight + "px"` at mount and on resize, so the CSS and
+the fit calculation use **the same number from the same source**. Do not let two
+subsystems derive "one screen" independently.
+
+### A pointerdown on an <img> starts a native drag that kills your drag
+The before/after divider followed the cursor for exactly one move, then froze.
+An event trace showed why:
+
+```
+pointerdown  tgt=ba-img
+gotpointercapture
+pointermove  -> painted
+pointercancel        <-- Chromium starting its native image drag
+lostpointercapture
+```
+
+Dragging an image is a browser gesture. It cancels your pointer. Any
+drag-to-reveal, drag-to-compare or custom slider built over an `<img>` has this
+bug, and it is invisible unless you drag more than one step. Fix all three ways:
+`pointer-events: none` on the image so the container is the target,
+`draggable="false"` in the markup, and `e.preventDefault()` in `pointerdown`.
+`preventDefault` also suppresses click-focus, so call `focus({preventScroll:true})`
+on the slider yourself or arrow keys go dead after a drag.
+
+### A touch drag must prove it is horizontal before it takes the gesture
+Painting on `pointerdown` means scrolling past the section with a finger landing
+on it yanks the divider. `touch-action: pan-y` keeps the *page* scrolling but
+does not stop your handler from firing. Arm on down, then decide on the first
+move: `dy > 8 && dy > dx` → it is a scroll, hands off; `dx > 6` → it is a drag,
+take it. A pointerup with no movement is still a tap, so set the value then.
+Verified by dispatching real CDP touch events: horizontal → divider moved to
+86%; vertical → page scrolled 161px and the divider did not budge.
+
+### A trigger that never fires is usually a bad test
+Three "failures" this round were all the test's fault, and each cost real time:
+
+- A stats count-up "stuck at 0": the band sat at `top: 919px` in a 900px
+  viewport while the trigger was `top 88%` = 792px. The test scrolled too
+  shallow. The component was correct.
+- A before/after sweep that "never ran": the test scrolled to
+  `offsetTop - 650`, which put the section's top at 650px against a trigger at
+  648px — **2px short**.
+- That same scroll left the stage's centre below the fold, so the synthetic
+  mouse press never landed on it, which read as "drag is broken".
+
+Never position a test by arithmetic on `offsetTop`. Centre the target by
+measuring it live and iterating until the residual is under a few pixels:
+
+```js
+for (let i = 0; i < 8; i++) {
+  const d = await page.evaluate(() => {
+    const r = document.querySelector(SEL).getBoundingClientRect()
+    return Math.round(r.top + r.height / 2 - innerHeight / 2)
+  })
+  if (Math.abs(d) < 6) break
+  await page.evaluate(dy => scrollBy(0, dy), d); await sleep(220)
+}
+```
+
+And when a probe's own fixture is missing, report `"SKIPPED - reason"`, never
+`false`. A rebuild wiped a temporary test page and the suite went on printing
+`st_present: false` as though it had measured something.
+
+### A drag assertion needs more than one step
+`mouse.move(x, y)` once, then reading the value, passes against a handler that
+has already been cancelled. Move in `{ steps: 8 }` and check the **end** value:
+landing on step 1 of 8 (50% → 46.25% when 20% was asked for) is exactly what a
+cancelled drag looks like, and it is only visible if you know what the arithmetic
+should have been.
+
+### Ship a template's numbers empty rather than invented
+The stats band wanted "4.8 / 5", "1,240+ cars detailed", "71% return rate".
+Nobody supplied those. The section ships with `enabled: false` and every value
+`null`, and the markup function returns `""` unless at least one value is real.
+A template that ships with fabricated business claims is a liability for whoever
+buys it — the numbers look authoritative and are fiction. Build the mechanism,
+leave the data empty, and say in the config where the real figures go.
+
+### Give a cached or shared URL a way to correct itself
+The edge rewrite picks the build from the user-agent, but a URL someone was sent,
+or one a CDN cached, can land a phone on the desktop build. A 300-byte inline
+guard in `<head>`, before anything else loads, fixes it without a round trip:
+
+```html
+<script>(function(){try{if(location.pathname!=='/')return
+if(sessionStorage.getItem('vzr'))return
+var m=/Android|iPhone|iPod|IEMobile|BlackBerry|Opera Mini|webOS|Windows Phone|Mobile Safari/i.test(navigator.userAgent)
+if(m){sessionStorage.setItem('vzr','1');location.replace('/m')}}catch(e){}})()</script>
+```
+
+Three things make it safe: it only acts on `/` so the explicit `/d` and `/m`
+routes still win; the sessionStorage flag makes it one-shot so it can never
+loop; and the whole thing is in a try/catch because sessionStorage throws in
+some privacy modes.

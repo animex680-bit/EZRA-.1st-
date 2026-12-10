@@ -144,6 +144,54 @@ padding while it is skipped, which drags every ScrollTrigger position below it.
   `document.body.scrollHeight` at each. Spread should be single-digit pixels.
   On this project the naive version drifted 1392px; the fix brought it to 6px.
 
+## Measuring your own layout: wait for the first paint
+
+A bug class, not a bug. With `content-visibility: auto` the contents of a
+section are skipped until it nears the viewport, and the prefetch scheduler
+mounts modules *before* that — on purpose. So any module that reads
+`offsetHeight`, `getBoundingClientRect()` or `getPointAtLength()` at mount reads
+**zero**, and whatever it computes from that is nonsense. It fails silently and
+can even look like a pass.
+
+Route every measuring module through one helper:
+
+```js
+export function onFirstVisible(el, fn, { rootMargin = "200px" } = {}) {
+  if (!el) return
+  const run = () => requestAnimationFrame(() => requestAnimationFrame(fn))
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { io.disconnect(); run(); return }
+  }, { rootMargin })
+  io.observe(el); return io
+}
+```
+
+Two rAFs: one to un-skip, one to let it lay out. Add `if (!el.offsetHeight) return`
+inside the measuring function so a mis-wiring fails loudly. Re-run on
+`document.fonts.ready` and on ScrollTrigger's `refreshInit`.
+
+**Never let CSS and JS derive "one screen" separately.** Chromium resolved
+`100svh` to 611px for `min-height` and 664px for `contain-intrinsic-size` on the
+same viewport — a 53px jump the moment the section painted. Drop the viewport
+unit and have the module set `el.style.minHeight = innerHeight + "px"`, the same
+number its fit budget uses.
+
+## Custom drag handles over an <img>
+
+A pointerdown on an image starts the browser's own image drag, which fires
+`pointercancel` and kills your drag after **one** move. Any drag-to-compare
+slider, draggable card or custom scrubber built over an `<img>` has this bug,
+and a single-step test will not see it. Fix it three ways at once:
+`pointer-events: none` on the image, `draggable="false"` in the markup, and
+`e.preventDefault()` in `pointerdown`. `preventDefault` also eats click-focus —
+call `focus({ preventScroll: true })` on the control yourself.
+
+On touch, do not act on `pointerdown` at all, or scrolling past the section
+hijacks the control. Arm on down and decide on the first move: `dy > 8 && dy > dx`
+is a scroll (hands off), `dx > 6` is a drag (take it), and a pointerup that never
+moved is a tap (set the value). `touch-action: pan-y` keeps the page scrolling
+but does nothing to stop your handler.
+
 ## Scroll locks
 
 To guarantee an animation completes before the next section can arrive, pin and
