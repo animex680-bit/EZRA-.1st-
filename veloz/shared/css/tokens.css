@@ -1,0 +1,21 @@
+/* Design tokens. Colours are injected from site.config.js at boot
+   (see applyTheme) so the template can be re-skinned from one file. */
+:root {
+  --ink: #0d0d0f;
+  --paper: #f4f1ec;
+  --accent: #c8231a;
+  --muted: #8c8880;
+  --line: rgba(13, 13, 15, 0.12);
+  --glass: rgba(255, 255, 255, 0.55);
+
+  --f-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --f-label: "Space Grotesk", ui-monospace, monospace;
+  --f-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --pad: clamp(20px, 5vw, 96px);
+  --gut: clamp(16px, 2.5vw, 40px);
+
+  --t-fast: 0.25s;
+  --t-med: 0.55s;
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

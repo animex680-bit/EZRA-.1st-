@@ -1,0 +1,64 @@
+/* ===== desktop-only layout ===== */
+
+/* Headliners: deliberately smaller than the previous round. */
+.hero-type { font-size: clamp(44px, 8.2vw, 104px); }
+.hero-w { line-height: 0.94; }
+
+.pr-stage { height: 1280px; }
+.pr-step.is-right { text-align: left; }
+
+.mq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "head stage" "names stage";
+  align-items: center; gap: clamp(24px, 4vw, 70px) clamp(30px, 5vw, 90px);
+}
+.mq-head { grid-area: head; }
+.mq-names { grid-area: names; }
+.mq-stage { grid-area: stage; min-height: 56svh; }
+
+.sv-row { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+.sv-row:nth-child(even) .sv-copy { order: 2; }
+.sv-row:nth-child(even) .sv-media { order: 1; }
+
+.pc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.pc-head { grid-template-columns: auto auto auto; align-items: center;
+           justify-content: start; gap: 24px; }
+
+.gl-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bk-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: start; }
+.bk-form { grid-template-columns: 1fr 1fr; }
+.bk-f-wide, .bk-act { grid-column: 1 / -1; }
+.fq-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); align-items: start; }
+.ft-in { grid-template-columns: 1fr auto; align-items: end; }
+.ft-fine { grid-column: 1 / -1; }
+
+@media (max-width: 1080px) {
+  .mq-grid { grid-template-columns: 1fr; grid-template-areas: "head" "names" "stage"; }
+  .sv-row { grid-template-columns: 1fr; }
+  .sv-row:nth-child(even) .sv-copy,
+  .sv-row:nth-child(even) .sv-media { order: unset; }
+  .ts-grid, .fq-grid, .bk-grid { grid-template-columns: 1fr; }
+  .gl-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-cards { grid-template-columns: 1fr; }
+}
+
+/* ===== content-visibility reserve =====
+   contain-intrinsic-size reserves the CONTENT box, so these are the
+   measured section heights MINUS each section's own vertical padding.
+   Reserving the full height instead inflates the document by exactly
+   that padding until the section first renders, which drags every
+   scroll position below it. Measured at 1440x900 and iPhone 13; the
+   `auto` keyword means the browser uses its own size once a section
+   has rendered, so any residual error applies to the first pass only. */
+#process { contain-intrinsic-size: auto 1326px; }
+#services { contain-intrinsic-size: auto 2979px; }
+#pricing { contain-intrinsic-size: auto 377px; }
+#iceberg { contain-intrinsic-size: auto 1278px; }
+#gallery { contain-intrinsic-size: auto 1241px; }
+#voices { contain-intrinsic-size: auto 553px; }
+#book { contain-intrinsic-size: auto 349px; }
+#runaround { contain-intrinsic-size: auto 398px; }
+#faq { contain-intrinsic-size: auto 441px; }
+.mr { content-visibility: auto; contain-intrinsic-size: auto 53px; }

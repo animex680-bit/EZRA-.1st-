@@ -1,0 +1,137 @@
+/* ===== mobile-only layout =====
+   Everything is one column. No hover-only affordances exist in the
+   mobile markup, so none are styled here. */
+
+.hero-type { font-size: clamp(34px, 11.5vw, 58px); }
+.hero-w { line-height: 0.98; }
+.hero-car { width: min(760px, 108vw); top: 58%; }
+.hero-sub { font-size: 13px; max-width: 24ch; bottom: 70px; }
+
+/* ---- header: logo + burger + slide-down sheet ---- */
+.hd { padding: 12px var(--pad); }
+.hd-burger { width: 34px; height: 34px; display: grid; align-content: center; gap: 6px;
+             justify-items: end; }
+.hd-burger span { display: block; width: 22px; height: 2px; background: var(--ink);
+                  transition: transform var(--t-fast) var(--e-out), width var(--t-fast); }
+.hd-burger span:last-child { width: 14px; }
+.hd.is-open .hd-burger span:first-child { transform: translateY(4px) rotate(45deg); }
+.hd.is-open .hd-burger span:last-child { width: 22px; transform: translateY(-4px) rotate(-45deg); }
+.hd-sheet {
+  position: fixed; inset: 56px 0 auto 0; z-index: -1;
+  display: grid; gap: 18px; padding: 26px var(--pad) 32px;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+  transform: translateY(-110%); transition: transform 0.4s var(--e-out);
+}
+.hd.is-open .hd-sheet { transform: translateY(0); }
+.hd-sheet a { font-size: 13px; }
+.hd-sheet .hd-cta { justify-self: start; }
+
+/* ---- process ---- */
+.pr-stage { height: 1420px; }
+.pr-step { max-width: none; padding-right: 8px; }
+.pr-word { font-size: clamp(26px, 9vw, 40px); }
+.pr-body { font-size: 14px; }
+
+/* ---- marques ---- */
+.mq-pin { align-content: center; gap: 18px; }
+.mq-grid { display: grid; gap: 18px; }
+.mq-head { font-size: clamp(28px, 9vw, 40px); max-width: 14ch; }
+.mq-names { grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+.mq-name { font-size: 14px; }
+.mq-stage { min-height: 30svh; }
+.mq-mark-tx { font-size: clamp(30px, 11vw, 52px); }
+
+/* ---- services ---- */
+.sv-row { grid-template-columns: 1fr; gap: 18px; }
+.sv-title { font-size: clamp(24px, 8vw, 34px); }
+.sv-body { font-size: 14.5px; }
+
+/* ---- pricing: three plans inside one screen ----
+   --pc-fit is driven by the pricing module, which measures the real
+   height and steps this down until the three plans fit. */
+.pc { padding: 20px 0 40px; }
+.pc-compact { --pc-fit: 1; min-height: 100svh; display: grid; align-content: center; }
+.pc-compact .pc-head { gap: 10px; margin-bottom: calc(14px * var(--pc-fit)); }
+.pc-compact .pc-size, .pc-compact .pc-b {
+  padding: calc(7px * var(--pc-fit)) calc(11px * var(--pc-fit));
+  font-size: calc(10px * var(--pc-fit));
+}
+.pc-compact .pc-cards { gap: calc(10px * var(--pc-fit)); }
+.pc-compact .pc-card {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  column-gap: 12px; row-gap: calc(2px * var(--pc-fit));
+  padding: calc(13px * var(--pc-fit)) calc(15px * var(--pc-fit));
+  border-radius: 12px;
+}
+.pc-compact .pc-name { grid-column: 1; font-size: calc(15px * var(--pc-fit)); margin: 0; }
+.pc-compact .pc-meta { grid-column: 1; margin: 0; font-size: calc(9px * var(--pc-fit)); }
+.pc-compact .pc-blurb { grid-column: 1; margin: calc(3px * var(--pc-fit)) 0 0;
+                        font-size: calc(12px * var(--pc-fit)); }
+.pc-compact .pc-price { grid-column: 2; grid-row: 1 / span 2; justify-self: end; margin: 0; }
+.pc-compact .pc-val { font-size: calc(30px * var(--pc-fit)); }
+.pc-compact .pc-per { font-size: calc(9px * var(--pc-fit)); }
+.pc-compact .pc-go {
+  grid-column: 2; grid-row: 3; justify-self: end;
+  padding: calc(8px * var(--pc-fit)) calc(14px * var(--pc-fit));
+  font-size: calc(9.5px * var(--pc-fit));
+}
+.pc-compact .pc-badge { position: static; grid-column: 1 / -1; grid-row: 4;
+                        justify-self: start; font-size: calc(8.5px * var(--pc-fit));
+                        padding: 3px 8px; margin-top: calc(4px * var(--pc-fit)); }
+/* If the floor is reached and they still do not fit, let the list
+   scroll rather than clip anything off the screen. */
+.pc-compact:not(.pc-fits) { min-height: auto; padding: 60px 0; }
+
+/* ---- iceberg: smaller, words inside the ice, tap to read ---- */
+.ic-sm .ic-stage { max-width: 420px; }
+.ic-sm .ic-head { font-size: clamp(26px, 8.5vw, 36px); max-width: 18ch; }
+.ic-sm .ic-sub { font-size: 14px; margin-bottom: 22px; }
+.ic-sm .ic-lab { padding: 6px 10px; max-width: 80%; }
+.ic-sm .ic-lab-t { font-size: 11.5px; }
+.ic-sm .ic-lab-sm { font-size: 8.5px; }
+.ic-sm .ic-panel {
+  position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 600;
+  width: min(440px, calc(100vw - 24px)); padding: 18px 44px 20px 18px;
+}
+.ic-sm .ic-panel h4 { font-size: 16px; }
+.ic-sm .ic-panel li { font-size: 15.5px; line-height: 1.45; }
+.ic-sm .ic-close { font-size: 26px; top: 10px; right: 12px; }
+
+/* ---- gallery: swipeable rail with snap ---- */
+.gl-rail {
+  grid-auto-flow: column; grid-auto-columns: 74%;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  gap: 12px; padding-bottom: 8px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.gl-rail::-webkit-scrollbar { display: none; }
+.gl-card { scroll-snap-align: center; }
+
+/* ---- testimonials / booking / faq ---- */
+.ts-grid { grid-template-columns: 1fr; }
+.bk-grid, .bk-form, .fq-grid { grid-template-columns: 1fr; }
+.bk-head { font-size: clamp(28px, 9.5vw, 44px); }
+.ra-planet { float: none; width: min(260px, 62vw); margin: 0 auto 20px;
+             shape-outside: none; }
+.ra-text { font-size: clamp(16px, 4.6vw, 21px); }
+.ft-in { grid-template-columns: 1fr; }
+.ft-logo { font-size: clamp(34px, 13vw, 60px); }
+
+/* ===== content-visibility reserve =====
+   contain-intrinsic-size reserves the CONTENT box, so these are the
+   measured section heights MINUS each section's own vertical padding.
+   Reserving the full height instead inflates the document by exactly
+   that padding until the section first renders, which drags every
+   scroll position below it. Measured at 1440x900 and iPhone 13; the
+   `auto` keyword means the browser uses its own size once a section
+   has rendered, so any residual error applies to the first pass only. */
+#process { contain-intrinsic-size: auto 1466px; }
+#services { contain-intrinsic-size: auto 2658px; }
+#pricing { contain-intrinsic-size: auto 604px; }
+#iceberg { contain-intrinsic-size: auto 660px; }
+#gallery { contain-intrinsic-size: auto 470px; }
+#voices { contain-intrinsic-size: auto 1020px; }
+#book { contain-intrinsic-size: auto 749px; }
+#runaround { contain-intrinsic-size: auto 392px; }
+#faq { contain-intrinsic-size: auto 536px; }
+.mr { content-visibility: auto; contain-intrinsic-size: auto 29px; }

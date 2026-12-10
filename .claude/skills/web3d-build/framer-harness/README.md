@@ -1,5 +1,11 @@
 # Framer code-component runtime harness
 
+Reusable override patterns live in `overrides/` (each harness-tested on Veloz):
+`GlassReact` (cursor-proximity tilt/lift/glare), `LiquidWater` (sliding SVG displacement for water),
+`PathReveal` (reveal text when a scroll-drawn path reaches a dot, via CustomEvent), `MarqueSync`
+(scroll-sync showcase: active item by centre line, sticky card, 1s dwell). Copy, adapt constants,
+test here, create in Framer, then compare the djb2 hash.
+
 Framer `api.tree.screenshot()` renders code components through the **static/export** path
 (`useIsStaticRenderer()` true / `RenderTarget.export`). Anything gated on `RenderTarget.preview`
 (scroll draws, IntersectionObserver entrances, canvas text-wrap, drag) never runs there.
