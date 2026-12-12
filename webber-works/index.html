@@ -2660,6 +2660,7 @@ function signinModal(){
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){ err.textContent='That email doesn’t look right.'; err.hidden=false; return }
       if(isOperator({email:em})){ saveAcct({name:'Operator',business:'Webber',email:em,at:Date.now(),sent:true}); location.href='#'; return }
       if(!(a && (a.email||'').toLowerCase()===em)) saveAcct({name:'',email:em,at:Date.now(),sent:true,returning:true});
+      sendLead('signin',{email:em,business:(a&&a.email&&a.email.toLowerCase()===em&&a.business)||''});
       location.href='portal/index.html';
     };
   });
