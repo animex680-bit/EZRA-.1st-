@@ -2552,11 +2552,11 @@ function step2Html(a){
 }
 function doneHtml(a){
   if(!a.business) return '<div class="sdone"><span class="ck">&#10003;</span><div><h4>You’re in, '+esc(firstName(a))+'.</h4>'+
-    '<p>Scroll on. Want a demo line for your shop? <a href="#" data-more>Add your shop</a>.</p></div></div>';
+    '<p>Scroll on. Want a demo line for your shop? <a href="#" data-more>Add your shop</a>. Or <a href="portal/index.html">open your dashboard</a>.</p></div></div>';
   return '<div class="sdone"><span class="ck">&#10003;</span><div>'+
     '<h4>Your demo line is on its way, '+esc(firstName(a))+'.</h4>'+
     '<p>We’ll text <b>'+esc(a.phone||'you')+'</b> when it’s ready for <b>'+esc(a.business)+'</b>. Meanwhile, <a href="#number">put your own numbers in</a>.</p>'+
-    '<p>Your dashboard is ready too: <a href="portal/index.html">open it</a> to see your plan, the 21 days and where to send your photos.</p>'+
+    '<a class="btn pri" href="portal/index.html">'+frameSvg(240,44)+'Open your dashboard &rarr;</a>'+
     (a.sent?'':'<a class="btn" href="'+esc(mailHref(a))+'">'+frameSvg(240,44)+'Send it to us by email</a>')+
   '</div></div>';
 }
@@ -2608,6 +2608,8 @@ function mountSu(host,intent,pre,onDone){
     saveAcct(a2); personalize(); paintBands(host);
     host.innerHTML=doneHtml(a2); preview(band);
     if(onDone) onDone(a2);
+    host.insertAdjacentHTML('beforeend','<p class="small" role="status" style="margin-top:12px">Opening your dashboard&hellip;</p>');
+    setTimeout(function(){ location.href='portal/index.html' },2200);
   };
 }
 function paintBands(skip){
@@ -2644,7 +2646,7 @@ function signupModal(intent,pre){
 function signinModal(){
   modal('<button class="xo" id="mX" aria-label="Close">&times;</button>'+
     '<h3>Sign in</h3>'+
-    '<p class="small" style="margin-bottom:18px">The email you signed up with.</p>'+
+    '<p class="small" style="margin-bottom:18px">The email you signed up with. It opens your dashboard: your build, your plan and your bill.</p>'+
     '<form class="su" id="siF" novalidate><div class="row">'+
       '<input type="email" id="siMail" autocomplete="email" inputmode="email" placeholder="Work email" aria-label="Work email">'+
       '<button class="btn pri" type="submit">'+frameSvg(140,48)+'Sign in</button></div>'+
@@ -2657,10 +2659,8 @@ function signinModal(){
       var em=$('siMail').value.trim().toLowerCase(), a=acct(), err=$('siErr');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){ err.textContent='That email doesn’t look right.'; err.hidden=false; return }
       if(isOperator({email:em})){ saveAcct({name:'Operator',business:'Webber',email:em,at:Date.now(),sent:true}); location.href='#'; return }
-      if(a && (a.email||'').toLowerCase()===em){ location.href='portal/index.html'; return }
-      err.innerHTML='That email hasn’t signed up on this device. <button type="button" class="lnk" id="siUp">Get my demo instead</button>';
-      err.hidden=false;
-      $('siUp').onclick=function(){ signupModal('Sign in',{email:em}) };
+      if(!(a && (a.email||'').toLowerCase()===em)) saveAcct({name:'',email:em,at:Date.now(),sent:true,returning:true});
+      location.href='portal/index.html';
     };
   });
 }

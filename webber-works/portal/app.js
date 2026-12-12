@@ -243,6 +243,8 @@ function approvals(){
 function yourPart(){
   var out=[];
   if(STAGE==='prospect'){
+    if(ACC&&!ACC.sent&&ACC.business&&MODE==='prospect') out.push({t:'Send us your details',s:'So we can set up your demo line. One tap opens an email with everything filled in.',ic:'send',cta:'Send',
+      href:'mailto:'+EMAIL+'?subject='+encodeURIComponent('Demo line \u2014 '+(ACC.business||ACC.name))+'&body='+encodeURIComponent('Name: '+(ACC.name||'')+'\nShop: '+(ACC.business||'')+'\nEmail: '+(ACC.email||'')+'\nMobile for the demo text: '+(ACC.phone||''))});
     out.push({t:'Call your demo line',s:'We set one up in your shop’s name, free. Ring it and watch it answer.',ic:'phone',href:'mailto:'+EMAIL+'?subject='+encodeURIComponent('Demo line for '+P.shop),cta:'Ask for it'});
     out.push({t:'Pick your plan',s:'We recommend '+PLAN.name+' from your numbers. Change it any time before you start.',ic:'plan',go:'plan',cta:'See plans'});
     out.push({t:'Book the 90-minute onboarding call',s:'Your 21 days start once we have your logins and price sheet.',ic:'cal',href:calHref(),cta:'Book'});
@@ -336,7 +338,7 @@ function renderShell(){
   var who=P.owner||firstName(ACC&&ACC.name)||P.shop;
   $('app').innerHTML='<div class="amb" aria-hidden="true"><i></i><i></i><i></i></div><div class="topline" id="topline" aria-hidden="true"></div>'+
     '<aside class="side" aria-label="Dashboard">'+
-      '<a class="brand" href="../">'+'<i></i>WEBBER</a>'+
+      '<a class="brand" href="../" title="Back to webber.works">'+'<i></i>WEBBER</a>'+
       '<nav class="nav" aria-label="Sections"><span class="navInd" id="navInd" aria-hidden="true"></span>'+nav+'</nav><div class="grow"></div>'+
       '<div class="sideCard"><small>'+(STAGE==='live'?'Your 3× number':STAGE==='building'?'Build progress':'Not started yet')+'</small>'+
         '<b>'+(STAGE==='live'?kmoney(bookedSoFar())+' of '+kmoney(PLAN.target):STAGE==='building'?'Day '+D+' of 21':'Your 21 days start at onboarding')+'</b>'+
@@ -361,7 +363,7 @@ function demoBanner(){
     '<span class="seg" role="group" aria-label="Show the example at">'+
       [['prospect','Not started'],['building','Building'],['live','Live']].map(function(s){ return '<button type="button" data-sc="'+s[0]+'" aria-pressed="'+(SCEN===s[0])+'">'+s[1]+'</button>' }).join('')+
     '</span><button type="button" class="link" id="exitDemo" style="min-height:36px">Leave the example</button></div>';
-  if(MODE==='prospect') return '<div class="demo" role="note"><span><b>You haven’t started a build yet.</b> This is your space: it fills in from the onboarding call on. </span><a class="link" href="?example" style="min-height:36px">See an example build →</a></div>';
+  if(MODE==='prospect') return '<div class="demo" role="note"><span><b>You haven’t started a build yet.</b> This is your space: it fills in from the onboarding call on. Already a client? Open the private link Ezra sent you. </span><a class="link" href="?example" style="min-height:36px">See an example build →</a></div>';
   return '';
 }
 
