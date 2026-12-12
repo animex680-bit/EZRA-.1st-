@@ -1,0 +1,82 @@
+{
+  "sample": true,
+  "note": "EXAMPLE DATA. Not a client. Every figure here is invented to show how the dashboard reads; the page labels it as an example everywhere it is shown.",
+  "shop": "Example Motorworks",
+  "owner": "Sam",
+  "trade": "Restomod & performance",
+  "territory": "Restomod & performance shops in your city",
+  "plan": "autopilot",
+  "pay": "split",
+  "scenarios": {
+    "building": { "start": "-8d", "label": "Building · day 9 of 21" },
+    "live": { "start": "-58d", "label": "Live · day 38 of 90" }
+  },
+  "previewUrl": "",
+  "calendarUrl": "",
+  "uploadUrl": "",
+  "you": {
+    "price-sheet": 3,
+    "access": 3,
+    "kickoff": 1,
+    "past-list": 12,
+    "test-call": 11,
+    "approve-campaign": 13,
+    "approve-quotes": 16,
+    "review-site": 19,
+    "sign-checklist": 20,
+    "monthly-review": 50
+  },
+  "approvals": [
+    { "id": "home", "title": "Homepage", "ready": 8, "approved": 10 },
+    { "id": "textback", "title": "Missed-call text-back wording", "ready": 6, "approved": 7 },
+    { "id": "campaign", "title": "The “cash in 14 days” message", "ready": 12, "approved": 13 },
+    { "id": "quotes", "title": "Quote templates", "ready": 15, "approved": 16 },
+    { "id": "site", "title": "The whole new site", "ready": 18, "approved": 19 }
+  ],
+  "updates": [
+    { "day": 1, "title": "Kick-off call done", "body": "90 minutes, recorded. Your prices, your hours, the jobs you want more of and the ones you don't. The 21-day clock starts once your logins and price sheet are in." },
+    { "day": 3, "title": "The clock has started", "body": "Price sheet and logins received. Go-live is booked for day 21. The dated checklist is on the Build page." },
+    { "day": 6, "title": "Missed-call text-back is running on a test number", "body": "Ring it and hang up. You'll get the text within a minute. The wording is waiting for your OK under Approvals." },
+    { "day": 9, "title": "The front desk can answer for you", "body": "The AI receptionist knows your prices and your hours. Call it and try to stump it. Every call it can't handle goes straight to you." },
+    { "day": 14, "title": "Past-customer offer sent", "body": "Sent to the list you exported. Replies land in your one inbox; the first bookings are usually in within a week." },
+    { "day": 18, "title": "Your new site is ready for review", "body": "Every page is on the preview link. Tap Approve on each one, or leave a note and I'll change it the same day." },
+    { "day": 21, "title": "Live", "body": "The site is on your domain, the front desk answers your number and every booking is tagged to the automation that won it. Your 90 days start today." },
+    { "day": 28, "title": "Week 1 tuning", "body": "The quote chaser now waits 2 days before its first nudge instead of 1. More replies, fewer unsubscribes." },
+    { "day": 35, "title": "Week 2 tuning", "body": "Added your Saturday hours to the front desk. Three calls last Saturday were booked that would have rung out." },
+    { "day": 42, "title": "Week 3 tuning", "body": "Reviews: the ask now goes out 2 days after pickup, with a photo of the car. Six new 5-star reviews this week." },
+    { "day": 49, "title": "Week 4 tuning", "body": "The photo quote form now asks for the build budget up front. Fewer tyre-kickers reach your phone." },
+    { "day": 56, "title": "Week 5 tuning", "body": "You're past 90% of your 3× number with 53 days to go. Monthly review is booked." }
+  ],
+  "messages": [
+    { "day": 1, "from": "us", "text": "Welcome in. Everything about your build lives here: what's done, what I need from you, what you've paid. If something's unclear, write it here and I'll answer." },
+    { "day": 7, "from": "you", "text": "Can the front desk quote paint jobs or does it just book a look?" },
+    { "day": 7, "from": "us", "text": "It gives your price range from the sheet and books an inspection. It never commits to a final price — you approve every quote the system sends." },
+    { "day": 9, "from": "us", "text": "Front desk is live on the test number. Try to stump it and tell me what it gets wrong." }
+  ],
+  "weekly": [
+    { "booked": 6200, "calls": 41, "textbacks": 9, "quotes": 12, "won": 3, "reviews": 4 },
+    { "booked": 9400, "calls": 38, "textbacks": 7, "quotes": 15, "won": 4, "reviews": 3 },
+    { "booked": 4800, "calls": 45, "textbacks": 11, "quotes": 14, "won": 3, "reviews": 6 },
+    { "booked": 12500, "calls": 52, "textbacks": 8, "quotes": 18, "won": 5, "reviews": 2 },
+    { "booked": 7900, "calls": 47, "textbacks": 10, "quotes": 16, "won": 4, "reviews": 5 },
+    { "booked": 8800, "calls": 50, "textbacks": 9, "quotes": 17, "won": 4, "reviews": 4 },
+    { "booked": 9900, "calls": 49, "textbacks": 8, "quotes": 19, "won": 5, "reviews": 3 }
+  ],
+  "replySeconds": 38,
+  "channels": [
+    { "name": "Phone calls", "n": 223 },
+    { "name": "Texts", "n": 61 },
+    { "name": "Instagram & Facebook DMs", "n": 48 },
+    { "name": "Google", "n": 37 },
+    { "name": "Website quote form", "n": 29 }
+  ],
+  "byAutomation": [
+    { "name": "Front desk", "booked": 11200 },
+    { "name": "Quote chaser", "booked": 9800 },
+    { "name": "Past-customer offer", "booked": 8600 },
+    { "name": "Photo quote", "booked": 7400 },
+    { "name": "5-star & lifetime value", "booked": 3800 }
+  ],
+  "reviewsBefore": "5, 23\n4, 9\n3, 3\n2, 1\n1, 2",
+  "reviewsNow": "5, 47\n4, 11\n3, 3\n2, 1\n1, 2"
+}
