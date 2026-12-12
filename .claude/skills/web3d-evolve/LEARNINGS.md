@@ -353,3 +353,73 @@ Three things make it safe: it only acts on `/` so the explicit `/d` and `/m`
 routes still win; the sessionStorage flag makes it one-shot so it can never
 loop; and the whole thing is in a try/catch because sessionStorage throws in
 some privacy modes.
+
+---
+
+## Round: Veloz Studio — "verify in a real browser, not on the canvas"
+
+Context: three consecutive rounds shipped fixes the user reported as still
+broken. Every one of them had been "verified" on the Framer canvas or by
+grepping served HTML. Both are worthless for this class of bug.
+
+### The rule that came out of it
+**A scroll-driven or state-driven behaviour is not done until it has been
+driven in a real browser at a real viewport.** Open the published URL in
+Playwright, scroll it with `page.mouse.wheel`, and read computed opacity /
+transform at several scroll positions. Canvas renders the *resolved* state,
+so it can never show a reveal that fails to fire.
+
+### Five traps, each of which cost a round
+
+1. **Framer's published DOM wraps every child in `<div class="ssr-variant …">`
+   and emits one copy per breakpoint.** `el.children` therefore returns
+   wrappers, not logical children — 3 breakpoints x 8 items = 24 wrappers.
+   Any override indexing `children[k]` paints the wrong node.
+   *Fix:* give nodes an `elementId`, address them by id prefix, derive the
+   index from the id suffix, and filter to laid-out copies
+   (`rect.width > 0 && rect.height > 0`). That skips hidden breakpoint copies
+   automatically. `document.getElementById` can return a hidden copy — never
+   use it; use `querySelectorAll` + the same live filter.
+
+2. **`textEffect` / `appearEffect` with `trigger: "onInView"` fails closed.**
+   It starts the text at `opacity: 0`; if the trigger never fires the copy is
+   invisible forever. On this page it left 8 section headings blank on both
+   phone and desktop. Audit for it with a recursive walk looking for
+   `style.opacity === 0`, and never use it for required copy.
+
+3. **Smooth scroll (Lenis) breaks `scrollIntoView` AND freezes
+   `getBoundingClientRect` for some subtrees.** A reveal built on rect maths
+   silently stopped updating. Probes using `scrollIntoView` reported healthy
+   elements as hidden and vice versa.
+   *Fix:* scroll probes with `page.mouse.wheel`, and build reveals on
+   `IntersectionObserver` — the browser's own answer — not on rect maths.
+
+4. **Any JS reveal must fail OPEN.** Pattern now used: JS writes *both* the
+   hidden and the shown state (so if the script never runs the element keeps
+   its authored `opacity: 1`), plus a `setTimeout` failsafe that force-shows
+   anything still hidden after 4s. Worst case is a heading without its fade,
+   never a missing heading.
+
+5. **A shadowed variable name silently destroys a Framer code file.**
+   Re-declaring a name that already exists in scope (here `reduced`) makes
+   `api.files.write` fail with *"Cannot remove or rename code component
+   default because it is still in use"* — a message that says nothing about
+   the real cause. When that error appears, the edit did not parse: bisect the
+   inserted block, don't chase the canvas nodes it names.
+
+### Also learned
+- A marque/word list synced to a sticky rail needs **real scroll distance per
+  item** — roughly 0.3–0.6 viewport heights each. 8 names in 730px meant every
+  one crossed the activation line within one screen, so the logo pinned to the
+  last item immediately. Space them with `gap`, and let the section auto-grow.
+- **Prefer a small code component over a marketplace component whose control
+  ids you have to guess.** The installed "Showcase Card" exposed 8 opaque
+  control ids; wiring all 8 produced a card that rendered a name, a vehicle and
+  a "Preview Project" label — no review text, no photo. A 200-line own
+  component did the job, is templatizable, and could be verified.
+- A transition that animates by **sliding detached bars** looks like a
+  rendering fault when parked mid-way. Anchor the shapes to an edge
+  (`transformOrigin: 50% 0%` + `scaleY`) so there is never a floating block.
+- `tree.insert` signature is `insert(type, id, attrs)`; code components are
+  `ComponentInstanceNode` with `component: "codeFile/XXX:default"`.
+  `api.files.create` for a new file, `api.files.write` for an existing one.
