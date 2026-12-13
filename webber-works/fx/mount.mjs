@@ -37,10 +37,10 @@ const PRESETS = {
   aurora: { type: 'glimmer', still: PHONE || RM, props: { scene: 'aurora', speed: 40, density: 55, sparkle: 50, decorative: true } },
   /* how it works + the footer: dark glass tiles that ripple in ember */
   tiles:  { type: 'tron', still: RM, props: TRON_DARK },
-  /* problem 1: 21 in every 100 calls go unanswered */
+  /* problem 1: up to 21 in every 100 calls missed or dropped (Marchex 2026; best sites about 10) */
   missed: { type: 'waffle', replay: 9000, props: {
-    data: 'Never answered, 21', total: 100, restLabel: 'Answered', title: 'Every 100 calls to an auto shop', subtitle: '',
-    note: 'Marchex, 2026', headline: 'percent', headlineCaption: 'are never answered', theme: 'custom', accent: SEAL,
+    data: 'Missed or dropped, 21', total: 100, restLabel: 'Answered', title: 'Every 100 calls, at the worst sites', subtitle: '',
+    note: 'Marchex 2026. Best sites: about 10.', headline: 'percent', headlineCaption: 'missed or dropped', theme: 'custom', accent: SEAL,
     columns: 10, rows: 10, shape: 'rounded', fillOrder: 'rows', cellSize: 17, gap: 3, legend: 'auto', padding: 0, radius: 0,
     customColors: true, colors: { background: 'rgba(0,0,0,0)', text: INK, muted: MUTE, empty: 'rgba(61,61,54,0.11)', tooltipBg: INK, tooltipText: PAPER },
     font: FONT, labelFont: FONT, duration: 1100 } },

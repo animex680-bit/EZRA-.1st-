@@ -28,9 +28,9 @@ function sendLead(kind,data){
 
 /* ===== the three kinds of shop (same figures as the desktop page) ===== */
 var BAYS={
-  resto:{l:'Restomod',shop:'Whitcomb Fabrication',avg:[90000,10000,250000,1000],enq:[10,2,120,1],miss:[21,0,50,1],jobs:[8,1,60,1],past:[60,0,2000,10],close:.05,qwin:.02,rep:.01,updWk:5,specWk:3},
-  mod:{l:'Performance',shop:'Northline Performance',avg:[6500,1000,40000,250],enq:[40,5,300,5],miss:[21,0,50,1],jobs:[110,5,600,5],past:[500,0,5000,50],close:.15,qwin:.06,rep:.03,updWk:3,specWk:3},
-  detail:{l:'Detail & PPF',shop:'Glasshouse Detail Co.',avg:[1800,300,12000,100],enq:[50,5,400,5],miss:[21,0,50,1],jobs:[300,10,1500,10],past:[800,0,6000,50],close:.25,qwin:.08,rep:.06,updWk:2,specWk:2}
+  resto:{l:'Restomod',shop:'Whitcomb Fabrication',avg:[90000,10000,250000,1000],enq:[10,2,120,1],miss:[15,0,50,1],jobs:[8,1,60,1],past:[60,0,2000,10],close:.05,qwin:.02,rep:.01,updWk:5,specWk:2},
+  mod:{l:'Performance',shop:'Northline Performance',avg:[6500,1000,40000,250],enq:[40,5,300,5],miss:[15,0,50,1],jobs:[110,5,600,5],past:[500,0,5000,50],close:.15,qwin:.06,rep:.03,updWk:3,specWk:3},
+  detail:{l:'Detail & PPF',shop:'Glasshouse Detail Co.',avg:[1800,300,12000,100],enq:[50,5,400,5],miss:[15,0,50,1],jobs:[300,10,1500,10],past:[800,0,6000,50],close:.25,qwin:.08,rep:.06,updWk:2,specWk:2}
 };
 var TIERS=[{name:'Never Miss a Lead',setup:3500,mo:497},{name:'Booked-Solid Shop System',setup:9997,mo:1497},{name:'Build Shop Autopilot',setup:14997,mo:1997}];
 var BAY='resto', V={};
@@ -63,9 +63,15 @@ var ICON={
 function ico(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>' }
 
 /* ===== the pages, in menu order ===== */
+var MENU=[
+  ['build','./#build','What we build','How each problem gets fixed'],
+  ['number','./#number','Your number','What it’s costing you'],
+  ['pricing','pricing.html','Pricing','Three ways in, fixed prices'],
+  ['guarantee','guarantee.html','The guarantee','3× in 90 days, or stop paying'],
+  ['days','days.html','The 21 days','From first call to live'],
+  ['faq','faq.html','Questions','The honest answers']
+];
 var PAGES=[
-  ['fix','fix.html','What we build'],
-  ['number','number.html','Your number'],
   ['pricing','pricing.html','Pricing'],
   ['guarantee','guarantee.html','The guarantee'],
   ['days','days.html','The 21 days'],
@@ -91,7 +97,7 @@ function buildChrome(){
   m.innerHTML='<button class="x" type="button" id="mClose" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
     '<p class="mk">Webber</p><ol>'+
     '<li><a href="./" style="--i:0"'+(PAGE==='home'?' aria-current="page"':'')+'><small>00</small>Home</a></li>'+
-    PAGES.map(function(p,i){ return '<li><a href="'+p[1]+'" style="--i:'+(i+1)+'"'+(PAGE===p[0]?' aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+p[2]+'</a></li>' }).join('')+
+    MENU.map(function(p,i){ return '<li><a href="'+p[1]+'" style="--i:'+(i+1)+'"'+(PAGE===p[0]?' aria-current="page"':'')+'><small>0'+(i+1)+'</small><span class="ml">'+p[2]+'<span>'+p[3]+'</span></span></a></li>' }).join('')+
     '</ol><div class="mf"><button class="btn pri wide" type="button" data-up="Menu">Try it free <span class="ar">&rarr;</span></button>'+
     '<a class="lnk" href="../?desktop=1">Full desktop site</a></div>';
   document.body.appendChild(m);
@@ -102,6 +108,7 @@ function buildChrome(){
     if(on) setTimeout(function(){ $('mClose').focus() },80); else open.focus({preventScroll:true});
   }
   open.onclick=function(){ set(true) };
+  $$('a',m).forEach(function(a){ a.addEventListener('click',function(){ if((a.getAttribute('href')||'').indexOf('#')>-1 && PAGE==='home') set(false) }) });
   $('mClose').onclick=function(){ set(false) };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(m.classList.contains('on')) set(false); closeSheet() } });
   var last=0;
@@ -325,16 +332,16 @@ function viz(p){
   var b=BAYS[BAY], i, h='';
   if(p.z==='waf'){
     for(i=0;i<100;i++) h+='<i'+(i<21?' class="on" style="--d:'+i+'"':'')+'></i>';
-    return '<span class="vk">Every 100 calls to an auto shop</span><div class="waf">'+h+'</div><p class="vs"><b>21</b> are never answered. Marchex, 2026.</p>';
+    return '<span class="vk">Every 100 calls, at the worst sites</span><div class="waf">'+h+'</div><p class="vs"><b>Up to 21</b> are missed or dropped. The best sites miss about 10. Marchex, 2026.</p>';
   }
   if(p.z==='race') return '<span class="vk">One enquiry, three shops</span><div class="race">'+
     '<div class="win"><div class="lb"><span><b>Shop A</b> replied in 2 minutes</span><em>Got the job</em></div><div class="rb"><i style="--w:5%"></i></div></div>'+
     '<div><div class="lb"><span><b>Shop B</b> replied 3 hours later</span></div><div class="rb"><i style="--w:38%"></i></div></div>'+
     '<div class="you"><div class="lb"><span><b>You</b> replied next morning</span><em>Too late</em></div><div class="rb"><i style="--w:100%"></i></div></div></div>';
   if(p.z==='cells'){
-    var pat='xwxxxwxxwx';
-    for(i=0;i<10;i++) h+='<i class="'+pat[i]+'" style="--d:'+i+'">'+(pat[i]==='w'?'✓':'✕')+'</i>';
-    return '<span class="vk">Example: your last 10 quotes</span><div class="cells">'+h+'</div><p class="vs"><b>7 of 10</b> went nowhere. <b>21 hours</b> gone.</p>';
+    var g=QG[BAY], nx=g.p.split('x').length-1;
+    for(i=0;i<10;i++) h+='<i class="'+g.p[i]+'" style="--d:'+i+'">'+(g.p[i]==='w'?'✓':g.p[i]==='x'?'✕':'–')+'</i>';
+    return '<span class="vk">Example: your last 10 quotes</span><div class="cells">'+h+'</div><p class="vs"><b>'+nx+' of 10</b> never had the budget. <b>'+(nx*g.h)+' hours</b> gone. <span class="lg"><i class="w"></i>job <i class="x"></i>no budget <i class="o"></i>went elsewhere</span></p>';
   }
   if(p.z==='fu') return '<span class="vk">One quote, the next 21 days</span><div class="fu">'+
     [['s','Day 0','Quote sent'],['x','Day 3','No follow-up'],['x','Day 7','No follow-up'],['x','Day 14','No follow-up'],['l','Day 21','Booked elsewhere']]
@@ -354,6 +361,8 @@ function viz(p){
     '<div class="sr"><span>Your shop · 38 reviews</span><b>4.3★</b><div class="rb"><i style="--w:18%"></i></div></div>'+
     '<div class="sr them"><span>The shop down the road · 212 reviews</span><b>4.9★</b><div class="rb"><i style="--w:100%"></i></div></div></div>';
 }
+/* the last 10 quotes, per shop: x count × hours × (quotes a year / 10) ≈ the unpaid hours in model() */
+var QG={resto:{p:'xoxxwxxoxx',h:3},mod:{p:'xwxoxwxwxo',h:1.5},detail:{p:'wxwxowxwxw',h:1}};
 var CYC=[
   {ic:'call',  l:'Answer',    t:'Every call and message answered', p:'A missed call gets a text back from your number within a minute, day or night.', e:'Nobody rings the next shop'},
   {ic:'ask',   l:'Qualify',   t:'It asks what you would ask',      p:'The car, the budget and the timing, before anyone at the shop spends a minute.', e:'Only real buyers reach you'},
@@ -363,6 +372,83 @@ var CYC=[
   {ic:'star',  l:'Come back', t:'A review, then the next job',     p:'A review asked for at handover. A check-in months later brings them back.', e:'More stars, more repeat work'}
 ];
 function clamp01(v){ return v<0?0:v>1?1:v }
+/* ===== what we build: three dark cards that stack as you scroll; each fix flips from the pain to the cure ===== */
+var BUILD=[
+  {k:'Answer',t:'Every call, message and DM answered in seconds',items:[
+    ['call','Never-miss front desk','“I’ll call him back at lunch.”','Every missed call gets a text back from your number in under a minute. After hours, an assistant answers and books the call-back.','Live by day 10',''],
+    ['inbox','One inbox','“Who’s answering the DMs?”','Every channel in one place, answered in seconds in your voice. You take over when it’s a real job.','Live by day 10','Online bookings made after hours: 43%'],
+    ['ask','Tyre-kicker filter','“Three hours on a guy who was just curious.”','Budget, timeline and the car, asked up front. Only buyers reach you.','Live by day 10','']]},
+  {k:'Quote & book',t:'Prices in minutes, chased for 21 days, slots held by a deposit',items:[
+    ['photo','15-minute photo quote','“Send me photos, I’ll get back to you.”','He uploads photos and gets three prices from your own price sheet. You approve with one tap.','Live by day 18',''],
+    ['chase','Quote chaser','“He went quiet, so it’s a no.”','21 days of follow-up after every quote. It stops the second he replies.','Live by day 18','Firms that never replied to a lead: 23%'],
+    ['shield','No-show shield','“He didn’t show. The bay sat empty.”','A deposit holds every slot. Reminders go out. Cancellations go to the waitlist.','Live by day 10','Fewer no-shows and late cancels: 23%']]},
+  {k:'Keep them',t:'Updates without the phone calls, then the reviews and the repeat work',items:[
+    ['doc','Build tracker','“Any update on my car?” Third time this week.','Photos from WhatsApp become a written update every Friday. Changes are signed and billed inside it.','Live by day 21',''],
+    ['star','5-star engine','“Great car. Nobody asked for a review.”','Every customer is asked at the right moment. Replies drafted for you.','Live by day 18','Only use 4★ or more: 68%'],
+    ['heart','Lifetime value engine','“Hundreds of past customers. None hear from me.”','Offers, check-ups and next stages go out on a schedule, booked into your calendar.','First send, days 7–14','']]}
+];
+function buildCards(){
+  var host=$('mvs'); if(!host) return;
+  host.innerHTML=BUILD.map(function(c,ci){
+    return '<article class="mvc" style="--n:'+ci+'"><header><span class="mvn">0'+(ci+1)+'</span><div><h3>'+esc(c.k)+'</h3><p>'+esc(c.t)+'</p></div></header>'+
+      c.items.map(function(it){
+        return '<button class="hc" type="button" aria-pressed="false"><span class="hcf fa"><span class="hct"><span class="ic">'+ico(it[0])+'</span><b>'+esc(it[1])+'</b></span>'+
+          '<span class="pain">'+esc(it[2])+'</span><span class="hf"><span>'+esc(it[4])+'</span><span class="hvl">Tap to see the fix</span></span></span>'+
+          '<span class="hcf ba"><span class="how">How it’s solved</span><span class="cure">'+esc(it[3])+'</span>'+(it[5]?'<span class="stat">'+esc(it[5])+'</span>':'')+'</span></button>';
+      }).join('')+'</article>';
+  }).join('');
+  $$('.hc',host).forEach(function(b){ b.onclick=function(){ var on=!b.classList.contains('open'); b.classList.toggle('open',on); b.setAttribute('aria-pressed',on?'true':'false') } });
+  /* each card sinks back a little as the next one slides over it */
+  var cards=$$('.mvc',host);
+  if(!RM) onFrame.push(function(){
+    for(var i=0;i<cards.length-1;i++){
+      var a=cards[i].getBoundingClientRect(), b=cards[i+1].getBoundingClientRect();
+      var q=clamp01((a.bottom-b.top)/Math.max(1,a.height)), k=Math.round(q*100);
+      if(cards[i]._k===k) continue; cards[i]._k=k;
+      cards[i].style.transform='scale('+(1-q*0.06).toFixed(3)+')'; cards[i].style.setProperty('--dk',(q*0.5).toFixed(2));
+    }
+  });
+}
+
+/* ===== the build portal: scroll moves the car through the build ===== */
+var TRK={
+  resto:{n:['Bare steel','Epoxy primer','Paint and clear','Handover'],ms:['Teardown and media blast','Epoxy primer and bodywork','Paint and clear','Reassembly and handover'],
+    upd:[['Friday update · week 6','Shell is back from blasting. 31 new photos, and the rust repair on the rear quarters is mapped.'],['Friday update · week 14','Primer’s on and the panels are blocked straight. 23 new photos.'],['Friday update · week 22','Colour and clear are down. Cut and buff starts Monday.'],['Friday update · week 30','Reassembly done. Handover booked for Saturday 10 am, with the Build Book.']],
+    co:'Change order: Wilwood 6-piston front brakes, <b>+$2,840</b>',h:'The page your collector checks. <span class="th">Instead of calling you.</span>',c:'Your Chevelle',u:'whitcombfab.com/build/chevelle-0148',img:['../img/chevelle-rough-a.webp','../img/chevelle-done-a.webp']},
+  mod:{n:['Booked in','On the lift','On the dyno','Ready'],ms:['Booked in, parts checked','Coilovers and wheels fitted','Tune and dyno pulls','Alignment and handover'],
+    upd:[['Update · day 1','The car is in and every part is here. 6 photos.'],['Update · day 2','Coilovers and wheels are on. 14 photos.'],['Update · day 3','Tune is done. Dyno sheet and video are in your job page.'],['Update · day 4','Alignment done. Ready to collect Friday from 2 pm.']],
+    co:'Add-on: worn rear bushings, <b>+$640</b>',h:'The page your customer checks. <span class="th">Instead of calling you.</span>',c:'Job 0148 · the build so far',u:'northlineperformance.com/job/supra-0148',img:['../img/part-coil.webp']},
+  detail:{n:['Wash and decon','Correction','PPF and ceramic','Ready'],ms:['Wash, decon and inspection','Two-stage paint correction','Front PPF and ceramic coat','Final check and handover'],
+    upd:[['Update · day 1','Washed and decontaminated. 12 photos of the paint under the lights.'],['Update · day 2','Correction done. Before and after photos are in your job page.'],['Update · day 3','Front PPF is on and the ceramic is curing.'],['Update · day 4','Ready to collect tomorrow from 9 am. Aftercare guide attached.']],
+    co:'Add-on: ceramic on the wheels, <b>+$350</b>',h:'The page your customer checks. <span class="th">Instead of calling you.</span>',c:'Job 0148 · correction and coating',u:'glasshousedetail.com/job/gt3-0148',img:['../img/911-wide.webp']}
+};
+function tracker(){
+  var sec=$('tracker'); if(!sec) return function(){};
+  var pv=$('pview'), last='';
+  function paint(){
+    var K=TRK[BAY];
+    $('trh').innerHTML=K.h; $('trc').textContent=K.c; $('purl').textContent=K.u;
+    pv.classList.toggle('one',K.img.length<2);
+    $('pimA').src=K.img[0]; $('pimB').src=K.img[K.img.length-1];
+    $$('.ms',sec).forEach(function(m,i){ m.innerHTML='<i>✓</i>'+esc(K.ms[i]) });
+    var co=$('co'); co.classList.remove('ok'); co.querySelector('span').innerHTML=K.co; $('cov').textContent='Approve';
+    last='';
+  }
+  onFrame.push(function(){
+    var v=pv.getBoundingClientRect(); if(v.bottom<-300||v.top>innerHeight*1.4) return;
+    var p=clamp01((innerHeight*0.85-v.top)/(innerHeight*0.95)), idx=p<0.3?0:p<0.62?1:p<0.9?2:3, key=Math.round(p*100)+BAY;
+    if(key===last) return; last=key;
+    var K=TRK[BAY];
+    pv.style.setProperty('--fo',clamp01((p-0.4)/0.45).toFixed(3));
+    $('sname').textContent=K.n[idx];
+    $$('.ms',sec).forEach(function(m,i){ m.className='ms'+(i<idx?' done':(i===idx?' now':'')) });
+    $('uwk').textContent=K.upd[idx][0]; $('utx').textContent=K.upd[idx][1];
+  });
+  $('cov').onclick=function(){ var co=$('co'), ok=co.classList.toggle('ok'); this.textContent=ok?'Approved ✓':'Approve' };
+  paint();
+  return paint;
+}
+
 
 function home(){
   /* logo first, once a visit */
@@ -437,7 +523,9 @@ function home(){
     $('toth').textContent=Math.round(hrs).toLocaleString('en-US');
     $$('.seg button').forEach(function(b){ b.setAttribute('aria-checked',b.getAttribute('data-bay')===BAY?'true':'false') });
   }
-  $$('.seg button').forEach(function(b){ b.onclick=function(){ setBay(b.getAttribute('data-bay')); build(); paintThread(); personalise() } });
+  var calcBuild=$('rngs')?number(true):null, trkPaint=tracker();
+  buildCards();
+  $$('.seg button').forEach(function(b){ b.onclick=function(){ setBay(b.getAttribute('data-bay')); build(); paintThread(); personalise(); trkPaint(); if(calcBuild) calcBuild() } });
   var tv=$('tot');
   if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(es[0].isIntersecting&&!tv._seen){ tv._seen=1; countUp(tv) } },{threshold:.5}).observe(tv);
   build();
@@ -566,7 +654,7 @@ function home(){
   var fab=$('fab'), hero=$('hero'), st=$('start');
   onFrame.push(function(){
     var mid=innerHeight*.5, over=function(el){ var b=el.getBoundingClientRect(); return b.top<mid && b.bottom>mid };
-    var on=hero.getBoundingClientRect().bottom<0 && st.getBoundingClientRect().top>innerHeight*.9 && !over(w) && !over(sec);
+    var on=hero.getBoundingClientRect().bottom<0 && st.getBoundingClientRect().top>innerHeight*.9 && !over(w) && !over(sec) && !over($('number')) && !over($('zoom')) && !over($('build'));
     fab.classList.toggle('on',on);
   });
   frame();
@@ -589,7 +677,7 @@ function fix(){
     panels.forEach(function(p,k){ p.hidden=k!==i; if(k===i) $$('.it',p).forEach(function(it){ it.style.animation='none'; void it.offsetWidth; it.style.animation='' }) });
   } });
 }
-function number(){
+function number(inHome){
   var KEYS=[['avg','Average job value'],['enq','Calls, DMs and forms a month'],['miss','Share missed or answered late'],['jobs','Jobs a year'],['past','Past customers in your phone']];
   var host=$('rngs');
   function fmt(k,v){ return k==='avg'?money(v):k==='miss'?v+'%':Math.round(v).toLocaleString('en-US') }
@@ -609,7 +697,7 @@ function number(){
     var L=[['Missed & late enquiries',m.A],['Quotes nobody chased',m.B],[BAY==='detail'?'No-shows':'Changes never billed',m.C],['Past customers never asked back',m.D]], mx=Math.max(m.A,m.B,m.C,m.D)||1;
     $('brk').innerHTML=L.map(function(l){ return '<div class="bl"><span>'+l[0]+'</span><b>'+money(l[1])+'</b><span class="rb"><i style="--w:'+(l[1]/mx*100).toFixed(1)+'%"></i></span></div>' }).join('');
   }
-  $$('.seg button').forEach(function(x){ x.onclick=function(){ setBay(x.getAttribute('data-bay')); build() } });
+  if(!inHome) $$('.seg button').forEach(function(x){ x.onclick=function(){ setBay(x.getAttribute('data-bay')); build() } });
   $('save').onclick=function(){
     var a=acct(), m=model();
     if(!a||!a.email){ signUp('Your number'); return }
@@ -619,6 +707,7 @@ function number(){
   };
   var a=acct(); if(a&&a.numbers&&a.numbers.bay===BAY){ ['avg','enq','miss','jobs','past'].forEach(function(k){ if(a.numbers[k]!=null) V[k]=a.numbers[k] }) }
   build();
+  return build;
 }
 function pricing(){
   var bs=$$('.pay button');
@@ -669,7 +758,7 @@ function days(){
 
 /* =========================================================== go */
 buildChrome();
-var inits={home:home,fix:fix,number:number,pricing:pricing,guarantee:guarantee,days:days};
+var inits={home:function(){ home(); guarantee() },pricing:pricing,guarantee:guarantee,days:days};
 if(PAGE!=='home') pageNav();
 if(inits[PAGE]) inits[PAGE]();
 wire(document);

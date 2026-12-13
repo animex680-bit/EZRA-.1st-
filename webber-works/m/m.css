@@ -530,3 +530,81 @@ main{display:block;padding-top:var(--bar)}
   .zoom{height:auto} .zpin{position:relative;height:auto;padding:80px 0}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
+
+/* ================= HOME, round 3: sections brought back from the menu ================= */
+.menu li a .ml{display:block}
+.menu li a .ml span{display:block;font:400 11.5px/1.3 var(--body);color:var(--mute);margin-top:3px}
+.menu li a{padding:9px 0}
+
+/* what we build: dark cards that stack; each fix flips from the pain to the cure */
+#build{background:var(--paper3)}
+.mvs{display:grid;gap:18px;margin-top:20px}
+.mvc{position:sticky;top:calc(var(--bar) + 10px + var(--n)*10px);border-radius:22px;padding:16px 14px 14px;color:#f3f0e6;transform-origin:50% 0;
+  background:linear-gradient(165deg,#1a1b1f,#0e0f11 58%,#141113);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 30px 60px -30px rgba(25,18,10,.65),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s linear}
+.mvc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:var(--dk,0);pointer-events:none}
+.mvc header{display:flex;gap:12px;align-items:flex-start;margin:0 2px 12px}
+.mvn{font:800 26px/1 var(--disp);color:#ffb08f}
+.mvc h3{color:#fff;font-size:20px}
+.mvc header p{font-size:12px;line-height:1.4;color:#cfc8b6;margin-top:3px}
+.hc{display:grid;width:100%;margin-top:8px;text-align:left;border-radius:14px;perspective:900px;color:inherit}
+.hcf{grid-area:1/1;display:flex;flex-direction:column;gap:6px;padding:12px 12px 11px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transition:transform .6s var(--spring),opacity .3s}
+.hcf.fa{background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+.hcf.ba{background:radial-gradient(120% 60% at 0% 0%,rgba(255,150,110,.28),transparent 60%),linear-gradient(165deg,#b23a26 0%,#8f2a1b 50%,#5e170f 100%);
+  transform:rotateX(-180deg);color:#fff}
+.hc.open .fa{transform:rotateX(180deg)}
+.hc.open .ba{transform:none}
+.hct{display:flex;align-items:center;gap:10px}
+.hct .ic{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.08);color:#ff8d66}
+.hct .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hct b{font:700 15px/1.25 var(--disp);color:#fff}
+.hc .pain{font:700 14px/1.4 var(--disp);color:#f8f4ea}
+.hc .hvl{font:600 9.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#ffb08f}
+.hc .how{font:600 9.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#ffe1d2}
+.hc .cure{font-size:12.5px;line-height:1.5;color:#fff}
+.hc .hf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:auto;padding-top:7px;border-top:1px solid rgba(255,255,255,.14);font:600 10px/1.3 var(--body);color:#cfc8b6}
+.hc .stat{margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,.22);font:600 10px/1.3 var(--body);color:#ffe1d2}
+#build .note{margin-top:18px}
+
+/* the build portal */
+#tracker{background:var(--paper)}
+.portal{margin-top:18px;border:1px solid var(--line);border-radius:20px;background:#fffef6;overflow:hidden;box-shadow:0 20px 40px -26px rgba(60,40,30,.45)}
+.pview{position:relative;aspect-ratio:780/400;background:radial-gradient(110% 80% at 30% 20%,#f3efd8,#e4dfc4)}
+.pim{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pim.dn{opacity:var(--fo,0)}
+.pview.one .pim.dn{display:none}
+.pview.one .pim{filter:saturate(calc(.35 + var(--fo,0)*.65)) brightness(calc(.9 + var(--fo,0)*.1))}
+.sbadge{position:absolute;left:10px;bottom:10px;padding:6px 10px;border-radius:20px;background:rgba(21,18,14,.82);color:#f6f1dc;font:500 10.5px/1 var(--body)}
+.sbadge b{color:#ffb08f;font-weight:600}
+.pside{padding:14px 14px 16px}
+.purl{font:500 10.5px/1.3 var(--body);color:var(--mute)}
+.pside h3{margin:4px 0 8px}
+.ms{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line);transition:color .3s}
+.ms i{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(61,61,54,.25);font-style:normal;font-size:10px;color:transparent;transition:background .35s,border-color .35s,color .35s}
+.ms.done{color:var(--ink)}
+.ms.done i{background:var(--good);border-color:var(--good);color:#fff}
+.ms.now{color:var(--ink);font-weight:600}
+.ms.now i{border-color:var(--seal);box-shadow:0 0 0 4px rgba(130,34,34,.12)}
+.upd{display:grid;gap:3px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--paper2);font-size:12px;color:var(--ink2)}
+.upd b{font:600 9.5px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--seal)}
+.co{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border:1px dashed rgba(130,34,34,.35);border-radius:12px;font-size:12px}
+.co b{color:var(--seal)}
+.cv{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--paper);font:600 11px/1 var(--body);letter-spacing:.06em;transition:background .3s}
+.co.ok{border-style:solid;border-color:var(--good)}
+.co.ok .cv{background:var(--good)}
+
+/* your number, on the home page */
+#number{background:var(--paper2)}
+#number .calc,#number .brk,#number .res,#number .how{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#number .calc{animation:none}
+
+/* the guarantee, on the home page */
+#guard .gbtn{margin-top:20px;width:100%;border-color:rgba(246,241,220,.6);color:var(--nink)}
+
+/* the quote grid: three kinds of quote */
+.cells i.o{background:rgba(61,61,54,.35)}
+.vs .lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:10.5px;color:var(--mute)}
+.vs .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.vs .lg i.w{background:var(--good)}.vs .lg i.x{background:rgba(130,34,34,.75)}.vs .lg i.o{background:rgba(61,61,54,.35)}
+@media (prefers-reduced-motion:reduce){ .mvc{position:relative;top:auto} }

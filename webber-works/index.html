@@ -6,7 +6,7 @@
 <script>/* Phones get the phone site, m/. ?desktop=1 keeps this page for the rest of the visit. */
 (function(){try{var q=location.search,ss=sessionStorage;if(/[?&]desktop=1/.test(q))ss.setItem('webber.full','1');
 if(ss.getItem('webber.full')==='1'||!matchMedia('(max-width: 760px)').matches)return;
-var M={'#day':'#problems','#build':'fix.html','#number':'number.html','#tiers':'pricing.html','#guard':'guarantee.html','#zoom':'guarantee.html','#road':'days.html','#faq':'faq.html','#start':'#start','#signin':'#signin'};
+var M={'#day':'#problems','#build':'#build','#flow':'#flow','#watch':'#watch','#tracker':'#tracker','#number':'#number','#tiers':'pricing.html','#guard':'guarantee.html','#zoom':'#zoom','#road':'days.html','#faq':'faq.html','#start':'#start','#signin':'#signin'};
 var t=M[location.hash]||'',i=t.indexOf('#'),path=i<0?t:t.slice(0,i),hash=i<0?'':t.slice(i);
 location.replace('m/'+path+q+hash)}catch(e){}})();</script>
 <title>Webber — Automations, inside your website</title>
@@ -1188,6 +1188,7 @@ footer .srcs a:hover{color:var(--seal)}
   font:600 13px/1 var(--body);font-style:normal;color:transparent;transition:background .35s,color .35s;transition-delay:calc(var(--d)*1ms)}
 .pb.on .qg .cells i.w{background:var(--good);color:#fff}
 .pb.on .qg .cells i.x{background:rgba(130,34,34,.14);color:var(--seal)}
+.pb.on .qg .cells i.o{background:rgba(61,61,54,.16);color:var(--ink)}
 .qg .cells i:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;white-space:nowrap;padding:5px 8px;
   border-radius:6px;background:var(--ink);color:var(--paper);font:500 11px/1.2 var(--body);z-index:2}
 .qg .leg{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--mute)}
@@ -1830,7 +1831,7 @@ footer .srcs a:hover{color:var(--seal)}
     <div class="px px3" id="px3">
       <div class="slip s1"><div><small><i></i>Missed call · 7:12 am</small>Nobody picked up. He called the next shop.</div></div>
       <div class="slip s3"><div><small><i></i>Quote sent · 12 days ago</small>No reply. Nobody followed up.</div></div>
-      <div class="slip s2 hst"><div><small><i></i>Marchex, 2026</small><b class="hn"><em>Up to</em><span id="hstN">21</span>%</b>of calls to auto shops go unanswered.</div></div>
+      <div class="slip s2 hst"><div><small><i></i>Marchex, 2026</small><b class="hn"><em>Up to</em><span id="hstN">21</span>%</b>of calls to auto service businesses are missed or dropped.</div></div>
     </div>
   </div>
 </div>
@@ -1864,8 +1865,8 @@ footer .srcs a:hover{color:var(--seal)}
           <p>Nobody checks their budget before you start the quote.</p>
           <div class="cost">Unpaid hours, a year <b data-leafh="0">0 h</b></div><button class="nous" type="button" aria-pressed="false">Not us</button></div>
         <div class="viz qg"><span class="vk">Example: your last 10 quotes</span><div class="cells"><i class="x" style="--d:0" data-tip="Quote 1: 3 h, never paid">&#10005;</i><i class="w" style="--d:70" data-tip="Quote 2: became a job">&#10003;</i><i class="x" style="--d:140" data-tip="Quote 3: 3 h, never paid">&#10005;</i><i class="x" style="--d:210" data-tip="Quote 4: 3 h, never paid">&#10005;</i><i class="x" style="--d:280" data-tip="Quote 5: 3 h, never paid">&#10005;</i><i class="w" style="--d:350" data-tip="Quote 6: became a job">&#10003;</i><i class="x" style="--d:420" data-tip="Quote 7: 3 h, never paid">&#10005;</i><i class="x" style="--d:490" data-tip="Quote 8: 3 h, never paid">&#10005;</i><i class="w" style="--d:560" data-tip="Quote 9: became a job">&#10003;</i><i class="x" style="--d:630" data-tip="Quote 10: 3 h, never paid">&#10005;</i></div>
-          <div class="leg"><span><i style="background:var(--good)"></i>Became a job</span><span><i style="background:rgba(130,34,34,.3)"></i>Never paid</span></div>
-          <div class="sum"><b>7 of 10</b> went nowhere. <b>21 hours</b> gone.</div></div>
+          <div class="leg"><span><i style="background:var(--good)"></i>Became a job</span><span><i style="background:rgba(130,34,34,.3)"></i>No budget</span><span><i style="background:rgba(61,61,54,.2)"></i>Went elsewhere</span></div>
+          <div class="sum" id="qgSum"></div></div>
       </article>
       <article class="pb" data-k="m" data-j="2" data-ms="Quotes not chased">
         <div><span class="n">Problem 4</span><h3>Do quotes go out and then nobody follows up?</h3>
@@ -1941,7 +1942,7 @@ footer .srcs a:hover{color:var(--seal)}
       <span class="badge"><i></i><span class="hvl">Hover to reveal</span></span>
       <span class="pain">&#8220;Who&#8217;s answering the DMs?&#8221;</span>
       <p>Five inboxes. Nobody owns them at 9:40 pm.</p>
-      <span class="foot">Bookings made after hours<b>43%</b></span></span>
+      <span class="foot">Online bookings made after hours<b>43%</b></span></span>
       <span class="ba"><span class="how">How it&#8217;s solved</span><h3>One inbox</h3>
       <p>Every channel in one place, answered in seconds in your voice. You take over when it’s a real job.</p>
       <span class="foot">Live by<b>day 10</b></span></span></button>
@@ -1976,7 +1977,7 @@ footer .srcs a:hover{color:var(--seal)}
       <span class="badge"><i></i><span class="hvl">Hover to reveal</span></span>
       <span class="pain">&#8220;He didn&#8217;t show. The bay sat empty.&#8221;</span>
       <p>No deposit, no reminder.</p>
-      <span class="foot">No-show drop with deposits<b>23%</b></span></span>
+      <span class="foot">Fewer no-shows and late cancels<b>23%</b></span></span>
       <span class="ba"><span class="how">How it&#8217;s solved</span><h3>No-show shield</h3>
       <p>A deposit holds every slot. Reminders go out. Cancellations go to the waitlist.</p>
       <span class="foot">Live by<b>day 10</b></span></span></button>
@@ -2101,7 +2102,7 @@ footer .srcs a:hover{color:var(--seal)}
       </div>
       <div class="rng"><div class="top"><label for="iAvg">Average job value</label><output id="oAvg">$90,000</output></div><input type="range" id="iAvg" data-k="avg"></div>
       <div class="rng"><div class="top"><label for="iEnq">Calls, DMs and forms a month</label><output id="oEnq">10</output></div><input type="range" id="iEnq" data-k="enq"></div>
-      <div class="rng"><div class="top"><label for="iMiss">Share missed or answered late</label><output id="oMiss">21%</output></div><input type="range" id="iMiss" data-k="miss"><span class="src">21% is Marchex's 2026 figure for auto service calls.</span></div>
+      <div class="rng"><div class="top"><label for="iMiss">Share missed or answered late</label><output id="oMiss">15%</output></div><input type="range" id="iMiss" data-k="miss"><span class="src">Marchex 2026: large auto service operators miss or drop up to 21% of calls; their best sites, about 10%. We start at 15%.</span></div>
       <div class="rng"><div class="top"><label for="iJobs">Jobs a year</label><output id="oJobs">8</output></div><input type="range" id="iJobs" data-k="jobs"></div>
       <div class="rng" style="margin-bottom:0"><div class="top"><label for="iPast">Past customers in your phone</label><output id="oPast">60</output></div><input type="range" id="iPast" data-k="past"></div>
     </div>
@@ -2162,9 +2163,9 @@ footer .srcs a:hover{color:var(--seal)}
     <div class="tk m rv d1" data-tier="1"><div class="tkin">
       <div class="tag">For your shop</div>
       <div class="nm">Booked-Solid Shop System</div><div class="pr" data-p="9997">$9,997</div><div class="mo">+ $1,497 a month</div>
-      <div class="who2">Detail, PPF and ceramic studios doing $30k+ a month</div>
+      <div class="who2">Detail studios and performance shops doing $30k+ a month</div>
       <div class="gt">Guarantee: <b>$29,991</b> booked in 90 days, or no monthly fee until it is.</div>
-      <div class="ex">Example: a $40k-a-month PPF studio books about $39,400 extra in 90 days and pays $14,488 over the same 90 days.</div>
+      <div class="ex">Example: for a $40k-a-month PPF studio, the calculator puts about $54,000 a year back in the book. Year one costs $27,961.</div>
       <hr class="tkrule">
       <ul>
         <li>Everything in Never Miss a Lead</li>
@@ -2235,7 +2236,7 @@ footer .srcs a:hover{color:var(--seal)}
       <h3>Every enquiry answered, or $100 back.</h3>
       <p>For each one that goes unanswered because of something on our side.</p>
       <div class="chk">The inbox log shows every reply and how fast it went out.</div></div>
-    <div class="gp glass rv d1"><span class="stamp" aria-hidden="true">自</span><span class="n">No lock-in</span>
+    <div class="gp glass rv d1"><span class="stamp" aria-hidden="true">自</span><span class="n">Free to leave</span>
       <h3>Leave after 90 days and keep everything.</h3>
       <p>30 days' notice. The website, the numbers, your data and every automation stay yours.</p>
       <div class="chk">It's all built in accounts in your name.</div></div>
@@ -2253,7 +2254,7 @@ footer .srcs a:hover{color:var(--seal)}
   <ol class="tl" id="tl">
     <li><span class="d">Days 1&#8211;3</span><h3>Onboarding</h3><p>One 90-minute call. You send logins and prices.</p></li>
     <li><span class="d">Days 4&#8211;10</span><h3>Every lead caught</h3><p>Text-back, one inbox, deposits.</p></li>
-    <li><span class="d">Days 7&#8211;14</span><h3>Past customers</h3><p>The first campaign. Usually the first money in.</p></li>
+    <li><span class="d">Days 7&#8211;14</span><h3>Past customers</h3><p>The first campaign, to people who already trust you. The quickest place to find work.</p></li>
     <li><span class="d">Days 10&#8211;18</span><h3>Quotes on autopilot</h3><p>Photo quotes, the chaser, reviews.</p></li>
     <li><span class="d">Days 18&#8211;21</span><h3>Go live</h3><p>Your new site on your domain.</p></li>
     <li><span class="d">Days 22&#8211;90</span><h3>Tune</h3><p>Weekly, against your 3&#215; number.</p></li>
@@ -2272,7 +2273,7 @@ footer .srcs a:hover{color:var(--seal)}
     <details><summary>What is the free demo?</summary><p>A phone line set up in your shop's name. Call it, let it ring out, and watch the text land on your own phone. No call to book, nothing to pay.</p></details>
     <details><summary>Do I need a new website?</summary><p>Yes, and it's part of every plan. We build it on your domain with all of this inside it. The domain and the site stay yours.</p></details>
     <details><summary>Will it sound like a robot?</summary><p>It's written from your own messages, and you approve every template. On calls it says it's an assistant. The moment it's a real job, it hands over to you.</p></details>
-    <details><summary>How much of my time does it take?</summary><p>One 90-minute onboarding call. After that, tapping &#8220;approve&#8221; on your phone.</p></details>
+    <details><summary>How much of my time does it take?</summary><p>One 90-minute onboarding call. After that, tapping &#8220;approve&#8221; on your phone, and a 30-minute review once a month.</p></details>
     <details><summary>Does it send prices without me?</summary><p>No. Quotes come from your price sheet and you approve each one.</p></details>
   </div>
 </div></section>
@@ -2330,16 +2331,30 @@ function clamp01(v){ return v<0?0:v>1?1:v }
 var BAYS={
   resto:{img:'img/chevelle-done.webp',imga:'img/chevelle-done-a.webp',w:780,h:400,alt:'A finished black Chevelle with white stripes',
     shop:'Whitcomb Fabrication',town:'Restomods · Phoenix, AZ',url:'whitcombfab.com',purl:'whitcombfab.com/build/chevelle-0148',
-    avg:[90000,10000,250000,1000],enq:[10,2,120,1],miss:[21,0,50,1],jobs:[8,1,60,1],past:[60,0,2000,10],
-    close:.05,qwin:.02,rep:.01,updWk:5,specWk:3},
+    avg:[90000,10000,250000,1000],enq:[10,2,120,1],miss:[15,0,50,1],jobs:[8,1,60,1],past:[60,0,2000,10],
+    close:.05,qwin:.02,rep:.01,updWk:5,specWk:2},
   mod:{img:'img/911-wide.webp',w:734,h:437,alt:'A white widebody 911 on a studio floor',
     shop:'Northline Performance',town:'Tuning & builds · Austin, TX',url:'northlineperformance.com',purl:'northlineperformance.com/job/supra-0148',
-    avg:[6500,1000,40000,250],enq:[40,5,300,5],miss:[21,0,50,1],jobs:[110,5,600,5],past:[500,0,5000,50],
+    avg:[6500,1000,40000,250],enq:[40,5,300,5],miss:[15,0,50,1],jobs:[110,5,600,5],past:[500,0,5000,50],
     close:.15,qwin:.06,rep:.03,updWk:3,specWk:3},
   detail:{img:'img/lambo-spec.webp',imga:'img/lambo-spec-a.webp',w:689,h:414,alt:'A Lamborghini in studio light',
     shop:'Glasshouse Detail Co.',town:'PPF & ceramic · Scottsdale, AZ',url:'glasshousedetail.com',purl:'glasshousedetail.com/job/gt3-0148',
-    avg:[1800,300,12000,100],enq:[50,5,400,5],miss:[21,0,50,1],jobs:[300,10,1500,10],past:[800,0,6000,50],
+    avg:[1800,300,12000,100],enq:[50,5,400,5],miss:[15,0,50,1],jobs:[300,10,1500,10],past:[800,0,6000,50],
     close:.25,qwin:.08,rep:.06,updWk:2,specWk:2}
+};
+/* the last 10 quotes, per shop (see setText). x count × h × (quotes a year / 10) ≈ specH in the model. */
+var QG={resto:{p:'xoxxwxxoxx',h:3},mod:{p:'xwxoxwxwxo',h:1.5},detail:{p:'wxwxowxwxw',h:1}};
+/* the build portal, per shop */
+var TRK={
+  resto:{n:['Bare steel','Epoxy primer','Paint and clear','Handover'],ms:['Teardown and media blast','Epoxy primer and bodywork','Paint and clear','Reassembly and handover'],
+    upd:[['Friday update · week 6','Shell is back from blasting. 31 new photos, and the rust repair on the rear quarters is mapped.'],['Friday update · week 14','Primer’s on and the panels are blocked straight. 23 new photos.'],['Friday update · week 22','Colour and clear are down. Cut and buff starts Monday.'],['Friday update · week 30','Reassembly done. Handover booked for Saturday 10 am, with the Build Book.']],
+    co:'Change order: Wilwood 6-piston front brakes, <b>+$2,840</b>'},
+  mod:{n:['Booked in','On the lift','On the dyno','Ready'],ms:['Booked in, parts checked','Coilovers and wheels fitted','Tune and dyno pulls','Alignment and handover'],
+    upd:[['Update · day 1','The car is in and every part is here. 6 photos.'],['Update · day 2','Coilovers and wheels are on. 14 photos.'],['Update · day 3','Tune is done. Dyno sheet and video are in your job page.'],['Update · day 4','Alignment done. Ready to collect Friday from 2 pm.']],
+    co:'Add-on: worn rear bushings, <b>+$640</b>'},
+  detail:{n:['Wash and decon','Correction','PPF and ceramic','Ready'],ms:['Wash, decon and inspection','Two-stage paint correction','Front PPF and ceramic coat','Final check and handover'],
+    upd:[['Update · day 1','Washed and decontaminated. 12 photos of the paint under the lights.'],['Update · day 2','Correction done. Before and after photos are in your job page.'],['Update · day 3','Front PPF is on and the ceramic is curing.'],['Update · day 4','Ready to collect tomorrow from 9 am. Aftercare guide attached.']],
+    co:'Add-on: ceramic on the wheels, <b>+$350</b>'}
 };
 var TXT={
   resto:{
@@ -3094,6 +3109,12 @@ function setText(){
   $$('[data-v="url"]').forEach(function(e){ e.textContent=b.url });
   $$('[data-v="purl"]').forEach(function(e){ e.textContent=b.purl });
   $$('.hc .hvl').forEach(function(e){ e.textContent=HOVER0?'Hover to reveal':'Tap to reveal' });
+  /* the last 10 quotes: w = became a job, x = no budget, o = went elsewhere. Hours per quote match specH in the model. */
+  var q=QG[BAY], cs=document.querySelector('.qg .cells');
+  if(cs){ cs.innerHTML=q.p.split('').map(function(c,i){ return '<i class="'+c+'" style="--d:'+(i*70)+'" data-tip="Quote '+(i+1)+': '+(c==='w'?'became a job':c==='x'?q.h+' h, no budget':'went elsewhere')+'">'+(c==='w'?'&#10003;':c==='x'?'&#10005;':'&#8211;')+'</i>' }).join('');
+    var nx=q.p.split('x').length-1; $('qgSum').innerHTML='<b>'+nx+' of 10</b> never had the budget. <b>'+(nx*q.h)+' hours</b> gone.' }
+  var K=TRK[BAY]; $$('.ms').forEach(function(m){ var i=+m.getAttribute('data-ms'); m.innerHTML='<i>&#10003;</i>'+K.ms[i] });
+  var co=$('co'); if(co){ co.classList.remove('ok'); co.querySelector('span').innerHTML=K.co; $('cov').textContent='Approve' }
 }
 function setSliders(){
   var b=BAYS[BAY];
@@ -3134,7 +3155,7 @@ function recompute(){
   var b=BAYS[BAY], T=TXT[BAY], pc=function(x){return Math.round(x*1000)/10+'%'};
   $('howTxt').innerHTML=
     '<p><b>Missed and late enquiries.</b> '+V.enq+' a month &#215; 12 &#215; '+V.miss+'% missed or late &#215; '+pc(b.close)+' of answered enquiries becoming a job &#215; '+money(V.avg)+'.</p>'+
-    '<p><b>Quotes nobody chased.</b> Half of the enquiries you do answer get a quote. A 21-day chase is assumed to win '+pc(b.qwin)+' of the ones that went quiet.</p>'+
+    '<p><b>Quotes nobody chased.</b> Half of the enquiries you do answer get a quote. A 21-day chase is assumed to turn an extra '+pc(b.qwin)+' of those quotes into jobs.</p>'+
     (BAY==='detail'
       ? '<p><b>No-shows and empty slots.</b> 1 in 8 of your '+V.jobs+' jobs a year doesn’t show, and a deposit plus a waitlist saves half of that slot’s value.</p>'
       : '<p><b>'+T.cLabel+'.</b> 3% of each job’s value is agreed mid-job and never written down, across '+V.jobs+' jobs a year. The 3% is from our offer model, not a survey.</p>')+
@@ -3629,11 +3650,6 @@ HOOKS.push(function(){
 var T3D=null;
 (function(){
   var sec=$('tracker'), pv=$('pview'), fb=pv.querySelector('.carplate.dn'), last=-1, started=false;
-  var names=['Bare steel','Epoxy primer','Paint and clear','Handover'];
-  var upd=[['Friday update · week 6','Shell is back from blasting. 31 new photos, and the rust repair on the rear quarters is mapped.'],
-           ['Friday update · week 14','Primer’s on and the panels are blocked straight. 23 new photos.'],
-           ['Friday update · week 22','Colour and clear are down. Cut and buff starts Monday.'],
-           ['Friday update · week 30','Reassembly done. Handover booked for Saturday 10 am, with the Build Book.']];
   function prog(){
     var r=sec.getBoundingClientRect();
     if(innerWidth>900){ var span=sec.offsetHeight-innerHeight; return span>0?clamp01(-r.top/span):0 }
@@ -3642,7 +3658,8 @@ var T3D=null;
   HOOKS.push(function(){
     var r=sec.getBoundingClientRect(); if(r.bottom<-200||r.top>innerHeight*1.6) return;
     if(!started && r.top<innerHeight*1.6) start();
-    var p=prog(), key=Math.round(p*200); if(key===last) return; last=key;
+    var p=prog(), key=Math.round(p*200)+BAY; if(key===last) return; last=key;
+    var names=TRK[BAY].n, upd=TRK[BAY].upd;
     var st=Math.min(2,p*2.3);
     if(T3D) T3D.setStage(st);
     if(fb) fb.style.setProperty('--fo',clamp01((p-0.45)/0.4).toFixed(3));
