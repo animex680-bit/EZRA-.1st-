@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* Phones get the phone site, m/. ?desktop=1 keeps this page for the rest of the visit. */
+(function(){try{var q=location.search,ss=sessionStorage;if(/[?&]desktop=1/.test(q))ss.setItem('webber.full','1');
+if(ss.getItem('webber.full')==='1'||!matchMedia('(max-width: 760px)').matches)return;
+var M={'#day':'#problems','#build':'fix.html','#number':'number.html','#tiers':'pricing.html','#guard':'guarantee.html','#zoom':'guarantee.html','#road':'days.html','#faq':'faq.html','#start':'#start','#signin':'#signin'};
+var t=M[location.hash]||'',i=t.indexOf('#'),path=i<0?t:t.slice(0,i),hash=i<0?'':t.slice(i);
+location.replace('m/'+path+q+hash)}catch(e){}})();</script>
 <title>Webber — Automations, inside your website</title>
 <meta name="description" content="Webber builds the automations that answer, quote, chase, update and re-book for restomod, performance and detail shops, and puts every one of them inside your website.">
 <link rel="preload" href="fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
