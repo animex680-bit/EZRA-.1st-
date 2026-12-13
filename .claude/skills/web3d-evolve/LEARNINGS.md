@@ -423,3 +423,56 @@ so it can never show a reveal that fails to fire.
 - `tree.insert` signature is `insert(type, id, attrs)`; code components are
   `ComponentInstanceNode` with `component: "codeFile/XXX:default"`.
   `api.files.create` for a new file, `api.files.write` for an existing one.
+
+## Round: Veloz — parallax displacement, dead sticky, CSS-3D corridor
+
+### The trap that wasted three rounds: `parallaxEffect`
+Framer's `parallaxEffect: { speed: 0.94 }` applies a **scroll-proportional
+`translateY`**, not a bounded offset. On a 22,675px page that measured as
+`transform: matrix(1,0,0,1,0,3764.15)` — the section-2 words sat ~3,800px below
+the dots they were supposed to sit beside. Three rounds of "fixing the opacity"
+were therefore meaningless: the elements were visible the whole time, just
+thousands of pixels away.
+
+**Rule:** before debugging why an element "is not showing", read its computed
+`transform`, not just its `opacity`. A fourth row in the matrix that is in the
+thousands means a scroll-proportional effect, not a reveal bug. Scan the whole
+page for `parallaxEffect` before applying any scroll choreography:
+`for (const n of tree.walk(page)) if (n.parallaxEffect) ...` — 54 nodes carried
+it here. Site-wide parallax and per-element scroll sync cannot coexist.
+
+### `position: sticky` can be dead on arrival in a published Framer page
+The marque rail never pinned, and the canvas could never show it. Two causes,
+both only visible in the published DOM:
+1. Framer did not emit the node's `top` into CSS — computed `top: auto`, which
+   makes `sticky` a no-op.
+2. Two ancestors carried `overflow: clip`, which kills sticky outright.
+
+**Rule:** when a pin must work, don't rely on `sticky`. Pin by hand against the
+wrapper's rect with `translate3d`, clamped to `[0, wrapperH - railH]`. Cache the
+natural offset once and invalidate it on resize.
+
+### Walking a CSS-3D corridor: the four things that actually bite
+Built `GarageCorridor.tsx` (no WebGL, no CDN) — paintings on both walls, camera
+driven by scroll.
+1. **A `100vh` stage is not a scroll track.** Deriving progress from the stage's
+   own rect gives ~1.5 viewports of scroll for a 6,200px camera move: the walk
+   is over before it starts. Wrap the stage in a `trackVh`-tall track, pin the
+   stage inside it with `translate3d(0, clamp(-trackTop, 0, trackH - stageH))`,
+   and derive `p` from the track.
+2. **Frames do not leave the screen on their own.** In CSS 3D an element
+   projects toward its *layout* position as `z → 0`, so a wall at `16%` swells
+   in the middle of the screen instead of sweeping past. Push the walls out
+   (`8% / 92%`), rotate harder (±40°), and let `z` go *positive* so the frame
+   flies outward, then fade it between `z = +150` and `+420`.
+3. **Cull by opacity, and drop `pointer-events` with it.** A passed frame
+   measured 8,263px wide and swallowed every tap aimed at a real painting.
+4. **Set `travel = (n - 1.2) * spacing`, not `(n + 0.5) * spacing`,** or the
+   last 10% of the track is an empty black corridor.
+
+### Verification
+- A probe that picks a click target by bounding box alone will click an
+  invisible element. Filter by computed `opacity` **and** `pointer-events`, and
+  cap the width — a near-camera 3D element has a nonsense rect.
+- `page.$('.card button')` matches the close button before the CTA. Give the
+  CTA its own class.
