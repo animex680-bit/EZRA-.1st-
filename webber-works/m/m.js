@@ -260,55 +260,109 @@ function personalise(){
 /* =========================================================== HOME */
 var THREAD={
   resto:[
-    {t:'sys',x:'7:12 AM · Missed call'},
-    {t:'me',x:'Hey, it’s Dale. We’re on a car right now. What are you building? Send a photo.',n:'Sent automatically · 41 s'},
-    {t:'them',x:'’70 Chevelle. Want an LS, brakes and suspension.',img:'../img/chevelle-rough.webp'},
-    {t:'me',x:'Three ways to build it:',q:[['Driver','$38,000'],['Pro-touring','$64,000'],['Full build','$92,000']],n:'Photo quote · Dale approved'},
-    {t:'me',x:'Still thinking? Here’s a Chevelle we finished last spring.',n:'Quote chaser · day 3'},
-    {t:'them',x:'Let’s do pro-touring. When can it come in?'},
-    {t:'me',x:'Bay 2 opens 3 March. A $2,500 deposit holds it.',b:'Deposit paid ✓'},
-    {t:'me',x:'Week 14: primer’s on. 23 new photos in your build page.',n:'Build tracker · Fridays'}
+    {t:'sys',x:'7:12 AM · Missed call · (602) 555-0148',k:0},
+    {t:'me',x:'Hey, it’s Dale at Whitcomb Fab. We’re on a car right now. What are you building? Send a photo and you’ll have real numbers today.',n:'Sent automatically · 41 s',k:0},
+    {t:'them',x:'’70 Chevelle. Running a 350, want an LS, brakes and suspension.',img:'../img/chevelle-rough.webp',k:1},
+    {t:'me',x:'Three ways to build it:',q:[['Driver','$38,000'],['Pro-touring','$64,000'],['Full build','$92,000']],n:'Photo quote · Dale approved it',k:1},
+    {t:'me',x:'Still thinking it over? Here’s a Chevelle we finished last spring: 41 photos.',n:'Quote chaser · day 3',k:2},
+    {t:'them',x:'Let’s do pro-touring. When can it come in?',k:2},
+    {t:'me',x:'Bay 2 opens 3 March. A $2,500 deposit holds it.',b:'Deposit paid ✓',k:3},
+    {t:'me',x:'Week 14 on your Chevelle: primer’s on. 23 new photos in your build portal.',n:'Build tracker · every Friday',k:4},
+    {t:'me',x:'Change order: Wilwood 6-piston front brakes, +$2,840.',b:'Approved ✓ · on invoice 4',n:'Signed in the portal',k:5}
   ],
   mod:[
-    {t:'sys',x:'4:48 PM · Missed call'},
-    {t:'me',x:'Hey, it’s Marcus. We’re on the dyno. What’s the car and what are you after?',n:'Sent automatically · 38 s'},
-    {t:'them',x:'GR Supra. Coilovers, wheels and a tune.',img:'../img/part-coil.webp'},
-    {t:'me',x:'Three ways to do it:',q:[['Street','$4,800'],['Track','$8,900'],['Full','$14,500']],n:'Photo quote · Marcus approved'},
-    {t:'me',x:'Still deciding? Here’s a Supra on the same coilovers.',n:'Quote chaser · day 3'},
-    {t:'them',x:'Track package. When can you fit it?'},
-    {t:'me',x:'Thursday 8 am is open. A $300 deposit holds it.',b:'Deposit paid ✓'},
-    {t:'me',x:'Your Supra’s on the dyno now. Sheet and video are in your job page.',n:'Job tracker · live'}
+    {t:'sys',x:'4:48 PM · Missed call · (512) 555-0148',k:0},
+    {t:'me',x:'Hey, it’s Marcus at Northline. We’re on the dyno right now. What’s the car and what are you after? Photos help.',n:'Sent automatically · 38 s',k:0},
+    {t:'them',x:'GR Supra. Want coilovers, wheels and a tune.',img:'../img/part-coil.webp',k:1},
+    {t:'me',x:'Three ways to do it:',q:[['Street','$4,800'],['Track','$8,900'],['Full','$14,500']],n:'Photo quote · Marcus approved it',k:1},
+    {t:'me',x:'Still deciding? Here’s a Supra on the same coilovers, with its dyno sheet.',n:'Quote chaser · day 3',k:2},
+    {t:'them',x:'Track package. When can you fit it?',k:2},
+    {t:'me',x:'Thursday 8 am is open. A $300 deposit holds it.',b:'Deposit paid ✓',k:3},
+    {t:'me',x:'Your Supra’s on the dyno now. Sheet and video are in your job page.',n:'Job tracker · live',k:4},
+    {t:'me',x:'We found worn rear bushings: +$640 to replace them while it’s apart.',b:'Approved ✓ · added to invoice',n:'Signed before it’s fitted',k:5}
   ],
   detail:[
-    {t:'sys',x:'8:15 AM · Missed call'},
-    {t:'me',x:'Hi, it’s Jess. We’re mid-correction. What car, and what are you thinking?',n:'Sent automatically · 44 s'},
-    {t:'them',x:'New 911 GT3. Front PPF and ceramic?',img:'../img/911-wide.webp'},
-    {t:'me',x:'Three ways to protect it:',q:[['Front PPF','$2,400'],['Front + ceramic','$3,900'],['Full body','$7,800']],n:'Photo quote · Jess approved'},
-    {t:'me',x:'Still deciding? A GT3 we wrapped last month.',n:'Quote chaser · day 3'},
-    {t:'them',x:'Front plus ceramic. When?'},
-    {t:'me',x:'Tuesday 8 am is open. A $250 deposit holds it.',b:'Deposit paid ✓'},
-    {t:'me',x:'Your 911 is ready. Thirty seconds for a review?',b:'★★★★★ posted',n:'5-star engine'}
+    {t:'sys',x:'8:15 AM · Missed call · (480) 555-0148',k:0},
+    {t:'me',x:'Hi, it’s Jess at Glasshouse. We’re mid-correction right now. What car, and what are you thinking? A photo helps.',n:'Sent automatically · 44 s',k:0},
+    {t:'them',x:'New 911 GT3. Front PPF and ceramic?',img:'../img/911-wide.webp',k:1},
+    {t:'me',x:'Three ways to protect it:',q:[['Front PPF','$2,400'],['Front + ceramic','$3,900'],['Full body','$7,800']],n:'Photo quote · Jess approved it',k:1},
+    {t:'me',x:'Still deciding? Before and after of a GT3 we wrapped last month.',n:'Quote chaser · day 3',k:2},
+    {t:'them',x:'Front plus ceramic. When?',k:2},
+    {t:'me',x:'Tuesday 8 am is open. A $250 deposit holds it.',b:'Deposit paid ✓',k:3},
+    {t:'me',x:'Reminder: drop-off tomorrow at 8. Reply R to reschedule.',n:'No-show shield',k:4},
+    {t:'me',x:'Your 911 is ready. Thirty seconds for a review? It helps a small shop more than you’d think.',b:'★★★★★ posted',n:'5-star engine · at handover',k:5}
   ]
 };
-var CAPS=['Missed call. Nobody free.','Texted back in under a minute.','Photo in. Three prices out.','Quote chased on day 3.','Booked. Deposit paid.','Updates send themselves.'];
-var CAPAT=[0,1,3,4,6,7];
+var STEPS={
+  resto:['Front desk texts back in 41 s','Photo quote: three prices','Quote chaser, day 3','Deposit holds the bay','Build tracker, every Friday','Change order, signed and billed'],
+  mod:['Front desk texts back in 38 s','Photo quote: three prices','Quote chaser, day 3','Deposit holds the slot','Job tracker: dyno sheet','Add-on approved before it’s fitted'],
+  detail:['Front desk texts back in 44 s','Photo quote: three prices','Quote chaser, day 3','Deposit holds the slot','No-show shield reminder','Review asked at handover']
+};
+/* the seven problems, in the desktop's words. v = what it costs a year, h = unpaid hours instead */
+var INV={
+  resto:{h:'Invoice 0148',r:[['Paint and bodywork','Billed'],['Bigger brakes, agreed by phone','Never billed'],['Extra wiring, “while you’re in there”','Never billed']],s:'Money left behind'},
+  mod:{h:'Job 0148',r:[['Coilovers, fitted','Billed'],['Worn bushings, “yeah, do it”','Never billed'],['Alignment after','Never billed']],s:'Money left behind'},
+  detail:{h:'Saturday',r:[['8:00 · Full correction','Booked'],['Deposit taken','None'],['Reminder sent','None']],s:'No-show'}
+};
 var PROBS=[
-  {q:'Calls missed while you’re on a car',v:function(m){return m.A*.6}},
-  {q:'Messages answered the next day',v:function(m){return m.A*.4}},
-  {q:'Hours quoting people who never pay',h:'specH'},
-  {q:'Quotes nobody follows up',v:function(m){return m.B}},
-  {q:'“Any update?” calls all week',h:'updH'},
-  {q:'Extras agreed, never billed',qd:'Bookings that don’t show up',v:function(m){return m.C}},
-  {q:'Happy customers: no review, no return',v:function(m){return m.D}}
+  {q:'Do you miss calls because everyone’s busy working?',p:'Most callers don’t leave a voicemail. They call the next shop on Google.',v:function(m){return m.A*.6},z:'waf'},
+  {q:'Do messages wait until the next day for a reply?',p:'Customers message a few shops at once. The first one to reply usually gets the job.',v:function(m){return m.A*.4},z:'race'},
+  {q:'Do you waste hours quoting people who never pay?',p:'Nobody checks their budget before you start the quote.',h:'specH',z:'cells'},
+  {q:'Do quotes go out and then nobody follows up?',p:'People who go quiet are usually busy, not saying no.',v:function(m){return m.B},z:'fu'},
+  {q:'Do customers keep calling to ask how their car is going?',qx:'Do customers keep calling to ask if their car is ready?',p:'Every one of those calls takes someone off a car.',h:'updH',z:'calls'},
+  {q:'Do extra jobs get agreed on the phone and never billed?',p:'Nothing gets written down, so nothing gets invoiced.',
+    qm:'Do add-ons get fitted and never invoiced?',pm:'Agreed on the lift, never written down.',
+    qd:'Do customers book and then not show up?',pd:'No deposit, no reminder. The bay sits empty all day.',v:function(m){return m.C},z:'inv'},
+  {q:'Do happy customers leave without a review, and never come back?',p:'New customers pick the shop with more stars. Old ones forget you.',v:function(m){return m.D},z:'stars'}
 ];
+function probText(p){
+  if(BAY==='detail') return [p.qd||p.qx||p.q, p.pd||p.p];
+  if(BAY==='mod') return [p.qm||p.qx||p.q, p.pm||p.p];
+  return [p.q,p.p];
+}
+var PHONE_I='<svg viewBox="0 0 24 24">'+ICON.call+'</svg>';
+function viz(p){
+  var b=BAYS[BAY], i, h='';
+  if(p.z==='waf'){
+    for(i=0;i<100;i++) h+='<i'+(i<21?' class="on" style="--d:'+i+'"':'')+'></i>';
+    return '<span class="vk">Every 100 calls to an auto shop</span><div class="waf">'+h+'</div><p class="vs"><b>21</b> are never answered. Marchex, 2026.</p>';
+  }
+  if(p.z==='race') return '<span class="vk">One enquiry, three shops</span><div class="race">'+
+    '<div class="win"><div class="lb"><span><b>Shop A</b> replied in 2 minutes</span><em>Got the job</em></div><div class="rb"><i style="--w:5%"></i></div></div>'+
+    '<div><div class="lb"><span><b>Shop B</b> replied 3 hours later</span></div><div class="rb"><i style="--w:38%"></i></div></div>'+
+    '<div class="you"><div class="lb"><span><b>You</b> replied next morning</span><em>Too late</em></div><div class="rb"><i style="--w:100%"></i></div></div></div>';
+  if(p.z==='cells'){
+    var pat='xwxxxwxxwx';
+    for(i=0;i<10;i++) h+='<i class="'+pat[i]+'" style="--d:'+i+'">'+(pat[i]==='w'?'✓':'✕')+'</i>';
+    return '<span class="vk">Example: your last 10 quotes</span><div class="cells">'+h+'</div><p class="vs"><b>7 of 10</b> went nowhere. <b>21 hours</b> gone.</p>';
+  }
+  if(p.z==='fu') return '<span class="vk">One quote, the next 21 days</span><div class="fu">'+
+    [['s','Day 0','Quote sent'],['x','Day 3','No follow-up'],['x','Day 7','No follow-up'],['x','Day 14','No follow-up'],['l','Day 21','Booked elsewhere']]
+      .map(function(d,k){ return '<span class="'+d[0]+'"><i style="--d:'+k+'"></i>'+d[1]+'<small>'+d[2]+'</small></span>' }).join('')+'</div>';
+  if(p.z==='calls'){
+    var n=b.updWk*3;
+    for(i=0;i<n;i++) h+='<i style="--d:'+i+'">'+PHONE_I+'</i>';
+    return '<span class="vk">Example: one week of “any update?” calls</span><div class="calls">'+h+'</div><p class="vs"><b>'+n+' calls</b> × 20 minutes = <b>'+b.updWk+' hours</b> off the tools, every week.</p>';
+  }
+  if(p.z==='inv'){
+    var v=INV[BAY];
+    return '<div class="inv"><div class="rh"><span>'+esc(v.h)+'</span><span>Status</span></div>'+
+      v.r.map(function(r,k){ return '<div class="rl'+(k?' miss':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>' }).join('')+
+      '<p class="vs"><b>'+esc(v.s)+'</b></p></div>';
+  }
+  return '<span class="vk">Example numbers</span><div class="stars">'+
+    '<div class="sr"><span>Your shop · 38 reviews</span><b>4.3★</b><div class="rb"><i style="--w:18%"></i></div></div>'+
+    '<div class="sr them"><span>The shop down the road · 212 reviews</span><b>4.9★</b><div class="rb"><i style="--w:100%"></i></div></div></div>';
+}
 var CYC=[
-  {ic:'call', l:'Answer',   t:'Every call answered', e:'Nobody rings the next shop'},
-  {ic:'ask',  l:'Qualify',  t:'Budget asked first',  e:'Only real buyers reach you'},
-  {ic:'photo',l:'Quote',    t:'A price in 15 minutes', e:'Quotes out the same day'},
-  {ic:'chase',l:'Follow up',t:'Chased for 21 days',  e:'Quiet quotes turn into jobs'},
-  {ic:'cal',  l:'Book',     t:'Held by a deposit',   e:'Fewer no-shows'},
-  {ic:'star', l:'Come back',t:'A review, then repeat work', e:'More stars, more repeat jobs'}
+  {ic:'call',  l:'Answer',    t:'Every call and message answered', p:'A missed call gets a text back from your number within a minute, day or night.', e:'Nobody rings the next shop'},
+  {ic:'ask',   l:'Qualify',   t:'It asks what you would ask',      p:'The car, the budget and the timing, before anyone at the shop spends a minute.', e:'Only real buyers reach you'},
+  {ic:'photo', l:'Quote',     t:'A price in 15 minutes',           p:'Photos in, a quote from your own price sheet out. You approve it with one tap.', e:'Quotes out the same day'},
+  {ic:'chase', l:'Follow up', t:'Every quote chased for 21 days',  p:'Friendly nudges that stop the moment they reply.', e:'Quiet quotes turn into jobs'},
+  {ic:'cal',   l:'Book',      t:'Booked, with a deposit',          p:'Straight into your calendar, with reminders. Customers update themselves.', e:'Fewer no-shows, no chasing'},
+  {ic:'star',  l:'Come back', t:'A review, then the next job',     p:'A review asked for at handover. A check-in months later brings them back.', e:'More stars, more repeat work'}
 ];
+function clamp01(v){ return v<0?0:v>1?1:v }
 
 function home(){
   /* logo first, once a visit */
@@ -327,39 +381,135 @@ function home(){
     });
     stage.addEventListener('pointerleave',function(){ car.style.setProperty('--tx','0px'); car.style.setProperty('--tr','0deg') });
   }
-  /* the problems */
-  var list=$('plist'), off={};
+
+  /* ---- the problems: each row morphs into a card when tapped; one open at a time ---- */
+  var list=$('plist'), off={}, openI=-1;
   try{ off=JSON.parse(localStorage.getItem('webber.m.notus')||'{}') }catch(e){}
-  function paintProbs(){
-    var m=model(), vals=PROBS.map(function(p){ return p.h?0:p.v(m) }), mx=Math.max.apply(null,vals)||1, tot=0, hrs=0;
+  var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function build(){
     list.innerHTML=PROBS.map(function(p,i){
-      var q=(BAY==='detail'&&p.qd)?p.qd:p.q, val=p.h?Math.round(m[p.h])+' h':kfmt(vals[i]), w=p.h?Math.min(100,m[p.h]/3):vals[i]/mx*100;
-      if(!off[i]){ if(p.h) hrs+=m[p.h]; else tot+=vals[i] }
-      return '<li><button class="pr" type="button" aria-pressed="'+(off[i]?'true':'false')+'" data-i="'+i+'" aria-label="'+esc(q)+', '+esc(val)+' a year. Tap if this is not you.">'+
-        '<span class="pn">0'+(i+1)+'</span><span class="pq">'+esc(q)+'</span><b class="pc">'+val+'</b><span class="pb"><i style="--w:'+w.toFixed(1)+'%"></i></span></button></li>';
+      var tx=probText(p);
+      return '<li class="pc" data-i="'+i+'"><button class="pch" type="button" aria-expanded="false" aria-controls="pd'+i+'">'+
+        '<span class="pn">0'+(i+1)+'</span><span class="pq">'+esc(tx[0])+'</span><b class="pcv"></b>'+CHEV+'<span class="pb"><i></i></span></button>'+
+        '<div class="pd" id="pd'+i+'" role="region"><div class="pdi"><div class="pdin">'+
+          '<p style="--k:0">'+esc(tx[1])+'</p>'+
+          '<div class="vz" style="--k:1">'+viz(p)+'</div>'+
+          '<div class="pcost" style="--k:2"><div><span>'+(p.h?'Unpaid hours, a year':'Costs you, a year')+'</span><b class="pcb"></b></div>'+
+          '<button class="nous" type="button" aria-pressed="false">Not us</button></div>'+
+        '</div></div></div></li>';
     }).join('');
-    $$('.pr',list).forEach(function(b){ b.onclick=function(){ var i=b.getAttribute('data-i'); off[i]=!off[i]; try{ localStorage.setItem('webber.m.notus',JSON.stringify(off)) }catch(e){} paintProbs() } });
+    $$('.pc',list).forEach(function(li){
+      var i=+li.getAttribute('data-i');
+      li.querySelector('.pch').onclick=function(){ toggle(i) };
+      li.querySelector('.nous').onclick=function(e){ e.stopPropagation(); off[i]=!off[i]; try{ localStorage.setItem('webber.m.notus',JSON.stringify(off)) }catch(x){} paint() };
+    });
+    if(openI>-1) setOpen(openI,true,true);
+    paint();
+  }
+  function setOpen(i,on,quiet){
+    var li=list.children[i]; if(!li) return;
+    li.classList.toggle('open',on); li.querySelector('.pch').setAttribute('aria-expanded',on?'true':'false');
+    if(on && !quiet && !RM){
+      /* once it has grown, make sure the whole card is in view */
+      setTimeout(function(){ var r=li.getBoundingClientRect(), bar=60, lim=innerHeight-90;
+        var d=r.top<bar?r.top-bar:(r.bottom>lim?Math.min(r.bottom-lim,r.top-bar):0); if(d) scrollBy({top:d,behavior:'smooth'}) },560);
+    }
+  }
+  function toggle(i){
+    var was=openI;
+    if(was>-1) setOpen(was,false);
+    openI=(was===i)?-1:i;
+    if(openI>-1) setOpen(openI,true);
+  }
+  function paint(){
+    var m=model(), vals=PROBS.map(function(p){ return p.h?0:p.v(m) }), mx=Math.max.apply(null,vals)||1, tot=0, hrs=0;
+    PROBS.forEach(function(p,i){
+      var li=list.children[i], val=p.h?Math.round(m[p.h])+' h':kfmt(vals[i]), w=p.h?Math.min(100,m[p.h]/3):vals[i]/mx*100;
+      if(!off[i]){ if(p.h) hrs+=m[p.h]; else tot+=vals[i] }
+      li.classList.toggle('off',!!off[i]);
+      li.querySelector('.pcv').textContent=val;
+      li.querySelector('.pcb').textContent=p.h?Math.round(m[p.h]).toLocaleString('en-US')+' h':money(vals[i]);
+      li.querySelector('.pb i').style.setProperty('--w',w.toFixed(1)+'%');
+      var nb=li.querySelector('.nous'); nb.setAttribute('aria-pressed',off[i]?'true':'false'); nb.textContent=off[i]?'Not us ✓':'Not us';
+    });
     var tv=$('tot'); tv.setAttribute('data-count',Math.round(tot)); tv._c=0;
-    if(tv.classList.contains('in')||tv._seen) countUp(tv); else tv.textContent=money(0);
+    if(tv._seen) countUp(tv); else tv.textContent=money(0);
     $('toth').textContent=Math.round(hrs).toLocaleString('en-US');
     $$('.seg button').forEach(function(b){ b.setAttribute('aria-checked',b.getAttribute('data-bay')===BAY?'true':'false') });
   }
-  $$('.seg button').forEach(function(b){ b.onclick=function(){ setBay(b.getAttribute('data-bay')); paintProbs(); paintThread(); personalise() } });
+  $$('.seg button').forEach(function(b){ b.onclick=function(){ setBay(b.getAttribute('data-bay')); build(); paintThread(); personalise() } });
   var tv=$('tot');
-  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(es[0].isIntersecting){ tv._seen=1; countUp(tv) } },{threshold:.5}).observe(tv);
-  paintProbs();
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(es[0].isIntersecting&&!tv._seen){ tv._seen=1; countUp(tv) } },{threshold:.5}).observe(tv);
+  build();
 
-  /* the night block opens out of a card as it arrives */
-  var nw=$('nightwrap');
-  if(nw && !RM){
+  /* ---- THE TURN (the desktop's): the problems lift off it, its words assemble with the scroll,
+     then the paper comes back tile by tile ---- */
+  var sec=$('twist'), words=[];
+  $$('[data-tw]',sec).forEach(function(p){
+    p.innerHTML=p.textContent.split(/\s+/).map(function(w){ return '<span>'+esc(w)+'</span>' }).join(' ');
+  });
+  words=$$('[data-tw] span',sec);
+  var NW=words.length, pin=sec.querySelector('.twpin'), inner=sec.querySelector('.twc'), lastT='';
+  var TT=$('twTiles'), tiles=[], tlast=-1;
+  function grid(){
+    var cell=64, c=Math.ceil(pin.offsetWidth/cell), r=Math.ceil(pin.offsetHeight/cell), h='';
+    TT.style.gridTemplateColumns='repeat('+c+',1fr)'; TT.style.gridTemplateRows='repeat('+r+',1fr)';
+    for(var k=0;k<c*r;k++) h+='<i></i>'; TT.innerHTML=h; tiles=[].slice.call(TT.children);
+    tiles.forEach(function(t,k){ var x=k%c, y=Math.floor(k/c); t._d=(x+(r-1-y))/Math.max(1,c+r-2) });
+    tlast=-1;
+  }
+  if(!RM){ grid(); var gw=innerWidth; addEventListener('resize',function(){ if(innerWidth!==gw){ gw=innerWidth; grid() } }) }
+  onFrame.push(function(){
+    var r=sec.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    var ih=innerHeight, y=-r.top;
+    var p=RM?1:clamp01((y-ih*0.45)/(ih*0.7));
+    var rv=RM?1:clamp01(y/ih), e=1-Math.pow(1-rv,3);
+    var cv=RM?0:clamp01((y-(sec.offsetHeight-ih*1.62))/(ih*0.6));
+    if(tiles.length){
+      var tk=Math.round(cv*240);
+      if(tk!==tlast){ tlast=tk;
+        for(var q=0;q<tiles.length;q++){
+          var v=clamp01((cv-tiles[q]._d*0.62)/0.38), e2=v*v*(3-2*v), sk=Math.round(e2*50);
+          if(tiles[q]._k!==sk){ tiles[q]._k=sk; tiles[q].style.transform=sk?'scale('+(sk/50*1.04).toFixed(3)+') rotate('+((1-sk/50)*-18).toFixed(1)+'deg)':'scale(0)' }
+        }
+        TT.classList.toggle('full',cv>=1);
+      }
+    }
+    var T='translate3d(0,'+((1-e)*9).toFixed(2)+'vh,0) scale('+(0.9+0.1*e-0.06*cv).toFixed(4)+')';
+    if(T!==lastT){ inner.style.transform=T; lastT=T; pin.style.setProperty('--dim',((1-e)*0.55+cv*0.45).toFixed(3)) }
+    for(var k=0;k<NW;k++){
+      var v2=clamp01(p*NW*1.05-k*1.0), key=Math.round(v2*20);
+      if(words[k]._k===key) continue; words[k]._k=key;
+      words[k].style.opacity=(0.3+0.7*v2).toFixed(2);
+      words[k].style.transform='translateY('+((1-v2)*0.32).toFixed(3)+'em)';
+    }
+  });
+
+  /* ---- NIGHTFALL: a circle of night opens how it works ---- */
+  var fl=$('flow');
+  onFrame.push(function(){
+    var r=fl.getBoundingClientRect(); if(r.top>innerHeight||r.bottom<0) return;
+    var ih=innerHeight, t=RM?1:clamp01((ih-r.top)/(ih*0.9)), e=t*t*(3-2*t);
+    var need=Math.hypot(fl.offsetWidth/2,ih-r.top)+40, R=RM?9999:Math.round(need*e);
+    if(fl._k===R) return; fl._k=R; fl.style.setProperty('--iris',R+'px');
+  });
+  /* ---- STACK: how it works sticks by its bottom edge and sinks back as the missed call slides over ---- */
+  var stk=$('stk'), fin=fl.querySelector('.fin'), w=$('watch');
+  if(!RM){
+    var size=function(){ stk.style.setProperty('--ft',Math.min(0,innerHeight-fl.offsetHeight)+'px') };
+    size(); addEventListener('resize',size);
+    var sl=-1;
     onFrame.push(function(){
-      var r=nw.getBoundingClientRect(), vh=innerHeight, p=Math.min(1,Math.max(0,(vh-r.top)/(vh*.75)));
-      nw.style.setProperty('--cx',((1-p)*18).toFixed(1)); nw.style.setProperty('--cr',((1-p)*26).toFixed(1));
+      var r=w.getBoundingClientRect(); if(r.top>innerHeight||r.bottom<0) return;
+      var q=clamp01((innerHeight-r.top)/innerHeight), k=Math.round(q*200);
+      if(k===sl) return; sl=k;
+      fin.style.transform='scale('+(1-q*0.07).toFixed(4)+') translateY('+(q*-2).toFixed(2)+'vh)';
+      fl.style.setProperty('--sd',(q*0.6).toFixed(3));
     });
   }
 
-  /* the loop */
-  var ring=$('ring'), cc=$('cc'), eg=$('eg'), N=CYC.length, cur=0, timer=0, pinned=0, inView=false, nds=[];
+  /* ---- the loop ---- */
+  var ring=$('ring'), cc=$('cc'), eg=$('eg'), cd=$('cdesc'), N=CYC.length, cur=0, timer=0, pinned=0, inView=false, nds=[];
   var R=118, C=150, arc=$('arc'), dot=$('dot'), circ=2*Math.PI*R;
   arc.setAttribute('r',R); arc.style.strokeDasharray=circ.toFixed(1); arc.style.strokeDashoffset=circ.toFixed(1);
   CYC.forEach(function(c,i){
@@ -374,36 +524,36 @@ function home(){
     nds.forEach(function(n,k){ n.classList.toggle('on',k===i) });
     arc.style.strokeDashoffset=(circ*(1-(i+1)/N)).toFixed(1);
     var a=-Math.PI/2+i*2*Math.PI/N; dot.setAttribute('cx',(C+R*Math.cos(a)).toFixed(1)); dot.setAttribute('cy',(C+R*Math.sin(a)).toFixed(1));
-    cc.innerHTML='<span class="n">0'+(i+1)+' · '+esc(c.l.toUpperCase())+'</span><h3>'+esc(c.t)+'</h3>';
-    cc.classList.remove('sw'); void cc.offsetWidth; cc.classList.add('sw');
-    eg.textContent='→ '+c.e;
+    cc.innerHTML='<span class="n">0'+(i+1)+'</span><h3>'+esc(c.t)+'</h3>';
+    cd.textContent=c.p; eg.textContent='→ '+c.e;
+    [cc,cd].forEach(function(el){ el.classList.remove('sw'); void el.offsetWidth; el.classList.add('sw') });
   }
-  function tick(){ clearTimeout(timer); if(!inView||RM) return; timer=setTimeout(function(){ if(Date.now()-pinned>9000) show((cur+1)%N); tick() },2800) }
+  function tick(){ clearTimeout(timer); if(!inView||RM) return; timer=setTimeout(function(){ if(Date.now()-pinned>9000) show((cur+1)%N); tick() },3200) }
   show(0);
   if('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView=es[0].isIntersecting; if(inView) tick(); else clearTimeout(timer) },{threshold:.3}).observe(ring);
 
-  /* one missed call, played by the scroll */
-  var w=$('watch'), thr=$('thr'), cap=$('wcap'), dots=$$('#wdots i'), done=$('wdone'), mb=$('mban'), msgs=[], shown=-1;
+  /* ---- one missed call, played by the scroll ---- */
+  var thr=$('thr'), cap=$('wcap'), dots=$$('#wdots i'), done=$('wdone'), mb=$('mban'), msgs=[], shown=-1;
   function paintThread(){
     thr.innerHTML=THREAD[BAY].map(function(m){
       return '<div class="msg '+m.t+'">'+esc(m.x)+(m.img?'<img src="'+m.img+'" alt="" loading="lazy" decoding="async">':'')+
         (m.q?'<div class="q">'+m.q.map(function(r){ return '<div><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>' }).join('')+'</div>':'')+
         (m.b?'<span class="bt">'+esc(m.b)+'</span>':'')+(m.n?'<span class="n">'+esc(m.n)+'</span>':'')+'</div>';
     }).join('');
-    msgs=$$('.msg',thr); shown=-1; play(true);
+    msgs=$$('.msg',thr); shown=-2; play(true);
   }
   function play(force){
-    var r=w.getBoundingClientRect(), span=w.offsetHeight-innerHeight, p=Math.min(1,Math.max(0,-r.top/(span||1)));
-    var n=RM?msgs.length:Math.round(p*(msgs.length+1))-1;
+    var r=w.getBoundingClientRect(), span=w.offsetHeight-innerHeight, p=clamp01(-r.top/(span||1));
+    var n=RM?msgs.length-1:Math.round(p*(msgs.length+1))-1;
     if(n===shown&&!force) return;
     if(n>shown && n>=0 && mb && !RM){ mb.classList.remove('hop'); void mb.offsetWidth; mb.classList.add('hop') }
     shown=n;
     msgs.forEach(function(m,i){ m.classList.toggle('in',i<=n) });
     var lift=0; msgs.forEach(function(m,i){ if(i>n) lift+=m.offsetHeight+6 });
     thr.style.transform='translateY('+lift+'px)';
-    var step=0; CAPAT.forEach(function(at,k){ if(n>=at) step=k });
-    cap.textContent=n<0?'Scroll to play one missed call.':CAPS[step];
-    dots.forEach(function(d,k){ d.classList.toggle('on',n>=0&&k<=step) });
+    var th=THREAD[BAY], step=n>=0?th[Math.min(n,th.length-1)].k:-1;
+    cap.textContent=n<0?'Scroll to play one missed call.':STEPS[BAY][step];
+    dots.forEach(function(d,k){ d.classList.toggle('on',k<=step) });
     done.classList.toggle('on',n>=msgs.length-1);
     if(mb) mb.classList.toggle('doze',n<0);
   }
@@ -412,11 +562,11 @@ function home(){
 
   /* start, inline */
   mountSu($('suHost'),'Home');
-  /* floating "try it" between the hero and the start section */
+  /* floating "try it": not over the hero, the turn, the phone or the sign-up */
   var fab=$('fab'), hero=$('hero'), st=$('start');
   onFrame.push(function(){
-    var wr=w.getBoundingClientRect();
-    var on=hero.getBoundingClientRect().bottom<0 && st.getBoundingClientRect().top>innerHeight*.9 && !(wr.top<innerHeight*.5 && wr.bottom>innerHeight*.5);
+    var mid=innerHeight*.5, over=function(el){ var b=el.getBoundingClientRect(); return b.top<mid && b.bottom>mid };
+    var on=hero.getBoundingClientRect().bottom<0 && st.getBoundingClientRect().top>innerHeight*.9 && !over(w) && !over(sec);
     fab.classList.toggle('on',on);
   });
   frame();
@@ -440,7 +590,7 @@ function fix(){
   } });
 }
 function number(){
-  var KEYS=[['avg','Average job value'],['enq','Calls, DMs and forms a month'],['miss','Share missed or answered late'],['past','Past customers in your phone']];
+  var KEYS=[['avg','Average job value'],['enq','Calls, DMs and forms a month'],['miss','Share missed or answered late'],['jobs','Jobs a year'],['past','Past customers in your phone']];
   var host=$('rngs');
   function fmt(k,v){ return k==='avg'?money(v):k==='miss'?v+'%':Math.round(v).toLocaleString('en-US') }
   function build(){
@@ -455,17 +605,19 @@ function number(){
     var m=model();
     $$('input',host).forEach(function(inp){ var k=inp.getAttribute('data-k'); $('o'+k).textContent=fmt(k,V[k]); inp.style.setProperty('--f',((V[k]-inp.min)/(inp.max-inp.min)*100).toFixed(1)+'%') });
     $('rTot').textContent=money(m.tot); $('rWin').textContent=money(m.win); $('rY1').textContent=money(m.y1);
-    $('rX').textContent=m.mult.toFixed(1)+'×'; $('rTier').textContent=m.t.name;
+    $('rX').textContent=m.mult.toFixed(1)+'×'; $('rTier').textContent=m.t.name; $('rY1l').textContent='Year one, '+m.t.name;
+    var L=[['Missed & late enquiries',m.A],['Quotes nobody chased',m.B],[BAY==='detail'?'No-shows':'Changes never billed',m.C],['Past customers never asked back',m.D]], mx=Math.max(m.A,m.B,m.C,m.D)||1;
+    $('brk').innerHTML=L.map(function(l){ return '<div class="bl"><span>'+l[0]+'</span><b>'+money(l[1])+'</b><span class="rb"><i style="--w:'+(l[1]/mx*100).toFixed(1)+'%"></i></span></div>' }).join('');
   }
   $$('.seg button').forEach(function(x){ x.onclick=function(){ setBay(x.getAttribute('data-bay')); build() } });
   $('save').onclick=function(){
     var a=acct(), m=model();
     if(!a||!a.email){ signUp('Your number'); return }
-    a.numbers={bay:BAY,avg:V.avg,enq:V.enq,miss:V.miss,past:V.past,tot:Math.round(m.tot)}; saveAcct(a);
+    a.numbers={bay:BAY,avg:V.avg,enq:V.enq,miss:V.miss,jobs:V.jobs,past:V.past,tot:Math.round(m.tot)}; saveAcct(a);
     sendLead('numbers',{email:a.email,business:a.business||'',numbers:a.numbers});
     $('save').textContent='Saved to your dashboard ✓';
   };
-  var a=acct(); if(a&&a.numbers&&a.numbers.bay===BAY){ ['avg','enq','miss','past'].forEach(function(k){ if(a.numbers[k]!=null) V[k]=a.numbers[k] }) }
+  var a=acct(); if(a&&a.numbers&&a.numbers.bay===BAY){ ['avg','enq','miss','jobs','past'].forEach(function(k){ if(a.numbers[k]!=null) V[k]=a.numbers[k] }) }
   build();
 }
 function pricing(){
@@ -486,6 +638,25 @@ function pricing(){
   track.addEventListener('scroll',function(){ requestAnimationFrame(onScroll) },{passive:true});
   requestAnimationFrame(function(){ var c=cards[rec]; track.scrollLeft=c.offsetLeft-(track.clientWidth-c.offsetWidth)/2; onScroll() });
 }
+function guarantee(){
+  /* THROUGH THE x: hold, zoom into the x until it is the whole screen, arrive in the night */
+  var z=$('zoom'), zt=$('zt'), zx=$('zx'), zk=$('zk'), zs=$('zs'), pin=z&&z.querySelector('.zpin'); if(!z||RM) return;
+  var P=[252,251,227], Vd=[16,15,12], last='';
+  function origin(){ zt.style.transformOrigin=(zx.offsetLeft+zx.offsetWidth*0.5).toFixed(1)+'px '+(zx.offsetTop+zx.offsetHeight*0.56).toFixed(1)+'px' }
+  origin(); addEventListener('resize',origin); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(origin);
+  onFrame.push(function(){
+    var r=z.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    var span=z.offsetHeight-innerHeight, p=clamp01(-r.top/span);
+    var q=clamp01((p-0.1)/0.74), sc=1+Math.pow(q,3.4)*70;
+    var bg=clamp01((p-0.66)/0.2), mix=function(i){ return Math.round(P[i]+(Vd[i]-P[i])*bg) };
+    var key=sc.toFixed(2)+'|'+bg.toFixed(3); if(key===last) return; last=key;
+    zt.style.transform='scale('+sc.toFixed(3)+')';
+    var fo=(1-clamp01(p/0.2)).toFixed(3); zk.style.opacity=fo; zs.style.opacity=fo;
+    zs.style.transform='translateY('+((1-fo)*30).toFixed(1)+'px)';
+    pin.style.setProperty('--zbg','rgb('+mix(0)+','+mix(1)+','+mix(2)+')');
+  });
+  frame();
+}
 function days(){
   var tl=$('tl'), items=$$('li',tl);
   onFrame.push(function(){
@@ -498,7 +669,7 @@ function days(){
 
 /* =========================================================== go */
 buildChrome();
-var inits={home:home,fix:fix,number:number,pricing:pricing,days:days};
+var inits={home:home,fix:fix,number:number,pricing:pricing,guarantee:guarantee,days:days};
 if(PAGE!=='home') pageNav();
 if(inits[PAGE]) inits[PAGE]();
 wire(document);
