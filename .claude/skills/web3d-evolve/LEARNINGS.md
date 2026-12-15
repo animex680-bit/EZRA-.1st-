@@ -578,3 +578,126 @@ Still outstanding and disclosed to the client: service copy, prices, review
 names and quotes are placeholders, and the review portraits are licensed stock
 photographs of real strangers — they cannot stay on a page that presents them as
 named customers.
+
+---
+
+## Round 5 — Veloz Studio: plugging client-supplied Framer components in
+
+Context: the client supplied five Framer component URLs and said "plug in the effects
+that I told you to plug in". The previous round had rebuilt the site in code instead,
+and was rejected outright. The lesson below the lesson: when a client hands you a
+component, they are not describing a capability, they are naming the artefact.
+Building your own equivalent reads as ignoring them, however good it is.
+
+### The bug that made it look like nothing was plugged in
+
+Every component the client supplied was *already in the page and switched off*, while
+a code component I had written sat next to it, visible. The page had 20 of mine
+rendering and theirs hidden. Flipping `visible` on the primary breakpoint fixed
+desktop and changed nothing on their phone — which is where they were looking.
+
+**Framer breakpoint replicas carry their own `visible` override.** `tree.patch` on the
+primary does NOT propagate visibility to the Tablet/Phone replicas. Each replica keeps
+whatever it was last set to, independently. The live phone page was still showing my
+old gallery *and* two stacked review sections.
+
+Always write visibility across every breakpoint, and read it back:
+
+```js
+for (const pre of ["", "FN0DSTrEF", "UBN88IqyA"]) {   // primary, tablet, phone
+  const n = tree.get(`${pre}${id}`)
+  if (n) tree.patch(n, { visible: want })
+}
+```
+
+Diff `before`/`after` per breakpoint in the same call. On this page `before` read
+`{desktop: true, tablet: false, phone: false}` for the client's gallery — the whole
+complaint, in one object.
+
+### Two pinning mechanisms fight, and the loser is silent
+
+Section 3's logo rail is pinned by hand in a scroll driver (`translate3d`), because an
+`overflow:clip` ancestor once killed CSS sticky. On the phone breakpoint the same frame
+lays out vertically, so the rail sat *above* the names and scrolled away — the client's
+"the logos are somewhere up, section upstream".
+
+Adding `position: sticky` fixed the layout and then broke it differently: the browser
+pinned the rail at 66px and the driver *added* its own 320px, 567px, 815px shift on top,
+driving the pinned element straight down off screen. Neither mechanism errors.
+
+Rule: a JS pin must stand down when the browser is already pinning.
+
+```js
+const railSticky = !!rail && getComputedStyle(rail).position === "sticky"
+if (railSticky && rail.style.transform) rail.style.removeProperty("transform")
+if (rail && wrap && !railSticky) { /* hand-pin */ }
+```
+
+The tell in the data: the element's *document* position climbed at ~2x scroll speed.
+One pin holds position constant; two pins add.
+
+### getElementById lies on a Framer site
+
+Framer emits one copy of each element per breakpoint and **deduplicates ids** — my
+`vz-corridor` shipped as `vz-corridor-1` because a hidden copy held the original. A
+probe that used `getElementById` reported the gallery "absent" when it was rendering
+at 1248x900. Two separate wrong conclusions came from this in one session.
+
+Always resolve by laid-out geometry, never by id alone:
+
+```js
+const live = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
+const el = [...document.querySelectorAll('#' + id)].find(live)
+```
+
+And never assert "the id is missing, so the thing is broken" — check `data-framer-name`.
+
+### Marketplace components ship hardcoded demo copy, nested deep
+
+The supplied pricing component exposed exactly one control: `variant`. Its text — "1
+workspace", "SSO and audit log", "Talk to sales", $19/$49/$129 — was SaaS boilerplate,
+unusable on a car detailing site and unreachable through props.
+
+The real content controls were **two levels down**: page instance ->
+`makeExternalComponentLocal` -> "Pricing Plans" -> `makeExternalComponentLocal` ->
+"Pricing Card", which turned out to be fully content-controlled (16 controls).
+
+Before promising a client "I'll put your copy in that component", walk it:
+`makeExternalComponentLocal` each nested instance and list `$control__*` at every level.
+A component with one control is not necessarily uneditable — the controls are often
+one or two components further in.
+
+Two Framer control gotchas found the hard way:
+- **Enum controls take variant IDs, not the labels** the controls API prints.
+  `$control__variant: "Closed"` is rejected with `Expected one of aV6n5FxK6, KpaWIU4si`.
+  The error names the valid IDs — read it, don't guess.
+- **Array controls patch sparsely.** Writing 5 feature rows over a 6-row default leaves
+  row 6 untouched, so a detailing package shipped with "Custom domains" and
+  "Onboarding workshop" on it. Always write the full array length.
+
+### Audit a third-party component's network calls before shipping it
+
+The supplied gallery fetches three.js from `cdn.jsdelivr.net` **at runtime**. Where that
+host is slow or blocked, the component renders a silent black void: the images load fine
+but its DOM fallback stays `visibility:hidden` waiting for a 3D runtime that never
+arrives. No console error that a non-developer would ever see.
+
+That is a real risk to ship on a site whose stated number-one requirement is speed:
+an extra ~600KB third-party blocking dependency and a single point of failure with no
+graceful degradation. Flag it to the client rather than discovering it in production.
+
+### Verify on the published site, never on the editor screenshot
+
+`api.tree.screenshot` renders static markup. A canvas/3D component screenshots blank, and
+every scroll-driven state is untriggered — so it cannot tell "broken" from "not yet
+animated". I nearly called a working gallery broken on this evidence.
+
+The real check is the published URL in a real browser. Allowlist the project's
+`*.framer.app` domain, then drive it with Playwright: scroll to each band, sample
+computed opacity/geometry at several offsets, and assert the *change*, not the state.
+That is what finally produced the proof — rail pinned at 66px across the whole band
+while the active logo stepped 1 -> 3 -> 4 -> 6 -> 7.
+
+Assert transitions, not snapshots. "Words appear on scroll" is two measurements:
+opacity 0 at load, opacity 1 once in view. One measurement cannot distinguish
+"reveals correctly" from "always visible" — which was the client's actual complaint.

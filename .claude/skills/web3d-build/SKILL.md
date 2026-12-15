@@ -333,3 +333,56 @@ placeholder.
 - Don't ship without disposing resources / without a WebGL-unavailable fallback.
 
 Hands the signature moment to `web3d-shaders`, motion to `web3d-motion`, and must clear `web3d-perf`.
+
+## Working in Framer via MCP (hard-won rules)
+
+When the project lives in Framer and the client supplies component URLs, the client is
+naming an artefact, not describing a capability. Install and insert *their* component.
+Building your own equivalent reads as ignoring them no matter how good it is.
+
+**Breakpoint replicas own their own visibility.** `tree.patch(id, {visible})` on the
+primary does not reach the Tablet/Phone replicas. Write every breakpoint explicitly
+(`tree.get(`${replicaPrefix}${id}`)`) and diff before/after per breakpoint. A component
+that looks plugged in on desktop and missing on the client's phone is this, every time.
+
+**Install before insert.** `await tree.installComponent("module:.../X.js:default")`
+returns the writable identifier to pass as `component`.
+
+**Enum controls take variant IDs, not labels.** `$control__variant: "Closed"` fails with
+`Expected one of aV6n5FxK6, KpaWIU4si`. The error names them — use it.
+
+**Array controls patch sparsely.** Writing 5 rows over a 6-row default leaves row 6.
+Always write the array at full length.
+
+**A one-control component is not uneditable.** Its real content controls are usually one
+or two nested components deeper. `makeExternalComponentLocal` each level and list
+`$control__*` before telling the client whether their copy can go in.
+
+**Audit a marketplace component's runtime network calls.** One supplied gallery pulled
+three.js from a third-party CDN at load; where that host is slow or blocked it renders a
+silent black void with its DOM fallback stuck at `visibility:hidden`. Extra blocking
+third-party weight plus no graceful degradation — disclose it before shipping.
+
+**Never pin the same element twice.** If a scroll driver hand-pins with `translate3d`,
+it must stand down where the browser already pins:
+`getComputedStyle(el).position === "sticky"`. Two pins add; the element slides off screen
+and nothing errors. Tell: the element's document position climbs with scroll instead of
+holding constant.
+
+### Verifying Framer work
+
+`api.tree.screenshot` renders static markup — a 3D/canvas component screenshots blank and
+no scroll-driven state has fired. It cannot distinguish "broken" from "not yet animated".
+
+Verify on the **published** site: allowlist the project's `*.framer.app` domain and drive
+it with Playwright. Resolve elements by laid-out geometry, never `getElementById` —
+Framer ships one copy per breakpoint and deduplicates ids (`vz-corridor` -> `vz-corridor-1`):
+
+```js
+const live = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
+const el = [...document.querySelectorAll('#' + id)].find(live)
+```
+
+Assert **transitions, not snapshots**. "Words appear on scroll" is two measurements —
+opacity 0 at load, opacity 1 once in view. A single sample cannot tell a correct reveal
+from copy that was simply always there, which is usually the exact complaint.
