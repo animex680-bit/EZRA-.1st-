@@ -100,6 +100,32 @@ for (let i = 0; i < 8; i++) {
 - Chrome DevTools Performance + Memory tabs; watch for GC sawtooth and rising heap.
 - Throttle CPU 4–6x and test to simulate mobile.
 
+### Baseline the thing you are replacing, with the same probe
+
+When a rebuild is sold on "it is slow", run the probe against the **old live
+site first** and keep the JSON. Without it, "it feels faster" is an opinion.
+The numbers that moved the client: scroll fps, long-task count, FCP, DOM nodes.
+Framer 12.1 fps / 258 long tasks / 1016 ms FCP / 1908 nodes → rebuild 52 fps /
+3 / 76 ms / 598, phone, same machine, same script.
+
+### Headless WebGL numbers are directional, not absolute
+
+Under `--enable-unsafe-swiftshader` rasterisation is on the CPU and scales with
+pixel count, so a **1440×900 desktop viewport scores worse than a 390×844
+phone** (30.8 vs 52 fps here). Read headless fps as a regression signal; never
+quote it as the real-device number, and say so when reporting.
+
+### Two probe traps that produce contradictory results
+
+- **Screenshot timing.** Shooting immediately after a programmatic scroll
+  catches undecoded textures and, with Lenis installed, a camera still
+  animating — Lenis intercepts `window.scrollTo`. Wait for a settle or load
+  fresh. Two runs disagreeing about whether anything rendered is almost always
+  this, not a code bug.
+- **Picking click targets by bounding box alone** will click an invisible or
+  near-camera element. Filter by computed `opacity` *and* `pointer-events`, and
+  cap the width.
+
 ## How to claw back frames
 
 Reduce draw calls (instance/merge) → cut texture sizes / KTX2 → lower DPR → simplify/skip postprocessing on mobile → render-on-demand → reduce particle counts / shader cost → LOD or hide distant detail → serve a lighter mobile scene.

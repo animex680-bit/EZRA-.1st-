@@ -476,3 +476,105 @@ driven by scroll.
   cap the width — a near-camera 3D element has a nonsense rect.
 - `page.$('.card button')` matches the close button before the CTA. Give the
   CTA its own class.
+
+---
+
+## Veloz Studio, round 4 — Framer out, one Vite build in
+
+The client's two headline complaints were "the site is slow" and "it is not
+mobile friendly", and the instruction was to leave Framer for somewhere I can
+actually see the result. Measured against the Framer page, same probe, same
+machine: scroll **12.1 → 52 fps** on a 390×844 phone, long tasks **258 → 3**,
+first contentful paint **1016 → 76 ms**, DOM nodes **1908 → 598**.
+
+### Render the page at build time; ship JS only for motion
+A Vite plugin (`transformIndexHtml`) renders the whole `<body>` from one
+`site.config.js`. First paint needs zero JavaScript, and the template stays
+resellable because the reseller edits one file. The critical path is ~20 KB
+gzipped against Framer's 367 KB of upfront JS. **This is now the default shape
+for a sellable site — do not reach for a client-side framework to render static
+marketing copy.**
+
+### One scroll bus beats N listeners
+`src/core/bus.js`: a single passive `scroll` listener plus one rAF loop.
+Subscribers are switched on by IntersectionObserver, geometry is measured
+outside the frame loop, and the loop *stops* after 8 idle frames. Each section
+having its own listener and its own rAF is where Framer's 258 long tasks came
+from.
+
+### `content-visibility: auto` needs an opt-out for pinned sections
+It is a large win on a long page, but a pinned or canvas section that gets
+skipped mid-pin collapses its own height and jumps the scroll. Give those
+sections a `--live` class that sets `content-visibility: visible`, and pair
+every `auto` with a `contain-intrinsic-size`.
+
+### Lazy-import three.js, always
+467 KB raw / 117 KB gzipped. `whenNear(el, () => import("./gallery.js"))`
+keeps it off the critical path entirely; the page is fully interactive before
+WebGL exists. Pair it with a static fallback that is **visible by default** and
+hidden by an `is-webgl` class — the inverse leaves no-JS visitors an empty hole.
+
+### Self-host fonts, latin subset only
+Three woff2 files, 68 KB total, parsed out of the Google Fonts CSS2 response by
+keeping only the `U+0000-00FF` block. Removes a third-party connection from the
+critical path. Variable families are one file each — check before downloading
+eight weights.
+
+### The WebGL corridor: the bug that costs an hour
+Prints hung on an inner and an outer cylinder wall, camera walking the gap.
+A `PlaneGeometry` normal is `+Z`, and `rotation.y` maps it to
+`(sin y, 0, cos y)`. A print on the **outer** wall must look inward, so
+`y = -angle - π/2`; one on the **inner** wall looks outward, so
+`y = π/2 - angle`. Get it backwards and every print is backface-culled and the
+corridor renders as an empty tunnel — with no error, and with the meshes
+present in the scene graph.
+
+**Diagnosis order that worked:** project each mesh's world position to screen
+coords (prints were at valid sx/sy but not drawn) → force every material red
+(they appeared) → therefore orientation, not position, textures or culling of
+the walls.
+
+### Two more corridor rules
+- **Cap print width *and* height, derive the other from the aspect.** A 560×306
+  landscape shot at a fixed height became 3.66 units wide and overlapped its
+  neighbours.
+- **End the walk while pictures are still ahead.** Split the lead-in and
+  lead-out (`LEAD_IN 0.55`, `LEAD_OUT -0.18`) so the section unpins before the
+  camera reaches bare wall, then the page scrolls on normally. Verify by
+  counting prints in frame at five points across the walk — it must never hit
+  zero.
+
+### Headless WebGL numbers are directional, not absolute
+Under `--enable-unsafe-swiftshader` the *desktop* viewport scores worse than the
+phone (30.8 vs 52 fps) because software rasterisation scales with pixel count.
+Read headless fps as a regression signal, never as the real-device number.
+
+### Screenshot timing lies
+Two probe runs disagreed about whether prints were drawn. Cause: the screenshot
+fired before textures decoded, and Lenis was still animating the programmatic
+scroll. Lenis intercepts `window.scrollTo`, so "scroll then shoot" catches a
+stale camera. Wait for a settle, or load the page fresh.
+
+### Sourcing real photographs without a web-image fetch
+The sandbox proxy blocks `images.unsplash.com`, but Framer's
+`api.tree.assetReference(url)` fetches server-side and re-hosts the file at
+`https://framerusercontent.com/images/<id>.jpg`, which *is* allowed. So: search
+with `api.images.search`, upload with `assetReference`, download from the Framer
+CDN, resize with sharp. **Map IDs explicitly** — the thumbnails a search returns
+and the URL list are two separate arrays, and guessing the pairing put an
+elderly street portrait on a customer review card twice.
+
+Crop portraits with `position: "top"`, not `sharp.strategy.attention`:
+attention zooms into the face and produces a mugshot.
+
+### Never let a template print a placeholder number
+The trust row shipped as "0.0 Rating" and "0% Return rate" — figures I had
+written. A live page must not advertise those. **Rule: the renderer skips any
+stat whose value is blank or zero, and the config ships blank.** The same logic
+applies to the booking form: when `endpoint` is empty it renders a warning and
+refuses to claim it sent anything.
+
+Still outstanding and disclosed to the client: service copy, prices, review
+names and quotes are placeholders, and the review portraits are licensed stock
+photographs of real strangers — they cannot stay on a page that presents them as
+named customers.

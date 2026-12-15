@@ -76,34 +76,47 @@ a round trying to approximate them with overrides — it reads as a workaround
 and the client will feel it. Everything else (CMS, visual editing, fast
 iteration) argues for staying.
 
-## The two-build pattern (device split at the edge)
+## The one-build pattern (DEFAULT — replaces the two-build split)
 
 ```
 veloz/
   site.config.js          # the ONLY file to edit to re-skin
-  build/markup*.js        # HTML generated from the config at build time
-  vite.config.js          # two HTML entries -> dist/desktop, dist/mobile
-  vercel.json             # user-agent rewrite picks the build at the edge
-  shared/{css,js}         # core + per-section modules, imported explicitly
-  desktop/{index.html,main.js}
-  mobile/{index.html,main.js}
+  build/html.mjs          # renders the whole <body> from the config
+  vite.config.js          # one entry; three.js split into its own chunk
+  index.html              # <!--APP--> placeholder + font/hero preloads
+  public/{a,f}/           # images (1x + @2x webp), self-hosted woff2
+  src/core/{bus,reveal,lazy}.js
+  src/sections/*.js       # one module per section, booted from main.js
+  src/styles/*.css        # cssCodeSplit:false -> one stylesheet
 ```
 
-- Two `rollupOptions.input` entries, one per device. Nothing in `desktop/` is
-  reachable from `mobile/`, so a phone cannot download desktop-only code.
-- `vercel.json` rewrites `/` by `user-agent` header to `/mobile/index.html` or
-  `/desktop/index.html`. No client-side redirect, so no extra round trip. Add
-  `/d` and `/m` routes so either build can be opened from any device for QA.
-- Generate the markup from the config with a Vite `transformIndexHtml` plugin.
-  Load the config via a `file://` URL plus a cache-buster and
+A **user-agent split at the edge is retired.** It doubles the surface to keep
+in sync, breaks QA on any device that spoofs, and buys nothing once the page is
+rendered at build time. One responsive build measured better on both viewports.
+
+- **Render the body at build time.** A Vite `transformIndexHtml` plugin calls
+  `renderBody(config)` and substitutes it for `<!--APP-->`. First paint needs
+  **zero JavaScript**, the copy is indexable, and one config file re-skins the
+  whole template. Load the config via a `file://` URL plus a cache-buster and
   `/* @vite-ignore */`, or Vite tries to resolve the query as a bundle path and
-  the build fails. This keeps real copy in the served HTML (fast first paint,
-  indexable) with one source of truth for both builds.
-- Mobile gets **no smooth-scroll library**. Import Lenis behind a dynamic
-  `import()` on the desktop path only; native momentum scrolling is already
-  GPU-driven and wrapping it in JS is the main cause of phone "drag". Confirm
-  with `performance.getEntriesByType("resource")` that the mobile build never
-  fetches it.
+  the build fails.
+- **The emitter owns image dimensions.** An `img()` helper reads intrinsic size
+  with sharp (cached), emits `width`/`height` + a 1x/2x `srcset`, and warns on a
+  missing asset at build time instead of 404-ing in production.
+- **One scroll bus, not N listeners.** `src/core/bus.js` keeps a single passive
+  `scroll` listener and one rAF loop. IntersectionObserver switches subscribers
+  on and off, geometry is measured on activation (never inside the frame), and
+  the loop halts after ~8 idle frames. Per-section listeners and per-section rAF
+  loops are the single biggest source of long tasks on a visual-builder page.
+- **Lazy-import three.js, always.** 467 KB raw / 117 KB gzipped. Gate it behind
+  `whenNear(el, () => import("./gallery.js"), "120% 0px")` so the page is
+  interactive before WebGL exists.
+- **Self-host fonts, latin subset only.** Parse the Google Fonts CSS2 response
+  and keep only the `U+0000-00FF` block; variable families are one file each.
+  Three faces came to 68 KB and removed a third-party critical-path connection.
+- Lenis loads at idle behind a dynamic `import()`. Keep it off the phone path if
+  the brief mentions drag — native momentum scrolling is already GPU-driven.
+  Note that Lenis intercepts `window.scrollTo`, which breaks naive probes.
 
 ## The prefetch scheduler (nearest-first, then heaviest-first)
 
@@ -139,7 +152,10 @@ padding while it is skipped, which drags every ScrollTrigger position below it.
 
 - Set the reserve to `offsetHeight − paddingTop − paddingBottom`.
 - Exempt pinned sections with a `.no-cv` class; a pin spacer and
-  content-visibility do not mix.
+  content-visibility do not mix. Same for any section holding a `<canvas>`:
+  skipping it **mid-pin** collapses its height under the scrollbar and the page
+  jumps. Give those a `--live` modifier that forces `content-visibility: visible`
+  and leave every other section on `auto`.
 - **Verification is mandatory**: walk the whole page in ~24 steps and diff
   `document.body.scrollHeight` at each. Spread should be single-digit pixels.
   On this project the naive version drifted 1392px; the fix brought it to 6px.
@@ -262,6 +278,53 @@ When the stack is Framer (client-owned site), everything goes through `exec` pro
 - **Framer API formats (cost a retry each):** insert instances with `{ component: "<module id>" }` (not `componentIdentifier`); `boxShadows` takes CSS strings; code-component font controls take `{ fontSelector: "GF;Space Grotesk-500", fontSize: 13, letterSpacing: [0.1,"em"], lineHeight: [1.2,"em"] }`; text nodes take `fontName`; shrinking an array control merges by index — set `[]` first, then the new array; `tree.duplicate` returns the copy at the source's parent (move it after) and duplicates of a node in a loop land in reverse order.
 - **Parallax with distinct speeds per section** goes on each section's header/copy group (`parallaxEffect:{speed}`), never on sticky nodes, scroll-synced/measured nodes, or nodes that already have a scroll `styleTransformEffect` (transforms fight).
 - Do a responsive pass on Tablet/Phone replicas for every new section before calling it done (horizontal headers → vertical, grids → fewer columns, pixel-positioned code-component props re-set per breakpoint).
+
+## three.js plane orientation — the silent empty-scene bug
+
+Hanging images on walls (a corridor, a room, a tunnel) is the most common
+"nothing renders, no error" failure. A `PlaneGeometry`'s normal is `+Z`, and
+`rotation.y` maps it to `(sin y, 0, cos y)`.
+
+```js
+// Ring corridor: outer wall at radius R (BackSide), inner wall at RIN.
+// Outer print must look INWARD  -> y = -angle - Math.PI / 2
+// Inner print must look OUTWARD -> y =  Math.PI / 2 - angle
+group.rotation.y = wall === "outer" ? -angle - Math.PI / 2 : Math.PI / 2 - angle;
+```
+
+Get it backwards and every print is backface-culled: the meshes are in the
+scene graph, the textures decode, nothing throws, and the corridor is empty.
+
+**Diagnosis order (cheapest first):**
+1. Project each mesh's world position to screen coords. Valid `sx/sy` but
+   nothing drawn rules out position and frustum.
+2. Force every material to a flat red `MeshBasicMaterial`. If they appear, it
+   is the texture or the material; if they still do not, it is orientation or
+   culling.
+3. Only then look at lights, fog range and near/far planes.
+
+Two more rules from the same build:
+- **Cap print width AND height, derive the other from the aspect.** A 560×306
+  landscape shot at a fixed height became 3.66 units wide and overlapped its
+  neighbours.
+- **End a walk while content is still ahead of the camera.** Split the lead-in
+  and lead-out (e.g. `LEAD_IN 0.55`, `LEAD_OUT -0.18`) so the section unpins
+  before the camera reaches bare wall and the page scrolls on normally. Verify
+  by counting items in frame at five points across the walk: never zero.
+
+## Placeholders must not render as claims
+
+A resellable template ships with the owner's numbers missing. Never print the
+placeholder.
+
+- The renderer **skips** any stat whose value is blank or zero, so an unfilled
+  template cannot advertise "0.0 Rating" or "0% Return rate".
+- A form with an empty `endpoint` renders a visible warning and **refuses to
+  claim it sent anything**.
+- A missing portrait falls back to a monogram rather than a broken image.
+- Say plainly in the handover which copy, prices, names and photographs are
+  placeholders. Stock photographs of real strangers cannot stay on a page that
+  presents them as named customers.
 
 ## Don't
 
