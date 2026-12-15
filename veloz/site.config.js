@@ -1,242 +1,290 @@
-/* ============================================================
-   SITE CONFIG — the only file you edit to re-skin this template.
-   Change the business name, logo, phone, prices, numbers, copy
-   and images here. No other file needs touching.
-   ============================================================ */
+// ---------------------------------------------------------------------------
+// VELOZ STUDIO — the only file you edit to resell this template.
+// Business name, contact details, prices, copy and photographs all live here.
+// Nothing in src/ hard-codes a business fact.
+// ---------------------------------------------------------------------------
 
-const CDN = "https://framerusercontent.com/images/"
-
-export const site = {
-  /* ---------- BUSINESS IDENTITY ---------- */
+export default {
   business: {
-    name: "VELOZ STUDIO",
+    name: "Veloz Studio",
     shortName: "Veloz",
-    tagline: "Automotive detailing & restoration",
-    // Logo: set `src` to an image path to use a graphic mark instead of text.
-    logo: { text: "VELOZ STUDIO", src: null },
-    phone: "+1 (000) 000-0000",
-    email: "hello@example.com",
+    initials: "VS",
+    tagline: "Detail. Restore. Redefine.",
+    // TODO(owner): replace with the studio's real details before launch.
+    phone: "",
+    email: "",
     address: "",
-    bookingUrl: "#book",
-    // Where the booking form POSTs. null = form is inert (no destination yet).
-    formEndpoint: null
+    instagram: "#",
+    year: 2026,
+    legalName: "Velozity Studio",
   },
 
-  /* ---------- NAV ---------- */
-  nav: [
-    { label: "SERVICES", href: "#services" },
-    { label: "PRICING", href: "#pricing" },
-    { label: "GALLERY", href: "#gallery" },
-    { label: "ABOUT", href: "#process" },
-    { label: "CONTACT", href: "#book" }
-  ],
-  navCta: { label: "BOOK NOW", href: "#book" },
-
-  /* ---------- HERO ---------- */
-  hero: {
-    words: ["DETAIL.", "RESTORE.", "REDEFINE."],
-    sub: "Paint correction, ceramic coating and restoration for cars that deserve it.",
-    car: CDN + "LRYwQ6byL58FKCBHNojjLyVYBo.png",
-    scrollHint: "SCROLL"
-  },
-
-  /* ---------- BEFORE / AFTER REVEAL ---------- */
-  beforeAfter: {
-    label: "THE DIFFERENCE",
-    before: { img: CDN + "Tq5clp4oxSUS45bm8HExGAkgM.png", caption: "BEFORE \u00b7 DIRTY & MUD" },
-    after:  { img: CDN + "LRYwQ6byL58FKCBHNojjLyVYBo.png", caption: "AFTER \u00b7 SPOTLESS & GLOSSY" },
-    // Where the divider sits when the section first arrives, 0-1.
-    start: 0.62,
-    hint: "Drag"
-  },
-
-  /* ---------- TRUST / STATS BAND ----------
-     OFF by default and deliberately empty. These are business claims, so
-     nothing is invented here: put YOUR OWN verified figures in and flip
-     `enabled` to true. Each number counts up from zero when it scrolls in.
-     `value` is the number, `suffix` what follows it ("+", "%", "/5").   */
-  stats: {
-    enabled: false,
-    items: [
-      { value: null, suffix: "/5", decimals: 1, label: "RATING",      note: "" },
-      { value: null, suffix: "+",  decimals: 0, label: "CARS DETAILED", note: "" },
-      { value: null, suffix: "%",  decimals: 0, label: "RETURN RATE",  note: "" }
-    ]
-  },
-
-  /* ---------- ROTATING WORD BAND ---------- */
-  wordCycle: {
-    prefix: "We",
-    words: ["DETAIL.", "CORRECT.", "PROTECT.", "RESTORE."],
-    holdMs: 1700
-  },
-
-  /* ---------- SECTION 2 — PROCESS ---------- */
-  process: {
-    label: "THE PROCESS",
-    steps: [
-      { n: "01", word: "Inspect.",      title: "Inspect",       body: "Paint-depth readings and light-box inspection on every panel before anything touches the car." },
-      { n: "02", word: "Cleanse.",      title: "Decontaminate", body: "Snow foam, iron fallout remover and clay. The surface is stripped back to bare, clean paint." },
-      { n: "03", word: "Correct.",      title: "Correct",       body: "Multi-stage machine polishing levels swirls, haze and scratches out of the clear coat." },
-      { n: "04", word: "Protect.",      title: "Protect",       body: "Ceramic coating or paint protection film locks the finish in so it stays this way." }
-    ]
-  },
-
-  /* ---------- SECTION 3 — MARQUES ---------- */
-  marques: {
-    heading: ["The", "marques", "we", "know", "by", "heart."],
-    // `mark` is the big logo shown on the right-hand side.
-    // Leave it null and the brand name is drawn large instead (no request
-    // is made). Put your own logo files in /public/marks/ and point at
-    // them - e.g. mark: "/marks/porsche.svg" - to use the real crests.
-    // Car-maker logos are trademarked, so they are not shipped with this
-    // template; supply the ones you are licensed to use.
-    items: [
-      { name: "PORSCHE",       mark: null },
-      { name: "FERRARI",       mark: null },
-      { name: "LAMBORGHINI",   mark: null },
-      { name: "MCLAREN",       mark: null },
-      { name: "BMW",           mark: null },
-      { name: "MERCEDES-BENZ", mark: null },
-      { name: "AUDI",          mark: null },
-      { name: "TESLA",         mark: null }
-    ]
-  },
-
-  /* ---------- SECTION 4 — SERVICES ---------- */
-  services: {
-    label: "OUR SERVICES",
-    // 3D tilt steepness. 1.0 = baseline; 1.2 = 20% steeper.
-    tiltScale: 1.2,
-    items: [
-      { title: "HAND WASH & DRY",  body: "A thorough hand wash is the safest way to reset your car's exterior without rushing the details.", img: CDN + "B8Ozxq6QSbRHEwBrS2mVDe4ekEY.jpg" },
-      { title: "CERAMIC COATING",  body: "Ceramic coating gives your paint a durable, glossy layer that helps repel water, grime, and everyday contaminants.", img: CDN + "NfbYoqfMUBKBFzfvOCxZ6tv98.jpg" },
-      { title: "INTERIOR DETAIL",  body: "Our interior detail refreshes the spaces you use every day, from seats and carpets to vents, consoles, and door panels.", img: CDN + "pXj8OuiEcJXvgiE3OhpQvxy8BDI.jpg" },
-      { title: "PAINT POLISH",     body: "Paint polishing restores clarity when light swirls, haze, and fine marks dull the finish.", img: CDN + "5fY0dJiUeKroCNA3ntxbKctSLxk.jpg" },
-      { title: "WHEEL & TIRE CARE",body: "Wheels and tires carry some of the toughest road grime, including brake dust that can cling to intricate surfaces.", img: CDN + "86zwjKKey92ulaygMhFsva9li0w.jpg" },
-      { title: "PPF INSTALL",      body: "Paint protection film helps defend vulnerable panels against stone chips, scuffs, and daily abrasion while keeping the original finish visible.", img: CDN + "WNTWsDBs6wr4GWBUVno8GiRCw.jpg" }
-    ]
-  },
-
-  /* ---------- MARQUEE STRIPS ---------- */
-  marquees: {
-    one: ["NO SHORTCUTS", "NO SWIRLS", "NO COMPROMISE"],
-    two: ["STRAIGHT ANSWERS", "NO SURPRISES", "FIXED QUOTES"]
-  },
-
-  /* ---------- PRICING ---------- */
-  pricing: {
-    label: "PRICING",
-    yearlyDiscount: 0.10,
-    sizes: ["Sedan / Coupe", "SUV / Crossover", "Truck / Van"],
-    plans: [
-      { name: "Express Wash",    duration: "30 min",  blurb: "Exterior wash + dry",                prices: [49, 69, 89],    popular: false },
-      { name: "Full Detail",     duration: "2.5 hrs", blurb: "Interior + exterior",                prices: [149, 199, 249], popular: true  },
-      { name: "Ceramic Package", duration: "5-6 hrs", blurb: "Paint prep + ceramic protection",    prices: [399, 499, 599], popular: false }
+  nav: {
+    links: [
+      { label: "Services", href: "#services" },
+      { label: "Pricing", href: "#pricing" },
+      { label: "Gallery", href: "#garage" },
+      { label: "About", href: "#point" },
+      { label: "Contact", href: "#book" },
     ],
-    cta: { label: "Book now", href: "#book" }
+    cta: { label: "Book now", href: "#book" },
   },
 
-  /* ---------- ICEBERG ---------- */
+  hero: {
+    lines: ["Detail.", "Restore.", "Redefine."],
+    beforeLabel: "Before · dirty & mud",
+    afterLabel: "After · spotless & glossy",
+    car: "hero-car",
+  },
+
+  // Section 2 — the process path. Short words only; the big display words
+  // that used to sit on the right have been removed at the owner's request.
+  process: {
+    steps: [
+      {
+        index: "01",
+        title: "Inspect",
+        body: "Paint-depth readings and light-box inspection on every panel before anything touches the car.",
+      },
+      {
+        index: "02",
+        title: "Decontaminate",
+        body: "Snow foam, iron fallout remover and clay. The surface is stripped back to bare, clean paint.",
+      },
+      {
+        index: "03",
+        title: "Correct",
+        body: "Multi-stage machine polishing levels swirls, haze and scratches out of the clear coat.",
+      },
+      {
+        index: "04",
+        title: "Protect",
+        body: "Ceramic coating or paint protection film locks the finish in so it stays this way.",
+      },
+    ],
+  },
+
+  marques: {
+    heading: "The marques we know by heart.",
+    items: [
+      { name: "Porsche", mark: "porsche", body: "Paint-to-Sample colours matched by code. GT wings, carbon aero and Alcantara handled to factory spec." },
+      { name: "Ferrari", mark: "ferrari", body: "Rosso that stays deep. Soft clear coat corrected slowly, by hand, with the panel temperature watched." },
+      { name: "Lamborghini", mark: "lamborghini", body: "Sharp creases, matte Opaco finishes and carbon weave kept flat, even and free of polish residue." },
+      { name: "McLaren", mark: "mclaren", body: "Carbon tubs, dihedral doors and thin factory paint. Every edge taped before a machine goes near it." },
+      { name: "BMW", mark: "bmw", body: "M paint, Frozen matte and piano-black trim kept swirl-free long after the first wash." },
+      { name: "Mercedes-Benz", mark: "mercedes", body: "AMG paint and Nappa leather. Cabin surfaces cleaned pH-balanced and finished matte, never greasy." },
+      { name: "Audi", mark: "audi", body: "Daytona to Nardo grey. Wheel barrels off the car, cleaned by hand and sealed against brake dust." },
+      { name: "Tesla", mark: "tesla", body: "Thin factory paint measured before any correction, then coated so the finish survives the charger queue." },
+    ],
+  },
+
+  trust: {
+    quote: "The attention to detail is insane. My car has never looked better.",
+    attribution: "— Verified Customer",
+    // TODO(owner): these are placeholders. Put the studio's real numbers in.
+    stats: [
+      { value: "0.0", suffix: "", label: "Rating", note: "500+ verified reviews" },
+      { value: "50", suffix: "+", label: "Cars detailed", note: "Serviced since 2022" },
+      { value: "0", suffix: "%", label: "Return rate", note: "Customers come back monthly" },
+    ],
+  },
+
+  services: {
+    eyebrow: "Our services",
+    items: [
+      { n: "01", title: "Handwash & Dry", img: "svc-1", body: "Two buckets, pH-neutral foam and plush microfibre. Filtered-air dried, so nothing touches the paint twice." },
+      { n: "02", title: "Ceramic Coating", img: "svc-2", body: "A 9H coating laid over corrected paint and cured overnight. Water sheets straight off and wash time halves." },
+      { n: "03", title: "Interior Detail", img: "svc-3", body: "Hot extraction through the carpets, steam into the vents and seams, pH-balanced cleaner on the leather. Finished matte, never greasy." },
+      { n: "04", title: "Paint Polish", img: "svc-4", body: "Multi-stage machine polish under light boxes. Swirls, haze and sanding marks cut out of the clear coat, not filled in." },
+      { n: "05", title: "Wheel & Tire Care", img: "svc-5", body: "Wheels come off. Barrels and calipers cleaned by hand, iron fallout dissolved, then sealed so brake dust rinses away." },
+      { n: "06", title: "PPF Install", img: "svc-6", body: "Bulk-cut film wrapped around every edge. The nose, mirrors and sills take the stone chips instead of the paint." },
+    ],
+  },
+
+  pricing: {
+    eyebrow: "Pricing",
+    heading: "Straight pricing, per vehicle.",
+    body: "No packages you didn't ask for. Pick the level of work, pick your vehicle size, and that is the price you pay.",
+    sizes: [
+      { id: "sedan", label: "Sedan / Coupe", uplift: 0 },
+      { id: "suv", label: "SUV / Truck", uplift: 50, note: "Larger vehicle, +$50" },
+    ],
+    // TODO(owner): confirm these prices.
+    plans: [
+      {
+        kicker: "Regular upkeep",
+        name: "Express Wash",
+        body: "A proper hand wash and dry that keeps the paint safe between full details.",
+        price: 49,
+        unit: "/visit",
+        cta: "Book an express wash",
+        turnaround: "About 60 minutes in the bay",
+        features: ["Two-bucket hand wash", "Wheels, tyres and arches", "Bug and tar removal", "Hand dry and spray sealant"],
+      },
+      {
+        kicker: "Most booked",
+        name: "Full Detail",
+        body: "Inside and out, taken back to a standard you can actually feel.",
+        price: 149,
+        unit: "/visit",
+        featured: true,
+        cta: "Book a full detail",
+        turnaround: "Half a day in the studio",
+        features: ["Everything in Express Wash", "Clay bar decontamination", "Iron fallout removal", "Full interior deep clean", "Leather clean and condition", "Glass and trim dressed"],
+      },
+      {
+        kicker: "Long-term protection",
+        name: "Ceramic Package",
+        body: "Paint corrected, then sealed under a coating that holds for years.",
+        price: 399,
+        unit: "/vehicle",
+        cta: "Talk to the studio",
+        turnaround: "Two to three days, by appointment",
+        features: ["Everything in Full Detail", "Single-stage paint correction", "9H ceramic coating", "Coated wheels and glass", "Annual maintenance check", "Written care guide"],
+      },
+    ],
+  },
+
   iceberg: {
-    label: "BENEATH",
     heading: "You see the gloss. We obsess over the 90% under it.",
-    sub: "A mirror finish is the last 10 percent of the job.",
+    body: "A mirror finish is the last 10 percent of the job.",
+    surface: {
+      title: "What you see",
+      body: "Mirror-deep gloss · Showroom interior · Spotless wheels & glass",
+    },
     layers: [
-      { title: "What you see",            short: "The 10%",     items: ["Mirror-deep gloss", "Showroom interior", "Spotless wheels & glass"] },
-      { title: "Prep & decontamination",  short: "Prep",        items: ["Paint-depth readings on every panel", "Iron fallout removal", "Clay bar decontamination", "Panel wipe to bare clear coat"] },
-      { title: "Correction & restoration",short: "Correction",  items: ["Multi-stage machine polishing", "Wet sanding of defects", "Trim and rubber reconditioning", "Rust treatment and sealing"] },
-      { title: "Protection & aftercare",  short: "Protection",  items: ["Ceramic coating with infrared cure", "Edge-wrapped paint protection film", "Maintenance wash plan", "Annual inspection"] }
-    ]
+      { title: "Prep & decontamination", body: "Paint-depth readings on every panel, Iron fallout removal, Clay bar decontamination, Panel-by-panel degrease" },
+      { title: "Correction & restoration", body: "Multi-stage machine polishing, Wet sanding of defects, Trim and rubber reconditioning, Glass polishing" },
+      { title: "Protection & aftercare", body: "Ceramic coating with infrared cure, Edge-wrapped paint protection film, Maintenance wash schedule" },
+    ],
   },
 
-  /* ---------- GALLERY ---------- */
-  gallery: {
-    label: "THE GARAGE",
-    heading: ["Six", "garages.", "One", "obsession."],
-    items: [
-      { title: "Sports",    img: CDN + "H4b67u4uonECCOl2sRx0i7A4Q.jpg" },
-      { title: "SUV",       img: CDN + "M6RRMQrcSiis7XgkqgRsCvmOI.jpg" },
-      { title: "Muscle",    img: CDN + "YnPBsQ2bQCZyhKe3VTdXTFXcQU.jpg" },
-      { title: "Classic",   img: CDN + "GKzYXO1FyROyhMZKTDAHhbKjt74.jpg" },
-      { title: "Supercar",  img: CDN + "0yQAiKyw8Sffb3A84ejsqpAbfE.webp" },
-      { title: "Electric",  img: CDN + "2ly0RApbd0G4Pq0JAEza9UcuhlU.webp" }
-    ]
+  // The gallery corridor. Each category becomes a stretch of wall; its shots
+  // become the framed prints you walk past.
+  garage: {
+    heading: "Three bays. One obsession.",
+    hint: "Scroll to walk · tap a picture",
+    categories: [
+      {
+        id: "sports",
+        title: "Sports & Supercars",
+        blurb: "Thin factory paint, soft clear coats and carbon aero. Corrected slowly, by hand, with panel temperature watched.",
+        shots: ["car-ferrari", "car-super", "car-action", "car-editor"],
+      },
+      {
+        id: "suv",
+        title: "SUVs & Trucks",
+        blurb: "Big panels, bigger contamination. Decontaminated, corrected and sealed to survive the school run.",
+        shots: ["car-gwagon", "car-print6", "car-macro"],
+      },
+      {
+        id: "classic",
+        title: "Classics & Muscle",
+        blurb: "Single-stage paint and forty years of history. Worked panel by panel, with the patina kept where it belongs.",
+        shots: ["car-classic", "car-muscle", "car-interior"],
+      },
+    ],
   },
 
-  /* ---------- TESTIMONIALS ----------
-     `img` is a placeholder until the client's own character images are
-     supplied. `stars` drives the one-by-one star reveal. ---------- */
   testimonials: {
-    label: "VOICES",
-    heading: "THE FINISH SPEAKS FOR ITSELF",
+    eyebrow: "What the owners say",
+    // TODO(owner): replace with real, attributable reviews.
     items: [
-      { name: "Jordan Lee",  role: "Architect",        stars: 5, img: CDN + "zSOCyAgUxB8c80ABLV7GmNbh9a4.webp", quote: "The finish was exceptional. Every panel has depth again, and the interior feels carefully restored. The team noticed details I would have missed." },
-      { name: "Maya Patel",  role: "Product Designer", stars: 5, img: CDN + "OKVFjzihQiuodkTeHu4QyqV2U.webp",   quote: "The paint looks rich and even, the wheels are spotless, and nothing feels rushed. You can see the care in the smallest details." },
-      { name: "Noah Carter", role: "Photographer",     stars: 5, img: CDN + "DgnrJoXeCVJoHdJgJAxFH5wk7VE.webp", quote: "I spend my days noticing reflections, so the clarity of this finish stood out immediately. The cabin feels fresh, never overtreated." },
-      { name: "Elena Brooks",role: "Creative Director",stars: 5, img: CDN + "GrhYREwXfbEauHxCZUD1AwJ1E.png",    quote: "The coating brought out the color beautifully, and every edge was finished with care. My car looks fantastic in daylight." }
-    ]
+      {
+        name: "Daniel Mwangi",
+        vehicle: "Ferrari Spider",
+        quote: "The finish speaks for itself.",
+        review: "I was nervous handing over a soft-clear-coat car. They measured the paint before touching it and showed me the readings afterwards.",
+        service: "Paint correction + ceramic",
+        turnaround: "4 days",
+        work: "Single-stage correction, 9H coating",
+        stars: 5,
+        photo: "person-1",
+      },
+      {
+        name: "Aisha Rahman",
+        vehicle: "Mercedes-Benz G-Class",
+        quote: "They found what two other shops missed.",
+        review: "Two other detailers told me the swirls were in the clear coat and could not come out. Veloz took them out in a day.",
+        service: "Full detail",
+        turnaround: "3 days",
+        work: "Iron fallout removal, interior deep clean",
+        stars: 5,
+        photo: "person-2",
+      },
+      {
+        name: "Tom Okeke",
+        vehicle: "Classic Mercedes-Benz",
+        quote: "Treated it like it was theirs.",
+        review: "A forty-year-old car does not forgive a heavy hand. They worked panel by panel and kept the patina where it mattered.",
+        service: "Restoration detail",
+        turnaround: "9 days",
+        work: "Hand polish, chrome refinish, leather feed",
+        stars: 5,
+        photo: "person-3",
+      },
+    ],
   },
 
-  /* ---------- BOOKING CTA ---------- */
+  faq: [
+    { q: "How do I book a detail?", a: "Use the Book Now button to reach our contact form. Tell us your vehicle model, the service you want and a preferred date, and we reply with an available slot." },
+    { q: "How long will my appointment take?", a: "As a guide, an Express Wash takes about 30 minutes, a Full Detail around 2.5 hours, and a Ceramic Package two to three days." },
+    { q: "Does vehicle size affect the price?", a: "Yes. Select Sedan / Coupe or SUV / Truck in the pricing table to see the price for your vehicle." },
+    { q: "What is included in a full detail?", a: "A Full Detail combines interior and exterior care. We clean the cabin surfaces, refresh the leather, decontaminate the paint and finish with a sealant." },
+    { q: "What does ceramic coating do?", a: "Ceramic coating adds a protective layer over prepared paint. Water sheets off, dirt struggles to bond, and regular cleaning gets easier." },
+    { q: "Do I need to prepare my car before the visit?", a: "Please remove personal belongings and valuables so we can work efficiently, especially for interior work." },
+  ],
+
+  point: {
+    heading: "A finish that still looks right three summers from now.",
+    body: "Every car that rolls into our studio leaves with more than a shine. It leaves measured, corrected and protected, with a written record of every panel we touched. We do not hide swirls under glaze, we do not rush a cure, and we never hand back a car we would not drive home ourselves. That is the whole point: a finish that still looks right in hard midday sun years from now, not just under showroom lights on collection day. Whether it is a weekend GT3 RS, a family SUV or a barn-find classic, the process is the same. Inspect. Cleanse. Correct. Protect. Then we hand you the keys and the paperwork, and you get to enjoy the part everyone notices.",
+  },
+
   booking: {
     heading: "Tell us about the car. We'll take it from there.",
-    sub: "Send the model, the condition and what you want out of it. We reply with a fixed quote.",
+    body: "Share the make, the model and what is bothering you about it. We reply with an available slot.",
     fields: [
-      { name: "name",    label: "Your name",        type: "text",  required: true },
-      { name: "contact", label: "Email or phone",   type: "text",  required: true },
-      { name: "vehicle", label: "Vehicle",          type: "text",  required: true },
-      { name: "service", label: "Service",          type: "select", options: ["Express Wash", "Full Detail", "Ceramic Package", "Not sure yet"] },
-      { name: "notes",   label: "Anything we should know", type: "textarea", required: false }
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "email", label: "Email", type: "email", required: true },
+      { name: "vehicle", label: "Vehicle", type: "text", required: true },
+      { name: "date", label: "Preferred date", type: "date", required: false },
+      { name: "message", label: "How can we help?", type: "textarea", required: false },
     ],
-    submit: "SEND IT"
+    submit: "Send enquiry →",
+    // TODO(owner): point this at a real form endpoint (Formspree, Basin, your
+    // own handler). While it is empty the form tells the visitor to email you
+    // instead of silently throwing their enquiry away.
+    endpoint: "",
   },
 
-  /* ---------- RUNAROUND (planet + car) ---------- */
-  runaround: {
-    text: "Every car that leaves here has been looked at closely enough to find the things nobody else found. That is the whole job. No shortcuts, no filler, no excuses.",
-    car: CDN + "ZLpubUZNfF84f65mXdsqqAfvfE.png"
-  },
-
-  /* ---------- FAQ + BOT ---------- */
-  faq: {
-    label: "FREQUENTLY ASKED QUESTIONS",
-    items: [
-      { q: "How do I book a detail?", a: "Use the Book Now button to reach our contact form. Tell us your vehicle model, the service you are interested in, and your preferred date. We will help confirm the right package and an available time." },
-      { q: "How long will my appointment take?", a: "As a guide, an Express Wash takes about 30 minutes, a Full Detail around 2.5 hours, and a Ceramic Package around 5-6 hours. The exact time depends on your vehicle and its condition." },
-      { q: "Does vehicle size affect the price?", a: "Yes. Select Sedan / Coupe, SUV / Crossover, or Truck / Van in the pricing table to see the corresponding rates. If your vehicle needs extra care, contact us for a tailored estimate." },
-      { q: "What is included in a full detail?", a: "A Full Detail combines interior and exterior care. We clean the cabin surfaces and refresh the outside of the vehicle. Tell us about any specific areas of concern when you book." },
-      { q: "What does ceramic coating do?", a: "Ceramic coating adds a protective finish to prepared paint and makes regular cleaning easier. The Ceramic Package includes paint preparation and the coating application; ongoing care helps preserve its appearance." },
-      { q: "Do I need to prepare my car before the visit?", a: "Please remove personal belongings from the cabin and boot. Everything else is on us." }
+  footer: {
+    lines: ["Drive clean.", "Drive proud."],
+    body: "Ready to restore your ride? Book now for this week — slots filling fast.",
+    cta: { label: "Book now →", href: "#book" },
+    links: [
+      { label: "Instagram", href: "#" },
+      { label: "Contact", href: "#book" },
+      { label: "Privacy", href: "#" },
+      { label: "Terms", href: "#" },
     ],
-    bot: {
-      name: "VELOZ ASSISTANT",
-      greeting: "Ask me anything about the work, the prices or the booking.",
-      // Keyword-matched answers. No network calls, no API key, instant.
-      // Add your own pairs; `fallback` covers anything unmatched.
-      answers: [
-        { keys: ["price", "cost", "how much", "quote", "rate"], a: "Express Wash starts at $49, Full Detail at $149 and the Ceramic Package at $399, for a sedan or coupe. SUVs and trucks are priced above that in the pricing table." },
-        { keys: ["long", "time", "hours", "duration", "take"],  a: "Express Wash is about 30 minutes, Full Detail about 2.5 hours, Ceramic Package 5-6 hours." },
-        { keys: ["book", "appointment", "schedule", "when"],    a: "Use the form just above the FAQ. Send your vehicle, the service and a preferred date and we reply with a fixed quote." },
-        { keys: ["ceramic", "coating"],                         a: "Ceramic coating is a protective layer applied to prepared paint. It adds gloss, repels water and makes washing easier. Our Ceramic Package includes the paint prep and the coating." },
-        { keys: ["ppf", "film", "protection film"],             a: "Paint protection film is a clear layer over the panels most likely to take stone chips. We wrap the edges so there is no visible lip." },
-        { keys: ["interior", "seats", "carpet"],                a: "The interior detail covers seats, carpets, vents, consoles and door panels. Leather is cleaned and conditioned separately." },
-        { keys: ["suv", "truck", "van", "size"],                a: "Size changes the price. Sedan / Coupe is the base rate, SUV / Crossover is one step up, Truck / Van one more." },
-        { keys: ["where", "location", "address"],               a: "Send us a message through the form and we will confirm the address and the available slots." },
-        { keys: ["scratch", "swirl", "polish", "correct"],      a: "Multi-stage machine polishing levels swirls, haze and light scratches out of the clear coat. Deeper damage is assessed first with paint-depth readings." }
-      ],
-      fallback: "I do not have that one. Send it through the form above and a person will answer you directly.",
-      suggestions: ["How much is a full detail?", "How long does ceramic take?", "Do you do interiors?"]
-    }
   },
 
-  /* ---------- THEME ---------- */
-  theme: {
-    ink: "#0d0d0f",
-    paper: "#f4f1ec",
-    accent: "#c8231a",
-    muted: "#8c8880"
-  }
+  // Full-bleed bands between sections.
+  interrupts: {
+    detail: "Detail · Correct · Protect · Restore",
+    services: "Services",
+    noShortcuts: "No shortcuts · No swirls · No compromise",
+    beneath: "Beneath the shine",
+    garage: "The garage",
+    voices: "Voices",
+    answers: "Straight answers · No surprises · Fixed quotes",
+    last: "One last thing",
+  },
+
+  ctas: [
+    { id: "book", eyebrow: "Ready when you are", title: "Book your detail", action: "Let's go →", href: "#book" },
+    { id: "quote", eyebrow: "No guesswork", title: "Get a fixed quote", action: "Take 60 seconds →", href: "#book" },
+    { id: "walk", eyebrow: "See it in person", title: "Book a walkthrough", action: "Pick a time →", href: "#book" },
+    { id: "talk", eyebrow: "Still deciding?", title: "Talk to the studio", action: "We'll call back →", href: "#book" },
+  ],
 }
-
-export default site

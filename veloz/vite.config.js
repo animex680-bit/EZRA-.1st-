@@ -1,40 +1,40 @@
-import { defineConfig } from "vite"
-import { resolve } from "path"
-import { pathToFileURL } from "url"
-import { velozHtml } from "./build/markup.js"
+import { defineConfig } from "vite";
+import { renderBody, esc } from "./build/html.mjs";
+import site from "./site.config.js";
 
-// Two independent bundles. Nothing from desktop/ is reachable from mobile/
-// and vice versa, so a phone never downloads, parses or executes the
-// desktop scene code. The only shared code is what each entry imports
-// explicitly from shared/.
-// Loaded through a file:// URL with a cache-buster so edits to the config
-// are picked up on every build without Vite trying to bundle the path.
-const SITE_URL = pathToFileURL(resolve(__dirname, "site.config.js")).href
-const loadSite = async () =>
-  (await import(/* @vite-ignore */ SITE_URL + "?t=" + Date.now())).default
+/* The page is rendered to static HTML at build time from site.config.js, so
+   first paint needs no JavaScript at all. */
+const markup = () => ({
+  name: "veloz-markup",
+  enforce: "pre",
+  async transformIndexHtml(html){
+    const body = await renderBody(site);
+    return html
+      .replace(/<!--APP-->/, body)
+      .replace(/\{\{title\}\}/g, esc(`${site.business.name} — ${site.business.tagline}`))
+      .replace(/\{\{desc\}\}/g, esc(site.pricing.body))
+      .replace(/\{\{name\}\}/g, esc(site.business.name));
+  },
+});
 
 export default defineConfig({
-  root: ".",
-  plugins: [velozHtml(loadSite)],
+  plugins: [markup()],
   build: {
-    outDir: "dist",
-    emptyOutDir: true,
     target: "es2020",
-    cssCodeSplit: true,
+    cssCodeSplit: false,
+    assetsInlineLimit: 1024,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: {
-        d: resolve(__dirname, "desktop/index.html"),
-        m: resolve(__dirname, "mobile/index.html")
-      },
       output: {
-        // Keep the two builds in separate folders so nothing is accidentally
-        // shared at the chunk level between them.
-        entryFileNames: "a/[name]-[hash].js",
-        chunkFileNames: "a/[name]-[hash].js",
-        assetFileNames: "a/[name]-[hash][extname]"
-      }
-    }
+        // three.js lands in its own chunk so it is only fetched when the
+        // corridor section comes within range
+        manualChunks(id){ if (id.includes("node_modules/three")) return "three"; },
+        entryFileNames: "s/[name].[hash].js",
+        chunkFileNames: "s/[name].[hash].js",
+        assetFileNames: "s/[name].[hash][extname]",
+      },
+    },
   },
-  server: { port: 5178, host: true }
-})
+  server: { host: true, port: 5180 },
+  preview: { host: true, port: 4180 },
+});
