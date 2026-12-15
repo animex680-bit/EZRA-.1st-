@@ -151,23 +151,31 @@ async function marques(s){
 }
 
 /* -------------------------------------------------------------- trust ---- */
-const trust = s => `
+/* A stat whose value is blank or zero is left out rather than printed, so an
+   unfilled template never advertises a "0.0 rating" or a "0% return rate". */
+const trust = s => {
+  const stats = s.trust.stats.filter(t => {
+    const v = String(t.value ?? "").trim();
+    return v !== "" && Number(v) !== 0;
+  });
+  return `
 <section class="sec trust">
   <div class="wrap trust__in">
     <blockquote class="trust__q rv">
       <p class="h3">${esc(s.trust.quote)}</p>
       <cite>${esc(s.trust.attribution)}</cite>
     </blockquote>
-    <ul class="trust__stats">
-      ${s.trust.stats.map((t, i) => `
+    ${stats.length ? `<ul class="trust__stats">
+      ${stats.map((t, i) => `
       <li class="trust__stat rv" data-d="${i + 1}">
         <p class="trust__v"><span data-count="${esc(t.value)}">${esc(t.value)}</span>${esc(t.suffix)}</p>
         <p class="trust__l">${esc(t.label)}</p>
         <p class="trust__n">${esc(t.note)}</p>
       </li>`).join("")}
-    </ul>
+    </ul>` : ""}
   </div>
 </section>`;
+};
 
 /* ----------------------------------------------------------- services ---- */
 async function services(s){

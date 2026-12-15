@@ -81,11 +81,12 @@ export default {
   trust: {
     quote: "The attention to detail is insane. My car has never looked better.",
     attribution: "— Verified Customer",
-    // TODO(owner): these are placeholders. Put the studio's real numbers in.
+    // TODO(owner): put the studio's real numbers in. A stat left at "" or 0 is
+    // not rendered, so nothing is claimed until a real figure is filled in.
     stats: [
-      { value: "0.0", suffix: "", label: "Rating", note: "500+ verified reviews" },
-      { value: "50", suffix: "+", label: "Cars detailed", note: "Serviced since 2022" },
-      { value: "0", suffix: "%", label: "Return rate", note: "Customers come back monthly" },
+      { value: "", suffix: "", label: "Rating", note: "verified reviews" },
+      { value: "", suffix: "+", label: "Cars detailed", note: "Serviced since 2022" },
+      { value: "", suffix: "%", label: "Return rate", note: "Customers come back monthly" },
     ],
   },
 
