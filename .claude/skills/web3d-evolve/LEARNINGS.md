@@ -732,3 +732,6 @@ even with 1,000+ customers. Frame rate was NOT measured on a real phone; headles
    each item with how it was checked (author's page, book, data). Tell the user which pages were not opened.
 7. **Repetition reads as cheap.** One building per industry looked like a clone stamp when all clients shared an
    industry. Three paint jobs per mesh fixed it for a few extra draw calls.
+8. **Check deploy rights at the start.** The Vercel connector could read projects but got a 403 creating one, found
+   only at the end. The fallback was a private Claude artifact built from `dist/` (needs `base: './'` and
+   storage access wrapped in try/catch, because the frame may block it).
