@@ -2,6 +2,8 @@
 // [S] = from a cited source, [M] = modelling assumption. Sources are listed in content/lessons.js.
 import { rnd, norm, clamp, usd, headcount, MRR, payroll, svcMRR } from './engine.js';
 import { NICHES, ROLES } from './data.js';
+import { hot } from './services.js';
+import { valueBiz } from './capital.js';
 
 export const COVER = {
   entity:   { name: 'Limited company', once: 600, blurb: 'Separates your money from the company\'s. Mid-size and large buyers will not sign with a private person.', gone: 'You and the business are the same thing. A claim against it is a claim against you.' },
@@ -12,11 +14,11 @@ export const COVER = {
 };
 export const coverCost = S => Object.keys(COVER).reduce((n, k) => n + (S.cover[k] && COVER[k].month ? COVER[k].month(S) : 0), 0);
 
-const RIVALS = ['Flowbright', 'Taskwell', 'Autopilot Partners', 'Relay & Co', 'Northstack', 'Opsmith'];
+export const RIVALS = ['Flowbright', 'Taskwell', 'Autopilot Partners', 'Relay & Co', 'Northstack', 'Opsmith', 'Bayline', 'Siteworks AI', 'Cartpilot', 'Ledger & Lane'];
 export function initRisk(S) {
   // US since 1945: growth lasted 64 months on average, recessions 10 [S: NBER]
   S.econ = { up: true, left: 8 + Math.round(rnd(S) * 92), told: true };
-  S.rivals = {}; Object.keys(NICHES).forEach((n, i) => { const hot = Math.max(...Object.values(S.truth[n])); S.rivals[n] = { name: RIVALS[i], heat: clamp(.12 + rnd(S) * .4 + (hot - 1) * .22, .08, .8) }; });
+  S.rivals = {}; Object.keys(NICHES).forEach((n, i) => { const h = hot(S.truth[n]); S.rivals[n] = { name: RIVALS[i], heat: clamp(.12 + rnd(S) * .4 + (h - 1) * .22, .08, .8) }; });
   S.tides = {}; for (const n in NICHES) S.tides[n] = +clamp(Math.exp(norm(S) * .55 - .2), .22, 2.2).toFixed(3); // how ready each market is for a product. Nobody can see this directly.
   S.cover = { entity: 0, contract: 0, books: 0, insurance: 0, controls: 0 }; S.taxDue = 0; S.drawn = 0; S.sale = null;
 }
@@ -38,7 +40,7 @@ export function shocks(S, R, H) {
   const roll = p => rnd(S) < p, m = MRR(S), n = S.clients.filter(c => c.live).length, scale = Math.max(1, Math.pow(Math.max(m, 4000) / 8000, .7)), day1 = S.month <= 3;
   // economy
   if (--E.left <= 0) { E.up = !E.up; E.left = E.up ? 18 + Math.round(rnd(S) * 92) : 6 + Math.round(rnd(S) * 8); E.told = false; E.since = S.month; }
-  if (!E.told && S.month - E.since >= 2) { E.told = true; E.up ? info('The economy is growing again. Buyers are starting to say yes.') : bad('It is official: the economy is in a recession. Buyers delay, clients cut costs and some will fail. Recessions have lasted about ten months on average.', 'endure'); }
+  if (!E.told && S.month - E.since >= 2) { E.told = true; if (E.up) S.flags.slump = S.month; E.up ? info('The economy is growing again. Buyers are starting to say yes.') : bad('It is official: the economy is in a recession. Buyers delay, clients cut costs and some will fail. Recessions have lasted about ten months on average.', 'endure'); }
   else if (!E.told && !E.up && S.month - E.since === 1) info('Two buyers said the same thing this month: "Let us wait and see."');
   // rivals
   const rv = S.rivals[S.offer.niche]; for (const k in S.rivals) S.rivals[k].heat = clamp(S.rivals[k].heat + .0028 + Math.min(.006, (S.cases[k] || 0) * .0005) - (E.up ? 0 : .012), .05, .92);
@@ -49,7 +51,7 @@ export function shocks(S, R, H) {
   // a client goes under
   for (const c of [...S.clients]) if (c.live && c.monthly && roll(.0022 * econ(S).fail * (c.size === 'small' ? 1.4 : c.size === 'ent' ? .3 : .8))) { S.clients.splice(S.clients.indexOf(c), 1); S.links = S.links.filter(l => l[0] !== c.id && l[1] !== c.id); const owed = c.monthly * 1.5; S.ar = Math.max(0, S.ar - owed); R.churned.push({ name: c.name, mrr: c.monthly, why: 'They went out of business and still owed you money.' }); R.failMrr = (R.failMrr || 0) + c.monthly; }
   // disputes
-  if (n && !day1 && roll(.004 + Math.min(.02, S.clients.length * .0004))) { let k = (4000 + rnd(S) * 14000) * scale; const why = []; if (S.cover.contract) { k *= .35; } else why.push('you had no proper contract'); if (S.cover.insurance) k = Math.min(k, 2500 * scale ** .5 + k * .15); else why.push('you were not insured'); if (!S.cover.entity) { k *= 1.3; why.push('there was no company between them and you'); } hit(k); S.energy = clamp(S.energy - 8, 0, 100); bad(`A client blamed you for a costly mistake and threatened to sue. It cost you ${usd(k)}${why.length ? ` because ${why.join(' and ')}` : ', and your contract and insurance kept it that low'}.`, 'contract'); }
+  if (n && !day1 && roll(.004 + Math.min(.02, S.clients.length * .0004))) { let k = (4000 + rnd(S) * 14000) * scale; const why = []; if (S.cover.contract) { k *= .35; } else why.push('you had no proper contract'); if (S.cover.insurance) k = Math.min(k, 2500 * scale ** .5 + k * .15); else why.push('you were not insured'); if (S.legal === 'group') k *= .65; if (!S.cover.entity) { k *= 1.3; why.push('there was no company between them and you'); } hit(k); S.energy = clamp(S.energy - 8, 0, 100); bad(`A client blamed you for a costly mistake and threatened to sue. It cost you ${usd(k)}${why.length ? ` because ${why.join(' and ')}` : ', and your contract and insurance kept it that low'}.`, 'contract'); }
   // data breach
   if (S.stage >= 2 && n > 2 && roll(.0045 * (S.systems.security ? .35 : 1) * Math.min(2.5, scale ** .5))) { let k = (9000 + rnd(S) * 22000) * scale; if (S.cover.insurance) k *= .4; hit(k); S.rep = Math.max(3, S.rep - 14); bump(S, 'churn', 1.7, 4); bump(S, 'win', .75, 5); bad(`Someone got into a system you run and client data leaked. It cost ${usd(k)}, clients are leaving faster, and every new buyer asks about it.`, 'breach'); }
   // theft from inside. Median loss at organisations under 100 staff: $126,000 [S: ACFE 2026]
@@ -70,13 +72,12 @@ export function taxes(S, profit, R) {
 // ---- selling the company
 export function worth(S, d) { // d = derive() basics
   const l12 = S.hist.slice(-12), full = l12.length ? 12 / l12.length : 0, P = l12.reduce((a, h) => a + h.profit, 0) * full + S.draw * 12, sw = (S.sw.mrr + S.sw.links * 25) * 12, svc = svcMRR(S) * 12, sh = sw + svc > 0 ? svc / (sw + svc) : 1;
-  const Ps = Math.max(0, P * sh), ms = Ps > 1e4 ? clamp(3.3 + 3.1 * Math.log10(Ps / 4e5), 1.4, 7) : 0;  // $1–2M deals about 3.4x, $5–50M deals 5.8x [S: IBBA via Calder]
-  const mw = clamp(2.2 + (d.growth ?? .2) * 4.2 + ((d.nrr ?? 1) - 1) * 5, .8, 11);                        // private software: 4.8x typical in 2025, lower for slow growth [S: SaaS Capital]
   const F = [];
   if (S.team.manager < 1 || S.blocks.sell + S.blocks.deliver > 4) F.push(['It depends on you personally', .68]);
   if (d.top > .25) F.push(['One client is over a quarter of income', .82]);
   if (!S.cover.books) F.push(['No proper accounts', .75]); if (Object.keys(S.systems).length < 4) F.push(['Few written systems', .88]); if (S.econ?.up === false) F.push(['Recession', .72]);
-  const base = Math.max(Ps * ms, svc * .25) + sw * mw; return { base, value: base * F.reduce((a, f) => a * f[1], 1), F };
+  if (S.corp) F.push(['A big shareholder scares off its rivals', .9]);
+  return { ...valueBiz({ profit: Math.max(0, P * sh), svc, sw, growth: d.growth ?? .2, nrr: d.nrr ?? 1, F }), profit: P, svc, sw, cash: Math.round(S.cash - S.debt - (S.taxDue || 0)) };
 }
 export function saleStep(S, R, value) {
   if (!S.sale) return; if (S.sale.offer) { if (--S.sale.ttl <= 0) { S.sale = null; R.notes.push({ t: 'The offer for Webber expired.' }); } return; }
@@ -84,9 +85,9 @@ export function saleStep(S, R, value) {
   if (value < 40000 || rnd(S) > .58) { S.sale = null; R.notes.push({ bad: 1, t: 'No buyer signed. Six months of meetings, and you are back where you started.', lesson: 'earnout' }); return; }
   const price = value * (.75 + rnd(S) * .4), earn = value > 1e6 ? .25 : .15; S.sale = { offer: Math.round(price), earn, ttl: 3 }; R.notes.push({ good: 1, t: `Someone wants to buy Webber for ${usd(price)}. Read the terms on the Money page. You have two months to answer.` });
 }
-// What the founder really walks away with. Investors get their money back or their share, whichever is larger.
+// What the founder really walks away with. A buyer pays for the business; cash left in the bank comes on top and debts come off. Investors get their money back or their share, whichever is larger.
 export function payout(S, price, earn, paid) {
-  const got = price * (1 - earn) + price * earn * paid, net = Math.max(0, got - S.debt - (S.taxDue || 0)), inv = S.raised > 0 ? Math.min(net, Math.max(S.raised, net * (S.duo ? 0 : 1 - S.equity / 100))) : 0;
+  const got = price * (1 - earn) + price * earn * paid, net = Math.max(0, got + S.cash - S.debt - (S.taxDue || 0)), sh = S.duo ? 0 : 1 - S.equity / 100, part = Math.min(net, S.part || 0), inv = S.raised > 0 ? Math.min(net, Math.max(S.raised, part + (net - part) * sh)) : 0;
   return { got, net, inv, you: S.raised > 0 && !S.duo ? net - inv : net * S.equity / 100 };
 }
 export function acceptSale(S) { const o = S.sale.offer, e = S.sale.earn, paid = rnd(S) < .46 ? 0 : rnd(S) * .75, p = payout(S, o, e, paid); S.over = { type: 'sold', month: S.month, price: o, earn: e, paid, ...p }; S.sale = null; }

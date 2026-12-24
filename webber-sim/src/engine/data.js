@@ -8,27 +8,14 @@ export const NICHES = {
   clinics:      { name: 'Healthcare clinics', short: 'Clinics', cycle: 1.3, churn: 0.85, compliance: 1, network: 0.5, blurb: 'Real admin pain, but patient data rules mean they will ask how you protect it.' },
   property:     { name: 'Property management', short: 'Property', cycle: 0.8, churn: 1.35, compliance: 0, network: 0.6, blurb: 'Decides quickly on small budgets, and leaves quickly too.' },
   finance:      { name: 'Insurance & finance', short: 'Finance', cycle: 1.8, churn: 0.65, compliance: 2, network: 0.7, blurb: 'The biggest budgets and the hardest gate. Expect security reviews before anyone signs.' },
+  autos:        { name: 'Car workshops & custom builders', short: 'Workshops', cycle: 0.8, churn: 1.2, compliance: 0, network: 0.5, blurb: 'The owner is under a car when the phone rings. Missed calls and slow quotes are lost jobs.' },
+  construction: { name: 'Construction & trades', short: 'Construction', cycle: 1.4, churn: 1.15, compliance: 0, network: 0.8, blurb: 'Dozens of subcontractors on every job, held together by phone calls and paper.' },
+  ecommerce:    { name: 'Online shops', short: 'Online shops', cycle: 0.7, churn: 1.4, compliance: 0, network: 0.8, blurb: 'Quick to try new tools and quick to drop them. Returns and questions never stop.' },
+  firms:        { name: 'Law & accounting firms', short: 'Firms', cycle: 1.5, churn: 0.8, compliance: 1, network: 0.4, blurb: 'They sell hours, so every hour of admin is lost income. Cautious about client data.' },
 };
 
-// Yearly value to a small client if the problem is fully solved [M], except invoices, which is worked from [S]:
-// Ardent Partners 2025: $12.88 an invoice for most firms, $2.78 for best in class. 250 invoices a month x 12 x $10.10 = $30,300.
-export const PROBLEMS = {
-  invoices:  { name: 'Invoice processing', value: 30300, dp: 14, blurb: 'Read, match, approve and post supplier invoices.' },
-  orders:    { name: 'Order entry between companies', value: 36000, dp: 18, blurb: 'Move orders from one company\'s system into another\'s without retyping.' },
-  onboarding:{ name: 'Client & supplier onboarding', value: 22000, dp: 11, blurb: 'Collect documents, run checks, set up accounts.' },
-  support:   { name: 'Customer support triage', value: 26000, dp: 12, blurb: 'Sort, answer and route incoming requests.' },
-  leads:     { name: 'Lead response & booking', value: 24000, dp: 9, blurb: 'Answer every enquiry in minutes and book the meeting.' },
-  reporting: { name: 'Reporting & reconciliation', value: 18000, dp: 10, blurb: 'Pull numbers from five tools into one trusted report.' },
-};
-
-export const FIT = {
-  distribution: { invoices: 1.2, orders: 1.4, onboarding: .8, support: .8, leads: .5, reporting: .9 },
-  logistics:    { invoices: 1.1, orders: 1.3, onboarding: .8, support: 1.2, leads: .7, reporting: .9 },
-  manufacturing:{ invoices: 1.2, orders: 1.2, onboarding: 1.1, support: .6, leads: .5, reporting: 1.1 },
-  clinics:      { invoices: .8, orders: .4, onboarding: 1.4, support: 1.1, leads: 1.1, reporting: .8 },
-  property:     { invoices: .9, orders: .3, onboarding: 1.0, support: 1.2, leads: 1.3, reporting: .8 },
-  finance:      { invoices: .9, orders: .5, onboarding: 1.5, support: 1.2, leads: .8, reporting: 1.3 },
-};
+// The services Webber can sell live in services.js.
+export { PROBLEMS, FIT, GROUPS } from './services.js';
 
 export const SIZES = {
   small: { name: 'Small', people: '10–50 staff', mult: 1, dp: 1, cycle: 1, maint: .8, reply: 1, churn: 1.25 },
@@ -65,6 +52,9 @@ export const ROLES = {
   manager:  { name: 'Team lead', plural: 'Team leads', pay: 13000, from: 3, blurb: 'Leads about eight people so you do not have to.' },
   engineer: { name: 'Product engineer', plural: 'Product engineers', pay: 12500, from: 3, blurb: 'Builds the software that replaces custom work.' },
   marketer: { name: 'Marketer', plural: 'Marketers', pay: 8000, from: 3, blurb: 'Makes marketing spend work harder.' },
+  infra:    { name: 'Infrastructure engineer', plural: 'Infrastructure engineers', pay: 12000, from: 3, blurb: 'Keeps the servers running. Fewer outages and a smaller bill.' },
+  finance:  { name: 'Finance lead', plural: 'Finance team', pay: 10500, from: 3, blurb: 'Forecasts, collections, investors and audits. You cannot list on an exchange without one.' },
+  recruiter:{ name: 'Recruiter', plural: 'Recruiters', pay: 7000, from: 3, blurb: 'Finds better people faster, so you can hire more each month.' },
 };
 
 export const COST_LEVELS = {
@@ -103,5 +93,5 @@ export const STAGES = [
 ];
 
 const A = ['Harbor','Northline','Cedar','Atlas','Bright','Copper','Delta','Evergreen','Falcon','Granite','Highland','Iron Bay','Juniper','Keystone','Lakeside','Meridian','Nova','Oakfield','Pioneer','Quarry','Ridgeway','Summit','Tidewater','Union','Vista','Westgate','Yarrow','Zenith','Amber','Birch','Crestview','Dover'];
-const B = { distribution: ['Supply','Wholesale','Trading','Distributors'], logistics: ['Freight','Logistics','Carriers','Haulage'], manufacturing: ['Fabrication','Industries','Components','Works'], clinics: ['Clinic','Health','Medical','Dental Group'], property: ['Property','Lettings','Estates','Residences'], finance: ['Insurance','Capital','Mutual','Assurance'] };
+const B = { distribution: ['Supply','Wholesale','Trading','Distributors'], logistics: ['Freight','Logistics','Carriers','Haulage'], manufacturing: ['Fabrication','Industries','Components','Works'], clinics: ['Clinic','Health','Medical','Dental Group'], property: ['Property','Lettings','Estates','Residences'], finance: ['Insurance','Capital','Mutual','Assurance'], autos: ['Motors','Customs','Auto Works','Garage'], construction: ['Builders','Contracting','Roofing','Electrical'], ecommerce: ['Goods','Outfitters','Store','Market'], firms: ['Partners','Law','Accounting','Advisory'] };
 export const makeName = (niche, r, used) => { for (let i = 0; i < 40; i++) { const n = A[r() * A.length | 0] + ' ' + B[niche][r() * 4 | 0]; if (!used.has(n)) return n; } return A[r() * A.length | 0] + ' ' + B[niche][0] + ' ' + (2 + (r() * 90 | 0)); };

@@ -1,5 +1,12 @@
 import { NICHES, PROBLEMS, FIT, SIZES, MODELS, GUARANTEES, TERMS, ROLES, COST_LEVELS, STARTS, SYSTEMS, STAGES, makeName } from './data.js';
-import { initRisk, econ, rivalF, coverF, tide, overrun, shocks, taxes, worth, saleStep, coverCost, COVER } from './risk.js';
+import { initRisk, econ, rivalF, coverF, tide, overrun, shocks, taxes, worth, saleStep, coverCost, COVER, RIVALS } from './risk.js';
+import { hot } from './services.js';
+import { initTimes, holds, renew, timesStep, renewCost } from './times.js';
+import { initInfra, infraCost, infraStep, strain, setPart } from './infra.js';
+import { initPeople, peopleStep, brings, hireCost, hireRoom } from './people.js';
+import { orgFit, bestOrg, setOrg, setForm, shapeStep, regionF, openRegion, FORMS } from './shape.js';
+import { capitalStep, terms, startIPO, seat, boardCost, pubCost, sellShares, toStaff } from './capital.js';
+import { levelStep, spend } from './levels.js';
 
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
@@ -24,7 +31,7 @@ function poisson(S, l) {
 export function newGame({ seed = (Math.random() * 2 ** 31) | 0, start = 'full', cost = 'mid' } = {}) {
   const st = STARTS[start];
   const S = {
-    v: 2, seed, rs: seed, month: 0, stage: 1, start, cost, costMult: COST_LEVELS[cost].mult,
+    v: 3, seed, rs: seed, month: 0, stage: 1, start, cost, costMult: COST_LEVELS[cost].mult,
     cash: st.cash, draw: st.draw, duo: st.duo || null, maxBlocks: st.blocks, equity: st.equity, raised: start === 'backed' ? 60000 : 0,
     energy: 90, morale: 72, rep: 10, warm: 14,
     blocks: { sell: start === 'side' ? 3 : start === 'duo' ? 7 : 4, research: start === 'duo' ? 2 : 1, deliver: start === 'side' ? 1 : start === 'duo' ? 5 : 3, build: start === 'side' ? 1 : start === 'duo' ? 3 : 2, lead: 0 },
@@ -40,19 +47,29 @@ export function newGame({ seed = (Math.random() * 2 ** 31) | 0, start = 'full', 
   // Every run hides a different truth about how much each problem really hurts. Research reveals it.
   for (const n in NICHES) { S.truth[n] = {}; S.known[n] = 0; for (const p in PROBLEMS) S.truth[n][p] = +(FIT[n][p] * (0.65 + rnd(S) * 0.7)).toFixed(3); }
   S.bias = {}; for (const n in NICHES) { S.bias[n] = {}; for (const p in PROBLEMS) S.bias[n][p] = rnd(S) * 2 - 1; }
-  initRisk(S); return S;
+  initRisk(S); grow3(S); if (start === 'duo' || start === 'backed') S.legal = 'ltd', S.cover.entity = 1; return S;
 }
+// everything added in version 3. Safe to run on an older save.
+// older saves do not know the newer industries and services
+const markets = S => { for (const n in NICHES) { S.truth[n] ||= {}; S.bias[n] ||= {}; S.known[n] ??= 0; for (const p in PROBLEMS) { S.truth[n][p] ??= +(FIT[n][p] * (.65 + rnd(S) * .7)).toFixed(3); S.bias[n][p] ??= rnd(S) * 2 - 1; } } };
+function grow3(S, old) {
+  markets(S); Object.keys(NICHES).forEach((n, i) => { S.rivals[n] ||= { name: RIVALS[i], heat: clamp(.12 + rnd(S) * .4 + (hot(S.truth[n]) - 1) * .22, .08, .8) }; S.tides[n] ??= +clamp(Math.exp(norm(S) * .55 - .2), .22, 2.2).toFixed(3); });
+  S.lines ||= {}; S.legal ||= S.cover.entity ? S.raised > 1e6 ? 'ccorp' : 'ltd' : 'none'; S.country ||= 'us'; S.org ||= 'flat'; S.rOpen ||= {}; S.rFit ||= {}; S.rProg ||= null; S.skill ||= {}; S.points ||= 0; S.miles ||= {}; S.caps ||= []; S.board ||= { you: 2, inv: 0, ind: 0 }; S.ipo ||= null; S.pub ||= null; S.asks ||= []; S.did ||= [];
+  if (!S.infra) initInfra(S); initPeople(S); if (!S.times) initTimes(S); if (old) { S.infra.auto = true; if (headcount(S) > 4) S.org = bestOrg(S); levelStep(S, {}); S.points = 0; }
+  return S;
+}
+
 // Games saved before the economy, rivals and cover existed keep playing. They are treated as having the basics in place.
 export function migrate(S) {
-  if (S.econ) return S; const c = S.cash, m = S.month; initRisk(S); S.v = 2; S.cover = { entity: 1, contract: 1, books: 1, insurance: S.stage >= 3 ? 1 : 0, controls: S.stage >= 3 ? 1 : 0 }; S.cash = c; S.month = m; S.duo = null; return S;
+  if (S.v >= 3) return grow3(S); if (S.econ) { S.v = 3; const c = S.cash; grow3(S, true); for (let i = 0; i < 12; i++) infraStep({ ...S, cash: 1e12, clients: S.clients, infra: S.infra, mods: [], flags: {} }, { notes: [] }); S.cash = c; return S; } const c = S.cash, m = S.month; markets(S); initRisk(S); S.v = 2; S.cover = { entity: 1, contract: 1, books: 1, insurance: S.stage >= 3 ? 1 : 0, controls: S.stage >= 3 ? 1 : 0 }; S.cash = c; S.month = m; S.duo = null; return migrate(S);
 }
 
 // What the player is allowed to believe about a market: a range that narrows with interviews.
 export function belief(S, n, p) {
-  const w = 0.55 / (1 + S.known[n] * 0.9), t = S.truth[n][p], mid = t * (1 + S.bias[n][p] * w * 0.7);
+  const w = 0.55 / (1 + S.known[n] * 0.9), t = S.truth[n][p] * holds(S, p), mid = t * (1 + S.bias[n][p] * w * 0.7);
   return { lo: Math.max(.1, mid * (1 - w)), hi: mid * (1 + w), conf: 1 - w / .55 };
 }
-export const clientValue = (S, o = S.offer) => PROBLEMS[o.problem].value * S.truth[o.niche][o.problem] * SIZES[o.size].mult;
+export const clientValue = (S, o = S.offer) => PROBLEMS[o.problem].value * S.truth[o.niche][o.problem] * holds(S, o.problem) * SIZES[o.size].mult;
 export const valueRange = (S, o = S.offer) => { const b = belief(S, o.niche, o.problem), k = PROBLEMS[o.problem].value * SIZES[o.size].mult; return [b.lo * k, b.hi * k]; };
 
 export function yearPrice(o) {
@@ -63,21 +80,21 @@ export function setupWork(S, o = S.offer) {
   return PROBLEMS[o.problem].dp * SIZES[o.size].dp * (S.systems.playbook ? .82 : 1) * spread(S) * (1 - .55 * Math.min(1, S.product.mat / 80)) * mod(S, 'work');
 }
 export function maintWork(S, size, sp = spread(S)) {
-  return SIZES[size].maint * (S.systems.monitor ? .75 : 1) * sp * mod(S, 'maint') * (1 - .5 * Math.min(1, S.product.mat / 80));
+  return SIZES[size].maint * (S.systems.monitor ? .75 : 1) * (1 - .02 * (S.skill.tech || 0)) * sp * mod(S, 'maint') * (1 - .5 * Math.min(1, S.product.mat / 80));
 }
 export function spread(S) {
-  const kinds = new Set(S.clients.map(c => c.niche + c.problem)); kinds.add(S.offer.niche + S.offer.problem);
+  const kinds = new Set(S.clients.map(c => c.niche + c.problem)); kinds.add(S.offer.niche + S.offer.problem); for (const p in S.lines) kinds.add(S.offer.niche + p);
   return Math.min(1.7, 1 + .08 * (kinds.size - 1));
 }
 const mod = (S, k) => S.mods.filter(m => m.k === k).reduce((n, m) => n * m.x, 1);
-const eff = (S, r) => Math.max(0, S.team[r] - .6 * S.ramp[r]);
+export const eff = (S, r) => Math.max(0, S.team[r] - .6 * S.ramp[r]) * S.q[r];
 export const headcount = S => sum(Object.values(S.team));
 export const energyF = S => (S.energy >= 60 ? 1 : lerp(.45, 1, S.energy / 60)) * mod(S, 'founder');
 export const usedBlocks = S => sum(Object.values(S.blocks));
 export const GIG = { pay: 2100, blocks: 4 }; // part-time work to pay the rent [M]
 export const extraBlocks = S => (S.raise ? 3 : 0) + (S.sale && !S.sale.offer ? 2 : 0) + (S.gig ? GIG.blocks : 0);
 
-export const WIN = .205; // qualified B2B deals are won 21–25% of the time by established sellers [S]. A new firm starts lower.
+export const WIN = .21; // qualified B2B deals are won 21–25% of the time by established sellers [S]. A new firm starts lower.
 export function winFactors(S, o = S.offer) {
   const R = clientValue(S, o) / Math.max(100, yearPrice(o));
   const sc = S.cases[o.niche] || 0, other = sum(Object.values(S.cases)) - sc;
@@ -89,7 +106,7 @@ export function winFactors(S, o = S.offer) {
     proof: .58 + .5 * (1 - Math.exp(-(sc + other * .25) / 3)) - (o.size === 'ent' && sc < 4 ? .25 : o.size === 'mid' && sc < 1 ? .1 : 0),
     trust: S.systems.security ? 1.1 : need === 2 ? .22 : need === 1 ? .72 : 1,
     risk: GUARANTEES[o.guarantee].win * MODELS[o.model].win * TERMS[o.terms].win,
-    process: S.systems.crm ? 1.12 : 1,
+    process: (S.systems.crm ? 1.12 : 1) * (1 + .015 * (S.skill.sell || 0)),
     attention: clamp(closeCap / active, .3, 1),
     market: mod(S, 'win') * econ(S).win,
     rival: rivalF(S, o.niche),
@@ -112,21 +129,22 @@ const LOSS = {
 
 export function pmf(S) {
   const h = S.verticals[0] || S.offer.niche;
-  const best = Math.max(...Object.keys(PROBLEMS).map(p => S.clients.some(c => c.niche === h && c.problem === p) || S.offer.problem === p ? S.truth[h][p] : 0));
+  const best = Math.max(...Object.keys(PROBLEMS).map(p => S.clients.some(c => c.niche === h && c.problem === p) || S.offer.problem === p ? S.truth[h][p] * holds(S, p) : 0));
   const ev = 1 - Math.exp(-(S.cases[h] || 0) / 5);
   return clamp((.22 + .4 * Math.min(1, best / 1.35) + .38 * ev) * Math.pow(Math.min(1, S.product.mat / 60), .7) * mod(S, 'pmf'), 0, 1);
 }
-const SW_DEMAND = .115;
+const SW_DEMAND = .107;
 export const launched = S => S.product.started && S.product.mat >= 35;
 export const density = S => S.sw.count > 0 ? 1 - Math.exp(-S.sw.links / Math.max(20, S.sw.count)) : 0;
 const SEG = { smb: { arpa: 6000, churn: 1.5, exp: .6, sec: 0, name: 'Small firms' }, mid: { arpa: 24000, churn: .85, exp: 1, sec: 0, name: 'Mid-size firms' }, ent: { arpa: 120000, churn: .45, exp: 1.25, sec: 1, name: 'Enterprises' } };
 export { SEG };
-export const VERT_CAP = 11e6;
+export const VERT_CAP = 6.2e6;
 // What you could win in the industries you serve. A new industry takes about three years to open up, and some are not ready yet.
-export const marketCap = S => sum(S.verticals, n => VERT_CAP * (.6 + .5 * Math.max(...Object.values(S.truth[n]))) * (.45 + .55 * (S.tides?.[n] ?? 1)) * (S.vOpen?.[n] ? clamp(.12 + (S.month - S.vOpen[n]) / 40, .12, 1) : 1));
+export const modules = S => Math.min(5, Object.keys(S.lines).length);
+export const marketCap = S => (1 + .04 * modules(S)) * regionF(S) * sum(S.verticals, n => VERT_CAP * (.6 + .5 * hot(S.truth[n])) * (.45 + .55 * (S.tides?.[n] ?? 1)) * (S.vOpen?.[n] ? clamp(.12 + (S.month - S.vOpen[n]) / 40, .12, 1) : 1));
 export const vertCost = S => Math.max(220000, ARR(S) * .05) * (.5 + .5 * S.costMult);
 
-export function leadCap(S) { return (5 + S.blocks.lead * 2.2 + S.team.manager * 8.5) * (S.systems.metrics ? 1.2 : 1); }
+export function leadCap(S) { return (5 + S.blocks.lead * 2.2 + S.team.manager * 8.5) * (S.systems.metrics ? 1.2 : 1) * orgFit(S) * (1 + .02 * (S.skill.lead || 0)); }
 export const leadF = S => { const h = headcount(S); return h <= 1 ? 1 : clamp(leadCap(S) / h, .5, 1); };
 
 export function svcMRR(S) { return sum(S.clients, c => c.live && c.monthly ? c.monthly : 0); }
@@ -135,17 +153,17 @@ export const MRR = S => svcMRR(S) + S.sw.mrr + railsMRR(S);
 export const ARR = S => MRR(S) * 12;
 
 export function capacity(S) {
-  return S.blocks.deliver * 2.2 * energyF(S) + eff(S, 'builder') * 22 * clamp(.6 + S.morale / 160, .7, 1.05) * leadF(S);
+  return S.blocks.deliver * 2.2 * energyF(S) * (1 + .03 * (S.skill.build || 0)) + eff(S, 'builder') * 22 * clamp(.6 + S.morale / 160, .7, 1.05) * leadF(S);
 }
 export function workload(S) {
-  const sp = spread(S), maint = sum(S.clients, c => c.live && c.monthly ? maintWork(S, c.size, sp) * (c.niche === S.offer.niche ? 1 : 1.1) : 0);
-  const setup = sum(S.clients, c => c.live ? 0 : c.left);
+  const sp = spread(S), maint = sum(S.clients, c => c.live && c.monthly ? maintWork(S, c.size, sp) * (c.niche === S.offer.niche ? 1 : 1.1) * (1 + .4 * (c.more?.length || 0)) : 0) * (1 + .35 * Math.min(1.5, strain(S)));
+  const setup = sum(S.clients, c => c.live ? c.addq?.left || 0 : c.left);
   return { maint, setup, need: maint + setup * .6 };
 }
-export const payroll = S => sum(Object.keys(ROLES), r => S.team[r] * ROLES[r].pay) * S.costMult;
+export const payroll = S => sum(Object.keys(ROLES), r => S.team[r] * ROLES[r].pay * S.px[r]) * S.costMult * (S.times?.pay || 1);
 export function fixedCosts(S) {
   const p = payroll(S);
-  return { payroll: p, draw: S.draw, overhead: p * (headcount(S) > 25 ? .2 : headcount(S) > 6 ? .14 : .09) + 150, tools: 40 * S.clients.length + 60, hosting: (S.sw.mrr + railsMRR(S)) * .2 + (S.product.started ? 400 : 0), ads: S.ads, cover: coverCost(S), interest: S.debt * .015, repay: Math.min(S.debt, S.debt * .05) };
+  return { payroll: p, draw: S.draw, overhead: p * (headcount(S) > 25 ? .2 : headcount(S) > 6 ? .14 : .09) + 150, tools: 40 * S.clients.length + 60, hosting: (S.sw.mrr + railsMRR(S)) * .17 + (S.product.started ? 400 : 0) + infraCost(S), ads: S.ads, cover: coverCost(S) + (FORMS[S.legal].month || 0) + boardCost(S) + pubCost(S), interest: S.debt * .015, repay: Math.min(S.debt, S.debt * .05) };
 }
 export const churnSW = S => {
   const f = pmf(S), g = SEG[S.product.seg], cov = Math.min(1, eff(S, 'csm') * 2e6 / Math.max(1, S.sw.mrr * 12));
@@ -153,7 +171,7 @@ export const churnSW = S => {
 };
 export const expandSW = S => {
   const f = pmf(S), g = SEG[S.product.seg], cov = Math.min(1, eff(S, 'csm') * 2e6 / Math.max(1, S.sw.mrr * 12));
-  return (.001 + .007 * f + .007 * density(S) + .003 * cov) * g.exp;
+  return (.001 + .007 * f + .007 * density(S) + .003 * cov + .0006 * modules(S)) * g.exp;
 };
 
 export function derive(S) {
@@ -173,12 +191,12 @@ export function derive(S) {
   const gmX = gm == null ? .5 : clamp(gm, .05, .95);
   const arpaM = newN > 0 ? newArr / newN / 12 : 0, cac = newN > 0 ? sm / newN : null;
   const ltv = arpaM * gmX * Math.min(60, 1 / clamp(mchurn || .015, .006, .3)); // lifetime capped at five years, the cautious convention
-  const W = worth(S, { growth, nrr: Math.pow(nrrM, 12), top }), value = W.value;
+  const W = worth(S, { growth, nrr: Math.pow(nrrM, 12), top }), value = W.value, eqv = Math.max(0, value + W.cash);
   return {
     out, costs: c, cap, work: w, util: cap > 0 ? w.need / cap : (w.need > 0 ? 9 : 0), net3, runway: net3 >= 0 ? Infinity : Math.max(0, S.cash) / -net3,
     mrr, arr, gm, top, health: svcLive.length ? sum(svcLive, x => x.health) / svcLive.length : null, live: svcLive.length,
     nrr: Math.pow(nrrM, 12), churnM: mchurn, swShare, growth, cac, ltv, ltvcac: cac ? ltv / cac : null, payback: cac && arpaM ? cac / (arpaM * gmX) : null,
-    cacRatio: newArr > 0 ? sm / newArr : null, value, worth: W, stake: value * S.equity / 100, head: headcount(S), leadF: leadF(S), leadCap: leadCap(S),
+    cacRatio: newArr > 0 ? sm / newArr : null, value, eqv, worth: W, stake: eqv * S.equity / 100, head: headcount(S), leadF: leadF(S), leadCap: leadCap(S),
     rule40: growth == null || !last ? null : growth * 100 + (rev > 0 ? sum(l3, x => x.net) / rev * 100 : 0),
     focus: S.clients.length ? S.clients.filter(x => x.niche === S.offer.niche).length / S.clients.length : 1, win: winFactors(S), pmf: pmf(S),
   };
@@ -216,8 +234,8 @@ export const canAdvance = S => GATES[S.stage](S).every(gateMet);
 export const act = {
   hire(S, r, n = 1) {
     if (S.stage < ROLES[r].from) return 'locked';
-    const cap = Math.max(2, Math.ceil(headcount(S) * .12)) - (S.hiredThis || 0); n = Math.min(n, cap);
-    if (n <= 0) return 'full'; S.team[r] += n; S.ramp[r] += n; S.hiredThis = (S.hiredThis || 0) + n; S.cash -= n * ROLES[r].pay * S.costMult * .3; return n;
+    const cap = hireRoom(S) - (S.hiredThis || 0); n = Math.min(n, cap);
+    if (n <= 0) return 'full'; S.team[r] += n; S.ramp[r] += n; S.hiredThis = (S.hiredThis || 0) + n; S.cash -= n * hireCost(S, r); S.lastHire = { r, n, q: brings(S, r, n), w: S.hp[r].w, h: S.hp[r].h }; return n;
   },
   fire(S, r, n = 1) { n = Math.min(n, S.team[r]); if (!n) return 0; const h = headcount(S); S.team[r] -= n; S.ramp[r] = Math.min(S.ramp[r], S.team[r]); S.cash -= n * ROLES[r].pay * S.costMult; S.morale = Math.max(5, S.morale - 5 - 30 * n / h); return n; },
   goFull(S) { S.start2 = 'full'; S.maxBlocks = 10; S.draw = 2500; },
@@ -233,19 +251,19 @@ export const act = {
     for (const c of [x, y]) { c.health = Math.min(100, c.health + 8); if (c.monthly) c.monthly = Math.round(c.monthly * 1.06); }
     S.warm += 1.5; return 'ok';
   },
-  cover(S, k) { const c = COVER[k]; if (S.cover[k]) { if (c.month) S.cover[k] = 0; return 'off'; } if (c.stage && S.stage < c.stage) return 'locked'; const cost = c.once || 0; if (S.cash < cost) return 'cash'; S.cash -= cost; S.cover[k] = S.month || 1; return 'ok'; },
+  cover(S, k) { const c = COVER[k]; if (S.cover[k]) { if (c.month) S.cover[k] = 0; return 'off'; } if (c.stage && S.stage < c.stage) return 'locked'; const cost = c.once || 0; if (S.cash < cost) return 'cash'; S.cash -= cost; S.cover[k] = S.month || 1; if (k === 'entity' && S.legal === 'none') S.legal = 'ltd'; return 'ok'; },
   gig(S) { S.gig = !S.gig; if (S.gig) { let over = usedBlocks(S) + extraBlocks(S) - S.maxBlocks; for (const k of ['build', 'research', 'deliver', 'lead', 'sell']) while (over > 0 && S.blocks[k] > (k === 'sell' ? 1 : 0)) { S.blocks[k]--; over--; } } return S.gig; },
   sell(S) { if (S.sale || S.month < 12) return 'no'; S.sale = { left: 6 }; return 'ok'; },
   loan(S, amt) { S.cash += amt; S.debt += amt; },
-  raise(S, amt) { S.raise = { amt, left: 4 }; },
+  raise(S, amt, who = 'vc', sheet = 'clean') { S.raise = { amt, left: 4, who, sheet }; },
+  // a second, third or tenth service. Costs learning time and money before it earns anything.
+  line(S, p) { if (p === S.offer.problem || S.lines[p]) return 'no'; if (PROBLEMS[p].from > S.stage) return 'locked'; const c = lineCost(S, p); if (S.cash < c) return 'cash'; S.cash -= c; S.lines[p] = { m: S.month }; S.times.since[p] = S.month; S.mods.push({ k: 'work', x: 1.06, m: 2 }); return 'ok'; },
+  drop(S, p) { delete S.lines[p]; }, main(S, p) { const old = S.offer.problem; if (S.lines[p]) { const k = PROBLEMS[p].value / PROBLEMS[old].value; delete S.lines[p]; S.lines[old] = { m: S.month - 12 }; S.offer.problem = p; S.offer.monthly = Math.round(S.offer.monthly * k / 25) * 25; S.offer.setup = Math.round(S.offer.setup * k / 50) * 50; } },
+  renew(S, p) { const r = renew(S, p); if (r === 'ok') S.flags.renewed = 1; return r; }, part: setPart, org: setOrg, form: setForm, region: openRegion, ipo: startIPO, seat, sellShares, spend,
 };
+export const lineCost = (S, p) => Math.round(PROBLEMS[p].dp * 260 * S.costMult * (1 + Object.keys(S.lines).length * .25) / 50) * 50;
 export const loanRoom = S => Math.max(0, Math.round((MRR(S) * 3 - S.debt) / 1000) * 1000);
-export function raiseTerms(S, amt) {
-  const d = derive(S), g = d.growth ?? .5;
-  const pre = Math.max(S.product.started ? 3e6 : 1.2e6, d.value * 1.05), post = pre + amt;
-  const p = clamp(.02 + Math.min(1.6, g) * .24 + (d.nrr - 1) * .8 + (S.product.started ? .1 : -.14) + S.rep / 450 - amt / pre * .35 + econ(S).raise, .02, .78);
-  return { pre, post, dilution: amt / post, p };
-}
+export const raiseTerms = (S, amt, who, sheet) => terms(S, amt, who, sheet);
 
 export function applyFx(S, fx = {}) {
   for (const k in fx) {
@@ -277,6 +295,7 @@ export function applyFx(S, fx = {}) {
     else if (k === 'vest') S.vest = S.month || 1;
     else if (k === 'cover') for (const x of [].concat(v)) S.cover[x] = S.month || 1;
     else if (k === 'equity') S.equity = clamp(S.equity + v, 1, 100);
+    else if (k === 'pool') toStaff(S, v);
     else if (k === 'ads') S.ads = Math.round(S.ads * v);
   }
 }
@@ -288,7 +307,9 @@ export function takeOption(S, o) { const ok = !o.chance || rnd(S) < o.chance, fx
 function addOpp(S, src) {
   const o = S.offer, used = new Set([...S.clients, ...S.opps].map(x => x.name));
   const cyc = 1 * NICHES[o.niche].cycle * SIZES[o.size].cycle * (src === 'warm' || src === 'referral' ? .75 : 1);
-  S.opps.push({ id: S.nextId++, name: makeName(o.niche, () => rnd(S), used), src, t: Math.max(1, Math.round(cyc + rnd(S) * 1.3)), o: { ...o } });
+  const ls = Object.keys(S.lines).filter(p => S.month - S.lines[p].m >= 2); let oo = { ...o };
+  if (ls.length && rnd(S) < .45 * ls.length / (ls.length + 1)) { const p = ls[rnd(S) * ls.length | 0], k = PROBLEMS[p].value * holds(S, p) / (PROBLEMS[o.problem].value * holds(S, o.problem)); oo = { ...o, problem: p, monthly: Math.round(o.monthly * k), setup: Math.round(o.setup * k) }; }
+  S.opps.push({ id: S.nextId++, name: makeName(o.niche, () => rnd(S), used), src, t: Math.max(1, Math.round(cyc + rnd(S) * 1.3)), o: oo });
 }
 function addClient(S, x, bySeller) {
   const o = x.o, m = MODELS[o.model], left = setupWork(S, o);
@@ -314,7 +335,7 @@ export function step(S) {
 
   // late payments from last month arrive
   const EC = econ(S), bad = S.ar * (S.systems.billing ? .012 : .035) * (S.cover.contract ? 1 : 1.7) * EC.fail ** .5; cashIn += S.ar - bad; if (bad > 200) R.notes.push({ bad: 1, t: `${usd(bad)} of old invoices will never be paid.` }); S.ar = 0;
-  const bill = (amt, terms) => { rev += amt; const late = amt * TERMS[terms].late * (S.systems.billing ? .5 : 1) * EC.late * (.7 + rnd(S) * .6); const l = Math.min(amt, late); S.ar += l; cashIn += amt - l; };
+  const bill = (amt, terms) => { rev += amt; const late = amt * TERMS[terms].late * (S.systems.billing ? .5 : 1) * EC.late * (1 - .04 * (S.skill.money || 0)) * (.7 + rnd(S) * .6); const l = Math.min(amt, late); S.ar += l; cashIn += amt - l; };
 
   // 1. delivery
   let cap = capacity(S); const w = workload(S), util = cap > 0 ? w.need / cap : (w.need > 0 ? 9 : 0);
@@ -336,28 +357,33 @@ export function step(S) {
       } else if (c.age > 2 * SIZES[c.size].cycle + 1) { c.health -= 7; if (!c.late) { c.late = 1; R.notes.push({ bad: 1, t: `${c.name} is waiting on a late build.` }); } }
     } else if (c.monthly) bill(c.monthly, c.terms);
   }
+  for (const c of S.clients) if (c.addq && cap > 0) { const d = Math.min(c.addq.left, cap); c.addq.left -= d; cap -= d; if (c.addq.left <= .01) { (c.more ||= []).push(c.addq.p); c.monthly += c.addq.mo; newArr += c.addq.mo * 12; c.health = Math.min(100, c.health + 4); c.addq = null; } }
   // 2. health and churn
   const csmCov = S.stage >= 3 ? Math.min(1, eff(S, 'csm') * 18 / Math.max(1, S.clients.length)) : 0;
   const linked = {}; for (const [a, b] of S.links) { linked[a] = (linked[a] || 0) + 1; linked[b] = (linked[b] || 0) + 1; }
   for (const c of [...S.clients]) {
     if (!c.live) { if (c.health < 18 || (c.guarantee === 'works' && rnd(S) < .02)) { S.clients.splice(S.clients.indexOf(c), 1); R.churned.push({ name: c.name, why: 'Cancelled before launch. The build took too long.' }); S.rep = Math.max(2, S.rep - 4); } continue; }
     if (!c.monthly) { if (S.month - c.liveAt >= 1) { S.clients.splice(S.clients.indexOf(c), 1); if (rnd(S) < .3 * c.health / 70) { S.warm += 2; } R.notes.push({ t: `${c.name}: project finished. No monthly income from it.` }); } continue; }
-    const val = PROBLEMS[c.problem].value * S.truth[c.niche][c.problem] * SIZES[c.size].mult, ratio = val / (c.monthly * 12);
-    const tgt = 64 + (S.systems.onboard ? 7 : 0) + csmCov * 14 + Math.min(12, (linked[c.id] || 0) * 6) - short * 60 - Math.max(0, util - 1) * 14 - (ratio < 2 ? 14 * (2 - ratio) + 4 : 0) + (S.systems.monitor ? 4 : 0) + Math.min(6, S.product.mat / 12);
+    const val = [c.problem, ...(c.more || [])].reduce((n, p) => n + PROBLEMS[p].value * S.truth[c.niche][p] * holds(S, p), 0) * SIZES[c.size].mult, ratio = val / (c.monthly * 12);
+    const tgt = 64 + (S.systems.onboard ? 7 : 0) + csmCov * 14 + Math.min(12, (linked[c.id] || 0) * 6) - short * 60 - Math.max(0, util - 1) * 14 - (ratio < 2 ? 14 * (2 - ratio) + 4 : 0) + (S.systems.monitor ? 4 : 0) + Math.min(6, S.product.mat / 12) - Math.min(18, strain(S) * 12);
     c.health = clamp(c.health + (tgt - c.health) * .28 + norm(S) * 4, 3, 100);
-    const p = .024 * NICHES[c.niche].churn * SIZES[c.size].churn * Math.exp((60 - c.health) / 17) * (S.systems.onboard ? .88 : 1) * mod(S, 'churn') * EC.churn;
+    const p = .024 * NICHES[c.niche].churn * SIZES[c.size].churn * Math.exp((60 - c.health) / 17) * (S.systems.onboard ? .88 : 1) * mod(S, 'churn') * EC.churn * .9 ** Math.min(3, c.more?.length || 0);
     if (rnd(S) < p) {
       S.clients.splice(S.clients.indexOf(c), 1); S.links = S.links.filter(l => l[0] !== c.id && l[1] !== c.id); lostMrr += c.monthly;
       const why = short > .05 ? 'Their automations kept breaking and nobody had time to fix them.' : util > 1.05 ? 'Your team was overloaded and response times slipped.' : ratio < 2 ? 'They did the maths: the fee was too large a share of the savings.' : csmCov < .3 && S.stage >= 3 ? 'Nobody on your side was looking after them.' : EC.down ? 'They are cutting every cost they can to get through the recession.' : 'Normal churn: budget cuts, a new boss, a merger.';
       R.churned.push({ name: c.name, mrr: c.monthly, why }); if (c.health < 45) S.rep = Math.max(2, S.rep - 3);
     }
   }
+  // selling a second service to clients who already trust you
+  const extra = Object.keys(S.lines).filter(p => S.month - S.lines[p].m >= 2); R.cross = 0;
+  if (extra.length) { let room = S.blocks.sell * .3 + eff(S, 'seller') * .8 + eff(S, 'csm') * 1.4; for (const c of S.clients) { if (room <= 0) break; if (!c.live || !c.monthly || c.addq || c.health < 55 || S.month - c.liveAt < 4) continue; const p = extra.find(p => p !== c.problem && !c.more?.includes(p) && rnd(S) < .045 * clamp(S.truth[c.niche][p] * holds(S, p), .2, 1.6) * (c.health / 70)); if (!p) continue;
+    const base = PROBLEMS[c.problem].value * S.truth[c.niche][c.problem] * holds(S, c.problem), mo = Math.round(Math.min(c.monthly * 1.4, c.monthly * .85 * PROBLEMS[p].value * S.truth[c.niche][p] * holds(S, p) / base / (1 + .5 * (c.more?.length || 0)))); room--; R.cross++; c.addq = { p, mo, left: PROBLEMS[p].dp * SIZES[c.size].dp * .55 }; } if (R.cross) R.notes.push({ good: 1, t: R.cross === 1 ? 'An existing client asked for a second service.' : `${R.cross} existing clients are adding another service.` }); }
   // 3. finding buyers
   const swF = launched(S) ? S.product.focus : 0, sv = 1 - swF;
-  const wf = winFactors(S), clarity = clamp(.55 + .5 * S.known[o.niche] / (S.known[o.niche] + 2) + Math.min(.35, (S.cases[o.niche] || 0) * .06), .5, 1.35);
+  const wf = winFactors(S), clarity = clamp(.55 + .5 * S.known[o.niche] / (S.known[o.niche] + 2) + Math.min(.35, (S.cases[o.niche] || 0) * .06) - .03 * extra.length, .45, 1.35);
   const sat = 1 / (1 + Math.max(0, S.clients.length - 15) / 45);
   const contacts = S.blocks.sell * 70 * eF * (swF > .5 ? sv : 1) + eff(S, 'sdr') * 850 * sv;
-  const replies = contacts * .021 * SIZES[o.size].reply * clarity * mod(S, 'leads') * EC.leads * sat;
+  const replies = contacts * .021 * SIZES[o.size].reply * clarity * mod(S, 'leads') * EC.leads * sat * (1 + .06 * extra.length);
   const warmTry = Math.min(S.warm, S.blocks.sell * .55 * eF + eff(S, 'seller') * .6); S.warm = Math.max(0, S.warm - warmTry);
   const happy = S.clients.filter(c => c.live && c.monthly && c.health > 70).length;
   const inbound = Math.pow(S.ads * sv / 380, .82) * (1 + .3 * Math.min(4, eff(S, 'marketer'))) * clarity / SIZES[o.size].mult ** .45 * sat;
@@ -383,7 +409,7 @@ export function step(S) {
     const pr = S.product, pace = { fast: [1.3, 2.6], balanced: [1, .5], solid: [.72, -1.8] }[pr.pace];
     const pts = eff(S, 'engineer') * lF * clamp(.6 + S.morale / 170, .7, 1.05) * (S.systems.api ? 1.3 : 1) + (S.sysQueue === 'product' ? S.blocks.build * .13 * eF : 0);
     const drag = 1 + pr.debt / 90; const big = Math.pow(pts, .8);
-    pr.mat = clamp(pr.mat + big * (1 - pr.connShare) * 2.3 * pace[0] * (1 - pr.mat / 104) / drag - .45 - .22 * Math.log10(1 + S.sw.count), 0, 100);
+    pr.mat = clamp(pr.mat + big * (1 - pr.connShare) * 2.3 / (1 + .1 * modules(S)) * pace[0] * (1 - pr.mat / 104) / drag - .45 - .22 * Math.log10(1 + S.sw.count), 0, 100);
     pr.connectors += big * pr.connShare * .55 * pace[0] / drag * mod(S, 'conn') + (S.systems.partner ? 1.2 + S.sw.count / 900 : 0);
     pr.debt = clamp(pr.debt + pace[1] * (pts > 0 ? 1 : 0), 0, 100);
     if (launched(S)) {
@@ -404,6 +430,7 @@ export function step(S) {
       S.rep = Math.min(100, S.rep + Math.min(1.2, S.sw.mrr / 200000));
     }
   }
+  shapeStep(S, R); timesStep(S, R); infraStep(S, R); peopleStep(S); if (R.outage) S.flags.outage = S.month;
   if (S.vProg && --S.vProg.left <= 0) { S.verticals.push(S.vProg.n); (S.vOpen ||= {})[S.vProg.n] = S.month; R.notes.push({ t: `You are now open for business in ${NICHES[S.vProg.n].name.toLowerCase()}.` }); S.vProg = null; }
 
   // 6. systems, research, people
@@ -427,7 +454,7 @@ export function step(S) {
   S.debt -= k.repay; const profit = rev - costs - bad - (R.shock || 0); const tax = taxes(S, profit, R);
   if (S.gig) cashIn += GIG.pay;
   S.cash += cashIn - costs - k.repay - tax;
-  if (S.raise) { S.raise.left--; if (S.raise.left <= 0) { const t = raiseTerms(S, S.raise.amt); if (rnd(S) < t.p) { S.cash += S.raise.amt; S.equity *= 1 - t.dilution; S.raised += S.raise.amt; S.rounds.push({ m: S.month, amt: S.raise.amt, post: t.post }); R.notes.push({ good: 1, t: `Funding closed: ${usd(S.raise.amt)} at a ${usd(t.post)} valuation. You now own ${S.equity.toFixed(0)}%.` }); } else R.notes.push({ bad: 1, t: 'Investors passed. Four months of your attention went into it.', lesson: 'venture' }); S.raise = null; } }
+  capitalStep(S, R);
   S.mods = S.mods.map(m => ({ ...m, m: m.m - 1 })).filter(m => m.m > 0);
   S.hiredThis = 0; S.linkThis = 0;
 
@@ -441,12 +468,14 @@ export function step(S) {
   R.rev = rev; R.cashIn = cashIn; R.costs = costs + k.repay + tax + (R.shock || 0); R.tax = tax; R.net = net; R.profit = profit; R.ar = S.ar; R.util = util; R.short = short; R.swWins = swWins; R.lostMrr = lostMrr + churnedSw; R.dMrr = mrr - before.mrr; R.k = k;
   R.flow = { contacts: Math.round(contacts + warmTry + (swF ? pipeV / 4000 : 0)), meetings: sum(Object.values(src)) + Math.round(pipeV / Math.max(1, SEG[S.product.seg].arpa)), closeCap, open: S.opps.length, wins: R.wins.length + Math.round(swWins), building: S.clients.filter(c => !c.live).length, cap: cap0, need: w.need, live: S.clients.filter(c => c.live).length + Math.round(S.sw.count), billed: rev, collected: cashIn, src, repCapV, pipeV };
   if (S.sale) saleStep(S, R, derive(S).value);
+  levelStep(S, R);
   R.block = constraint(S, R);
   S.report = R;
 
+  if (S.over) return S;
   if (S.cash < 0) { S.negMonths++; if (S.negMonths >= 3) S.over = { type: 'cash', month: S.month }; } else S.negMonths = 0;
   if (S.energy <= 0) { S.flags.burn = (S.flags.burn || 0) + 1; S.energy = 35; S.mods.push({ k: 'win', x: .5, m: 2 }); S.clients.forEach(c => c.health -= 12); R.notes.push({ bad: 1, t: 'You burned out and lost most of the month. Clients noticed.' }); }
-  if (S.stage === 6 && mrr * 12 >= 100e6) S.over = { type: 'win', month: S.month };
+  if (S.stage === 6 && !S.free && mrr * 12 >= 100e6) S.over = { type: 'win', month: S.month };
   return S;
 }
 
@@ -454,6 +483,7 @@ export function constraint(S, R) {
   const d = derive(S), f = d.win;
   if (S.cash < 0 || d.runway < 3) return { k: 'cash', t: 'Cash', why: S.cash < 0 ? 'You are below zero. You have three months at most to fix it.' : `At this rate you run out of money in about ${Math.max(1, Math.round(d.runway))} months.`, lesson: 'cash' };
   if (S.energy < 35) return { k: 'energy', t: 'You', why: 'You are close to burning out, and everything you touch slows down.', lesson: 'leverage' };
+  if (strain(S) > .2) return { k: 'infra', t: 'Servers', why: 'Your clients have outgrown what your services run on. Work is slow, and something will break. Go to the Servers page.', lesson: 'uptime' };
   if (d.leadF < .85) return { k: 'lead', t: 'Leadership', why: `You have ${d.head} people and leadership for about ${Math.floor(d.leadCap)}. The rest are drifting.`, lesson: 'leverage' };
   if (d.util > 1.05) return { k: 'deliver', t: 'Delivery', why: 'You have sold more work than you can do. Builds run late and clients leave.', lesson: 'constraint' };
   if (launched(S) && S.product.focus > .3) {
@@ -466,6 +496,7 @@ export function constraint(S, R) {
   }
   if (d.health != null && d.health < 52) return { k: 'keep', t: 'Keeping clients', why: 'Clients are unhappy, and unhappy clients leave.', lesson: 'retention' };
   if (econ(S).down && S.econ.told && d.runway < 9) return { k: 'cash', t: 'The recession', why: 'Fewer buyers are signing. Protect your cash first and win the deals that others stop chasing.', lesson: 'endure' };
+  if (holds(S, S.offer.problem) < .78) return { k: 'offer', t: 'An ageing service', why: 'What you sell is worth less than it was. Modernise it, or lead with something newer.', lesson: 'moving' };
   if (f.price < .75) return { k: 'offer', t: 'Your price', why: 'The price is high next to the value this buyer gets.', lesson: 'value' };
   if (f.trust < .8) return { k: 'trust', t: 'Trust', why: 'These buyers need proof of security before they can say yes.', lesson: 'trust' };
   if (f.paper < .8) return { k: 'trust', t: 'Paperwork', why: 'Buyers this size will not sign with an unregistered or uninsured supplier. Sort it out on the Money page.', lesson: 'contract' };

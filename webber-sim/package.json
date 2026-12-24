@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test/content.mjs && node test/cards.mjs 30 average && node test/ventures.mjs all 4000",
+    "test": "node test/content.mjs && node test/cards.mjs 30 average && node test/ventures.mjs all 4000 && node test/grow.mjs",
     "dev": "vite",
     "build": "vite build"
   },

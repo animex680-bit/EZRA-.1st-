@@ -758,3 +758,26 @@ The client asked whether it covered everything and wanted it "realistic, not kin
    automated requests, and archive.org's talks had no caption files. Find shows that publish their own transcripts before trying YouTube.
 9. **Re-run the calibration after adding content.** Sixteen new decisions cut ten-year survival from about 36% to 26% on their own.
    60 runs per case was too noisy to see small changes. Use 160 or more for any number printed on screen.
+
+### Round 3: a company that grows, open decisions, importing the founder's own numbers
+Asked for: several services, servers, hiring, structure diagrams, expansion, levels, funding, IPO, valuation, free decisions, and a
+real-life check from the owner's notes. **Numbers:** campus 32 draw calls and 219k triangles with 533 staff; server room 12 and 34k.
+three.js 130 kB gzip lazy, scenes 15 kB, app 178 kB (mostly lesson text). Frame rate still NOT measured on a real phone.
+
+1. **Growth is best shown by changing the kind of place, not only the count.** Spare room, first office, then a campus with one building
+   per department and empty plots for the ones you lack. The empty plots tell the player what is missing without any text.
+2. **Give each building a roof object, and check it from the default camera angle.** A thin clipboard was invisible edge-on.
+3. **Ask "would the obvious input work?" of any free-text feature.** The parser passed its own 12 tests and failed 18 of 40 ordinary
+   phrases, including one of its own example buttons. Write the phrases a normal person would type before writing the rules.
+4. **An honest "I have no rule for this" beats an invented result.** Log the idea and hand over a ready message. An AI referee can be
+   offered too, with hard limits applied in code and a label saying the odds are an estimate.
+5. **Unknown is not zero.** When importing someone's notes, "TBD" stays blank, every value shows its source line, and conflicting values are
+   shown side by side. Zero revenue implies zero clients; an unknown cost implies nothing.
+6. **Test import with the real private files outside the repo**, assert that the page makes no outside request, and grep the diff for private
+   terms before committing to a public repo.
+7. **Test migration with real saves from every released version.** Version 2 opened, version 1 crashed. Generated a regression test from it.
+8. **Sanity-check a number against its neighbours on screen.** The valuation said $75k with $1M in the bank, because cash was left out.
+9. **New bonuses stack.** Skills, structure, hiring and extra services together pushed good play from about 5% to over 40% wins. Budget the total
+   effect of a release first, then divide it among the features.
+10. **One dominant option makes a choice table useless.** One service topped every industry. Print the top five per row and look for repeats.
+

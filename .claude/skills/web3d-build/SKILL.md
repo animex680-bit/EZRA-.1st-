@@ -403,4 +403,11 @@ from copy that was simply always there, which is usually the exact complaint.
 - Run a seeded random search over the player's levers. Fail the test if a model cannot be won, or is won by one slider at its end.
 - Feed scenes a small generic state (flow, blockage, cash) so that one diorama can serve several modes.
 - When one canvas moves between layouts, resize the renderer before picking the camera framing.
-
+- **Progress as a place:** change the kind of place at each step (room, office, campus), show missing parts as empty plots, and let labels push
+  each other apart in screen space. Rebuild a mesh only when its size step changes, and animate it up from the ground.
+- **Free text input:** write 40 phrases a normal person would type first, then the rules. Keep a clear "no rule yet" answer that logs the request.
+- **Importing user notes:** parse in the browser, never turn unknown into zero, show the source line, let every value be corrected, and assert in
+  a test that no outside request is made.
+- **Saves:** keep one real save per released version and open them all before each release.
+- **Balance budget:** decide the total effect of a release before splitting it between features. Then print the top options per row and look for one
+  that always wins.

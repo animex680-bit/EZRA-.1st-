@@ -6,8 +6,12 @@ Grow Webber from a one-person automation agency into a large B2B technology comp
 - `npm test` checks the content and plays full games with scripted players. `node test/bots.mjs 60 full` prints survival rates.
 - `src/engine/risk.js` holds what happens to you: recessions, rivals, disputes, breaches, fraud, tax, and selling the company.
 - `src/engine/ventures.js` holds the ten other businesses (36 months each). `src/content/talks.js` holds lessons from talks and data, `src/content/long.js` those from full transcripts.
+- Growth systems, one file each in `src/engine`: `services.js` (26 services), `times.js` (shifts that age them), `infra.js` (servers),
+  `people.js` (where and how to hire), `shape.js` (legal form, team structure, countries), `levels.js`, `capital.js` (rounds, listing, valuation).
+- `src/engine/free.js` turns a typed decision into a cost, odds and an outcome. `src/engine/brain.js` reads a founder's own notes in the
+  browser. Nothing is uploaded, and nobody's real notes belong in this repo.
 - `src/engine` is the business model (no browser code). `src/content` holds the lessons and decisions.
-  `src/three` holds the 3D scenes. `src/ui` holds the pages.
+  `src/three` holds the 3D scenes (`places.js`: the campus and the server room). `src/ui` holds the pages.
 
 Client names are invented. Benchmarks are sourced in `src/content/lessons.js`. Other values are assumptions, listed
 in the app under "What is measured and what is assumed".

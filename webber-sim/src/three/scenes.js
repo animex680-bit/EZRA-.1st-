@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { C, BUILD, building, box, cyl, merge, mat, part, threads, webberHQ, hash, person } from './kit.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = V(0, 1, 0), tint = new THREE.Color();
-const put = (mesh, i, x, y, z, ry = 0, s = 1, sy = s) => { Q.setFromAxisAngle(UP, ry); mesh.setMatrixAt(i, M.compose(V(x, y, z), Q, V(s, sy, s))); };
-const ground = r => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, .5, 90), new THREE.MeshLambertMaterial({ color: C.paper2 })); g.position.y = -.26; g.receiveShadow = true; return g; };
-const inst = (geo, n) => { const m = new THREE.InstancedMesh(geo, mat(), n); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; };
+export const put = (mesh, i, x, y, z, ry = 0, s = 1, sy = s) => { Q.setFromAxisAngle(UP, ry); mesh.setMatrixAt(i, M.compose(V(x, y, z), Q, V(s, sy, s))); };
+export const ground = r => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, .5, 90), new THREE.MeshLambertMaterial({ color: C.paper2 })); g.position.y = -.26; g.receiveShadow = true; return g; };
+export const inst = (geo, n) => { const m = new THREE.InstancedMesh(geo, mat(), n); m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; };
 
 // ---------- 1. Businesses: every client is a building, every connection a thread
 export function businesses() {
@@ -54,7 +54,7 @@ export function businesses() {
 }
 
 // ---------- 2. Office: the team, and who is drowning
-const RC = { founder: C.thread, builder: C.teal, seller: C.gold, sdr: '#e58a4e', ops: C.plum, csm: '#7fb5ae', manager: C.ink, engineer: '#3f7f94', marketer: '#c2557a' };
+export const RC = { founder: C.thread, builder: C.teal, seller: C.gold, sdr: '#e58a4e', ops: C.plum, csm: '#7fb5ae', manager: C.ink, engineer: '#3f7f94', marketer: '#c2557a', infra: '#6b7f2e', finance: '#8a5a2b', recruiter: '#b98ad0' };
 export function office() {
   const g = new THREE.Group(); g.add(ground(11)); const W = 6.4, D = 4.4, H = 1.55, CAP = 220;
   const floorG = merge([box(W + .3, .14, D + .3, C.white, 0, 0, 0), box(.1, H, D + .3, C.paper, -W / 2 - .1, .14, 0), box(W + .3, H, .1, C.sand, 0, .14, -D / 2 - .1), ...[-2.2, -.7, .8, 2.3].flatMap(x => [box(.95, .75, .04, C.sky, x, .55, -D / 2 - .03), box(.05, .75, .06, C.white, x, .55, -D / 2 - .02)])]);
@@ -96,7 +96,7 @@ export function machine() {
   return { group: g, cam: { r: 18, y: .4, look: V(.7, 1.1, 0), min: 8, max: 26, az: .35, sway: 1, lim: [-1.25, 1.25], tall: { az: .98, r: 17.5, y: .5 } }, meshes,
     update(S, util, R) {
       const f = R?.flow || { meetings: 0, wins: 0, open: S.opps.length, closeCap: 1, cap: 1, need: 0, billed: 0 }; F = f; const lv = x => Math.min(1, Math.log10(1 + x) / 2.2);
-      rate = [.12 + lv(f.meetings * 3), .1 + lv(f.meetings * 2), .05 + lv(f.wins * 4), .05 + lv((f.live || 0))]; const k = R?.block?.k; stuck = { leads: 0, proof: 1, offer: 1, trust: 2, close: 2, deliver: 3, energy: 3, lead: 3, product: 3, keep: 3, cash: 4, market: 0 }[k] ?? 0;
+      rate = [.12 + lv(f.meetings * 3), .1 + lv(f.meetings * 2), .05 + lv(f.wins * 4), .05 + lv((f.live || 0))]; const k = R?.block?.k; stuck = { leads: 0, proof: 1, offer: 1, trust: 2, close: 2, deliver: 3, energy: 3, lead: 3, product: 3, infra: 3, keep: 3, cash: 4, market: 0 }[k] ?? 0;
       flag.position.set(X(stuck) + .75, stuck === 4 ? 1.5 : 2.3, -.4); const q = [0, 0, Math.min(60, Math.round(Math.max(0, f.open - f.closeCap * .5) * 3 + f.open)), Math.min(90, Math.round(Math.max(0, util - .5) * 34)), 0]; let n = 0;
       q.forEach((c, s) => { for (let i = 0; i < c; i++) { const lay = Math.floor(i / 14), a = hash(i + s * 50) * 6.283, r = Math.sqrt(hash(i * 3 + s)) * (1 - lay * .13) * .85; put(pile, n, X(s) - 1.7 + Math.cos(a) * r * .8, .16 + lay * .23 + (Math.abs(Math.sin(a) * r) < .5 ? .72 : 0), Math.sin(a) * r * 1.2, 0, 1); tint.set(s === 3 ? C.thread : C.gold); pile.setColorAt(n++, tint); } }); pile.count = n; pile.instanceMatrix.needsUpdate = true; if (pile.instanceColor) pile.instanceColor.needsUpdate = true;
       const coins = S.cash <= 0 ? 0 : Math.min(230, Math.round(Math.pow(Math.log10(S.cash / 400 + 1), 2) * 11)); for (let i = 0; i < coins; i++) { const s = Math.floor(i / 16); put(coin, i, X(4) + 1.35 + (s % 4) * .56, .04 + (i % 16) * .075, -.6 + Math.floor(s / 4) * .6 + (hash(i) - .5) * .04); } coin.count = coins; coin.instanceMatrix.needsUpdate = true;

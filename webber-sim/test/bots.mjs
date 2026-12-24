@@ -1,6 +1,6 @@
 // Plays the simulator with different habits to check that outcomes are believable.
 import { newGame, step, derive, act, canAdvance, clientValue, headcount, loanRoom, raiseTerms, launched, marketCap, vertCost, payroll, usd, ARR, belief } from '../src/engine/engine.js';
-import { NICHES, PROBLEMS, SYSTEMS, ROLES, SIZES } from '../src/engine/data.js';
+import { NICHES, PROBLEMS, SYSTEMS, ROLES, SIZES } from '../src/engine/data.js'; import { holds } from '../src/engine/times.js'; import { bestOrg, orgFit, setOrg } from '../src/engine/shape.js';
 import { CARDS } from '../src/content/cards.js'; import { drawCard } from '../src/content/deck.js';
 import { takeOption, rnd } from '../src/engine/engine.js';
 const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null;
@@ -16,8 +16,17 @@ export const bots = {
   // an ordinary founder: sensible ideas, uneven execution, thinner safety margin, learns the paperwork late
   average(S) { const z = k => (Math.sin(S.seed * .013 + k * 12.9898) * 43758.5453 % 1 + 1) % 1; smart(S, z(1) > .8 && S.stage > 2, { ratio: .13 + z(2) * .3, buffer: 1.4 + z(3) * 1.5, blind: z(4) > .5, late: true, sell: .75 + z(5) * .3, wait: 1 + z(6) * .8 }); },
 };
+// infrastructure, structure, hiring method, extra services and modernising
+function extras(S, z, d) {
+  if (S.month >= 2) S.infra.auto = true;
+  for (const r in S.hp) S.hp[r] = z.late ? { w: 'boards', h: S.stage > 2 ? 'score' : 'chat' } : { w: r === 'builder' ? 'referral' : 'boards', h: 'sample' };
+  const b = bestOrg(S); if (b !== S.org && orgFit(S, b) > orgFit(S) + (z.late ? .1 : .04)) setOrg(S, b);
+  if (S.month > 6 && holds(S, S.offer.problem) < (z.late ? .78 : .86) && S.cash > 12000) act.renew(S, S.offer.problem);
+  if (S.stage >= 2 && !S.product.started && Object.keys(S.lines).length < (z.late ? 1 : 2) && S.cash > 30000 && d.util < 1) { const n = S.offer.niche, p = Object.keys(PROBLEMS).filter(p => p !== S.offer.problem && !S.lines[p] && PROBLEMS[p].from <= S.stage).map(p => { const x = belief(S, n, p); return [p, (x.lo + x.hi) * PROBLEMS[p].value]; }).sort((a, b) => b[1] - a[1])[0][0]; act.line(S, p); }
+  while (S.points > 0) if (!act.spend(S, ['lead', 'sell', 'build', 'money', 'tech'].sort((a, b) => (S.skill[a] || 0) - (S.skill[b] || 0))[0])) break;
+}
 function smart(S, fund, z = {}) {
-  const d = derive(S), o = S.offer;
+  const d = derive(S), o = S.offer; extras(S, z, d); if (fund && S.stage >= 3 && S.legal !== 'ccorp') act.form(S, 'ccorp');
   for (const [k, ok] of [['entity', S.cash > 3000 && !z.late || S.stage > 1], ['contract', S.cash > (z.late ? 30000 : 9000)], ['books', d.mrr > (z.late ? 9000 : 3000)], ['insurance', d.mrr > (z.late ? 25000 : 6000) || o.size !== 'small'], ['controls', S.stage > (z.late ? 3 : 1)]]) if (ok && !S.cover[k]) act.cover(S, k);
   if (S.month < 3) { S.blocks = S.maxBlocks > 12 ? { sell: 8, research: 4, deliver: 3, build: 2, lead: 0 } : { sell: 4, research: 3, deliver: 1, build: 2, lead: 0 }; if (S.start === 'side') S.blocks = { sell: 3, research: 2, deliver: 0, build: 1, lead: 0 }; }
   if (S.month === 2 && z.blind) { const k = Object.keys(NICHES), q = Object.keys(PROBLEMS); o.niche = k[S.seed % 6]; o.problem = q[(S.seed >> 3) % 6]; }
@@ -28,7 +37,7 @@ function smart(S, fund, z = {}) {
   if (S.start !== 'side') { const tight = S.cash < (d.out - d.mrr) * 3.2; if (!S.gig && tight && d.mrr < d.out && S.stage < 3) act.gig(S); else if (S.gig && (d.mrr > d.out * 1.15 || S.cash > d.out * 9)) act.gig(S); }
   const M = S.maxBlocks - (S.gig ? 4 : 0);
   if (S.month >= 3) {
-    const needF = Math.max(0, d.work.need - S.team.builder * 21) / 2.2, del = Math.min(M - 3, Math.ceil(needF));
+    const needF = Math.max(0, d.work.need - S.team.builder * S.q.builder * 21) / 2.2, del = Math.min(M - 3, Math.ceil(needF));
     const lead = S.stage >= 3 ? 4 : S.team.builder ? 1 : 0;
     const rest = Math.max(0, M - Math.min(del, S.stage >= 3 ? 0 : del) - lead); S.blocks = { sell: Math.ceil(rest * .65), research: 0, deliver: S.stage >= 3 ? 0 : del, build: 0, lead }; S.blocks.build = Math.max(0, M - S.blocks.sell - S.blocks.deliver - lead);
   }
@@ -55,9 +64,9 @@ export function decide(S, cards) { const id = drawCard(S); if (!id) return; cons
 export function play(bot, cfg, months = 260, cards = null, each) { const S = newGame(cfg); const stages = {}; while (!S.over && S.month < months) { bots[bot](S); step(S); while (S.stage < 6 && canAdvance(S)) { S.stage++; stages[S.stage] = S.month; } if (cards != null && !S.over) decide(S, cards); each?.(S); } S.stages = stages; return S; }
 const P0 = x => (x * 100).toFixed(0) + '%', alive = (r, m) => P0(r.filter(s => !(s.over?.type === 'cash' && s.month <= m)).length / r.length), ev = (r, v) => P0(r.filter(s => s.hist.some(h => h.m <= 120 && h.mrr * 12 >= v)).length / r.length);
 if (process.argv[1].endsWith('bots.mjs')) {
-  const N = +process.argv[2] || 200, only = process.argv[3], CARD = { naive: 1, splurge: 1, average: 1, good: 2, funded: 2 };
+  const N = +process.argv[2] || 200, only = process.argv[3], OFF = +process.argv[4] || 0, CARD = { naive: 1, splurge: 1, average: 1, good: 2, funded: 2 };
   for (const start of only ? [only] : ['side', 'full', 'duo', 'backed']) for (const bot in bots) {
-    const r = Array.from({ length: N }, (_, i) => play(bot, { seed: 1000 + i * 77, start, cost: 'mid' }, 240, CARD[bot]));
+    const r = Array.from({ length: N }, (_, i) => play(bot, { seed: 1000 + (i + OFF) * 77, start, cost: 'mid' }, 240, CARD[bot]));
     const g = n => { const a = r.filter(s => s.stages[n]); return `${(a.length / N * 100).toFixed(0)}%@${a.length ? (med(a.map(s => s.stages[n])) / 12).toFixed(1) : '-'}y`; };
     const win = r.filter(s => s.over?.type === 'win');
     console.log(start.padEnd(7), bot.padEnd(8), 'bankrupt', (r.filter(s => s.over?.type === 'cash').length / N * 100).toFixed(0) + '%@' + med(r.filter(s => s.over?.type === 'cash').map(s => s.month)) + 'm', '| S2', g(2), 'S3', g(3), 'S4', g(4), 'S5', g(5), 'S6', g(6), '| win', (win.length / N * 100).toFixed(0) + '%@' + (win.length ? (med(win.map(s => s.month)) / 12).toFixed(1) : '-') + 'y own', win.length ? med(win.map(s => s.equity)).toFixed(0) + '%' : '-', '| alive 1y', alive(r, 12), '5y', alive(r, 60), '10y', alive(r, 120), '| ever $1M', ev(r, 1e6), '$10M', ev(r, 1e7), '$25M', ev(r, 2.5e7), 'in 10y');

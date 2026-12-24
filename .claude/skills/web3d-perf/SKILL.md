@@ -137,3 +137,5 @@ quote it as the real-device number, and say so when reporting.
 Reduce draw calls (instance/merge) → cut texture sizes / KTX2 → lower DPR → simplify/skip postprocessing on mobile → render-on-demand → reduce particle counts / shader cost → LOD or hide distant detail → serve a lighter mobile scene.
 
 Record the final FPS + payload numbers into the project's LEARNINGS entry (`web3d-evolve`).
+- **Count draw calls without a debug hook:** wrap `drawElements`, `drawArrays` and their instanced versions on `WebGL2RenderingContext.prototype`
+  in a Playwright init script, then divide by frames. It works on any built page and also gives triangles.

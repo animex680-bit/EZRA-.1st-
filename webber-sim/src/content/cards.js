@@ -1,4 +1,5 @@
 import { NICHES } from '../engine/data.js';
+import { GCARDS } from './growth.js';
 import { MRR, headcount, density, launched, derive } from '../engine/engine.js';
 // g: 2 strong, 1 workable, 0 weak. Some outcomes are uncertain on purpose: a good decision can still go badly.
 const m = (k, x, n) => ({ k, x, m: n });
@@ -306,4 +307,5 @@ export const CARDS = [
     { t: 'Build faster than they can', fx: { mat: 5, techDebt: 10, energy: -7 }, g: 0, r: 'You are ahead by features. They are on every screen by default.' },
     { t: 'Go deep where they will not, and open two routes to customers that do not pass through them', fx: { connectors: 3, warm: 4, energy: -5, mod: m('pmf', 1.05, 10) }, g: 2, r: 'Their version does the simple half. Your customers trade with 30 suppliers, and that is the other half.' },
     { t: 'Ask them for a partnership', chance: .3, fx: { rep: 5, warm: 4 }, bad: { energy: -5 }, g: 1, r: 'They list you as a recommended partner. For now.', rb: 'Four friendly meetings. Then they launch.' } ] },
+  ...GCARDS,
 ];

@@ -27,3 +27,5 @@ export function chartHover(e) {
   g.removeAttribute('hidden'); const [l, a, c] = g.children; l.setAttribute('x1', X); l.setAttribute('x2', X); a.setAttribute('cx', X); a.setAttribute('cy', HX.y(h.cash)); c.setAttribute('cx', X); c.setAttribute('cy', HX.y(h.rev));
   tip.hidden = false; tip.innerHTML = `<b>Month ${h.m}</b><span class="k1">${usd(h.cash)}</span><span class="k2">${usd(h.rev)}</span>`; const k = X / HX.W; tip.style.left = k * b.width + 'px'; tip.style.transform = `translateX(${k > .6 ? '-110%' : '10%'})`;
 }
+// lower case, but AI stays AI
+export const lc = s => s.toLowerCase().replace(/\bai\b/g, 'AI');

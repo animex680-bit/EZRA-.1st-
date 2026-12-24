@@ -2,6 +2,7 @@
 //  page = the author's own published page or interview   book = published summaries of the author's book   data = a survey or company filing
 import { TALKS } from './talks.js';
 import { LONG } from './long.js';
+import { GROWTH } from './growth.js';
 export const LESSONS = {
   unscalable: { stage: 1, title: 'Win your first customers by hand', who: 'Paul Graham', cred: 'Co-founded Viaweb (sold to Yahoo) and Y Combinator, which funded Stripe, Airbnb and Dropbox', basis: 'page',
     idea: 'New companies rarely take off on their own. The founders make them take off by finding users one at a time. Stripe\'s founders did not send a link when someone agreed to try it. They asked for the laptop and set it up on the spot.',
@@ -131,7 +132,7 @@ export const LESSONS = {
     idea: 'By this test, you have a platform only when the people building on it make more from it, in total, than you do. Take too large a cut and builders leave, and growth goes with them.',
     use: 'Before you set a fee for partners, estimate what a partner earns at that fee. If you would not build on it, they will not.',
     q: 'Partners say your 40% fee kills their margin. What is at risk?', o: ['The platform itself', 'A little goodwill', 'Nothing, they have no choice'], a: 0, why: 'Partners bring the connections that make you hard to replace. Squeeze them out and you are an app again.', url: 'https://stratechery.com/2018/the-bill-gates-line/', src: 'The Bill Gates Line' },
-  ...TALKS, ...LONG,
+  ...TALKS, ...LONG, ...GROWTH,
 };
 export const BASIS = { page: 'Paraphrased from the author\'s own page or interview', book: 'Paraphrased from published summaries of the book', data: 'Based on published data', talk: 'Paraphrased from published notes, a summary or a transcript of the talk or interview', long: 'Paraphrased from the full transcript of a long recorded conversation' };
 
