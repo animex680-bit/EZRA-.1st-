@@ -735,3 +735,21 @@ even with 1,000+ customers. Frame rate was NOT measured on a real phone; headles
 8. **Check deploy rights at the start.** The Vercel connector could read projects but got a 403 creating one, found
    only at the end. The fallback was a private Claude artifact built from `dist/` (needs `base: './'` and
    storage access wrapped in try/catch, because the frame may block it).
+
+### Round 2: realism, ten more business models, better lessons
+The client asked whether it covered everything and wanted it "realistic, not kinder". It did neither, and saying so first was right.
+
+1. **Calibrate outcomes to a published survival curve, then say what still differs.** v1 let skilled bots reach $100M in up to three
+   quarters of games. Real data (BLS, ChartMogul) gave targets for 1, 5 and 10 years. Add an `average` bot: tuning on "good" and "naive"
+   only hides how an ordinary person would do. State the remaining gap on the page.
+2. **Tune both ends.** Adding risk made early deaths far too common while survivors still won too often. Early game needs an escape
+   (part-time work); late game needs limits (market size, slow entry to new industries).
+3. **One scene can serve many models.** The "machine" diorama took a pseudo state and new labels, and served ten businesses at no
+   extra asset cost. Design scenes around a small generic feed (flow, blockage, cash) from the start.
+4. **Search for degenerate strategies.** A seeded random search over levers per model found "always max this slider" answers and
+   unwinnable models that reading the formulas did not. Keep the search seeded, or the test passes and fails at random.
+5. **Moving one canvas between layouts:** call the renderer's size function before choosing a camera. The aspect ratio was still the
+   old one, so the wrong framing was picked and the ends of the machine were cropped.
+6. **Publish a coverage map** (played / one lesson only / not covered). It answers "does it include everything" better than a claim.
+7. **Test that the winning strategy agrees with the lesson.** Four of ten models were winnable and balanced, yet rewarded the opposite of
+   what they taught (sign up any franchisee, take a 26% cut, never build first). Sweep the lever each lesson is about and look at the shape.

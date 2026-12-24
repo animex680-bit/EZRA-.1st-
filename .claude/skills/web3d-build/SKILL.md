@@ -397,3 +397,10 @@ const el = [...document.querySelectorAll('#' + id)].find(live)
 Assert **transitions, not snapshots**. "Words appear on scroll" is two measurements —
 opacity 0 at load, opacity 1 once in view. A single sample cannot tell a correct reveal
 from copy that was simply always there, which is usually the exact complaint.
+
+## Simulations and games (learned on the Webber simulator)
+- Keep the engine free of browser code and test it with scripted players: naive, average, good. Tune the average one to published data.
+- Run a seeded random search over the player's levers. Fail the test if a model cannot be won, or is won by one slider at its end.
+- Feed scenes a small generic state (flow, blockage, cash) so that one diorama can serve several modes.
+- When one canvas moves between layouts, resize the renderer before picking the camera framing.
+
