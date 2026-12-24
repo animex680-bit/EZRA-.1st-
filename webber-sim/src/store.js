@@ -6,6 +6,8 @@ export const profile = Object.assign({ lessons: {}, runs: [], done: {}, forecast
 export const saveProfile = () => set(P, profile);
 export const loadGame = () => get(K);
 export const saveGame = (S, snaps) => { if (!set(K, { S, snaps })) set(K, { S, snaps: snaps.slice(-2) }); };
+export const loadVenture = () => get('webber.venture.v1');
+export const saveVenture = V => set('webber.venture.v1', V);
 export const clearGame = () => { try { localStorage.removeItem(K); } catch {} };
 // Spaced practice: strong answers push a lesson further away, weak ones bring it straight back.
 const GAP = [0, 1, 3, 7, 21, 60];

@@ -13,7 +13,7 @@ export function chart(hist) {
   const sm = innerWidth < 640, W = sm ? 360 : 720, H = sm ? 210 : 240, L = 58, B = 26, R = 10, all = hist.flatMap(h => [h.cash, h.rev]), lo = Math.min(0, ...all), top = Math.max(...all, 1000), pw = 10 ** Math.floor(Math.log10(top)), hi = [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map(k => k * pw).find(v => v >= top);
   const x = i => L + i / (hist.length - 1) * (W - L - R), y = v => H - B - (v - lo) / (hi - lo) * (H - B - 14);
   const path = k => hist.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(h[k]).toFixed(1)}`).join('');
-  const st = hist.map((h, i) => i && h.stage !== hist[i - 1].stage ? `<line x1="${x(i)}" x2="${x(i)}" y1="6" y2="${H - B}" class="gl"/><text x="${x(i) + 4}" y="14">Stage ${h.stage}</text>` : '').join('');
+  const st = hist.map((h, i) => i && h.stage !== hist[i - 1].stage ? `<line x1="${x(i)}" x2="${x(i)}" y1="6" y2="${H - B}" class="gl"/><text x="${x(i) + (x(i) > W - 60 ? -4 : 4)}" y="14"${x(i) > W - 60 ? ' text-anchor="end"' : ''}>Stage ${h.stage}</text>` : '').join('');
   const step = Math.max(1, Math.ceil(hist.length / (sm ? 5 : 8))), xt = hist.map((h, i) => i % step === 0 ? `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${h.m}</text>` : '').join('');
   const mid = hi / 2; HX = { hist, x, y, W };
   return `<figure class="chart" data-chart><figcaption><span class="k1">Cash in the bank</span><span class="k2">Sales billed each month</span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cash in the bank and sales billed, month by month">

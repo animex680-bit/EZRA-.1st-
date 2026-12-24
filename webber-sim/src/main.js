@@ -1,11 +1,14 @@
 import './style.css';
+import { COVER } from './engine/risk.js';
 import { STARTS, COST_LEVELS, STAGES, SYSTEMS, NICHES, ROLES } from './engine/data.js';
-import { newGame, step, act, applyFx, derive, canAdvance, headcount, loanRoom, rnd } from './engine/engine.js';
+import { newGame, step, act, takeOption, migrate, derive, canAdvance, headcount, loanRoom } from './engine/engine.js';
 import { LESSONS } from './content/lessons.js';
 import { CARDS } from './content/cards.js';
 import { drawCard } from './content/deck.js';
 import { views, climbs, facts, lessonBody, mood } from './ui/views.js';
 import { esc, usd, pct, num, when, chartHover, bar } from './ui/bits.js';
+import { acceptSale } from './engine/risk.js';
+import { createLab, ventureCards } from './ui/lab.js';
 import { profile, saveProfile, loadGame, saveGame, clearGame, mark, due, today } from './store.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), intro = $('#intro'), stageEl = $('#stage'), dlg = $('#dlg');
@@ -20,16 +23,18 @@ async function world() {
   try { const { createWorld } = await import('./three/world.js'); W = createWorld(stageEl, { reduced, onPick: pick, labels }); W.el.addEventListener('webglcontextlost', () => fail()); } catch (e) { fail(); }
   return W;
 }
-function fail() { wfail = true; W = null; stageEl.innerHTML = ''; document.body.classList.add('no3d'); if (S) draw(); }
+function fail() { wfail = true; W = null; stageEl.innerHTML = ''; document.body.classList.add('no3d'); if (lab.on) lab.draw(); else if (S) draw(); }
 function labels(name) {
+  if (lab.on) return lab.labels();
   if (!S) return [];
   if (name === 'machine') { const f = S.report?.flow, n = { find: ['Find', f && num(f.contacts)], meet: ['Talk', f && num(f.meetings)], close: ['Close', f && num(f.wins)], build: ['Deliver', S.report ? pct(Math.min(9.99, S.report.util)) + ' full' : 0], cash: ['Cash', usd(S.cash)] }; return Object.entries(n).map(([k, [t, v]]) => ({ at: k, html: `<b>${t}</b>${v ? `<span>${v}</span>` : ''}`, cls: 'st' })); }
   if (name === 'office') { const r = [['founder', 'You'], ...Object.entries(S.team).filter(([, n]) => n).map(([k, n]) => [k, `${ROLES[k].name}${n > 1 ? ` × ${n}` : ''}`])]; return (big ? r : r.slice(0, 4)).map(([k, t]) => ({ at: k, html: t })); }
   const L = [{ at: 'hq', html: 'Webber', cls: 'hq' }]; if (sel) { const c = S.clients.find(c => c.id === sel); if (c) L.push({ at: sel, html: esc(c.name) }); } return L;
 }
 const wmeta = () => ({ util: derive(S).util, report: S.report });
-function feed() { if (W && S) W.update(S, wmeta()); }
+function feed() { if (lab.on) { const w = lab.world(); return W?.update(w.state, w.meta); } if (W && S) W.update(S, wmeta()); }
 function pick(h) {
+  if (lab.on) { if (h?.station) say(lab.station(h.station)); return; }
   if (!S || app.hidden) return; if (!h) { sel = null; W.select(null); W.relabel(); return caption(); }
   if (h.client) { if (linking && linking !== h.client) return tie(linking, h.client); choose(h.client); }
   else if (h.hq) say('This is Webber. The building gains a floor each time you reach a new stage.');
@@ -40,7 +45,7 @@ const STN = { find: 'Finding people who have the problem. Selling time, outreach
 function choose(id) { sel = id; if (W) { W.select(id); W.relabel(); } caption(); }
 function say(t) { const c = $('#cap'); if (c) c.innerHTML = `<p>${t}</p>`; }
 function caption() {
-  const el = $('#cap'); if (!el) return; const c = S.clients.find(c => c.id === sel);
+  const el = $('#cap'); if (!el || !S) return; const c = S.clients.find(c => c.id === sel);
   if (scene === 'businesses' && linking) return el.innerHTML = `<p>Now tap the business you want to connect to <b>${esc(S.clients.find(c => c.id === linking)?.name || '')}</b>.</p><button class="btn sm ghost" data-act="unlink">Cancel</button>`;
   if (scene === 'businesses' && c) return el.innerHTML = `<p><b>${esc(c.name)}</b>, ${NICHES[c.niche].name.toLowerCase()}. ${c.monthly ? `Pays ${usd(c.monthly)} a month. ` : ''}${c.live ? `Mood: ${mood(c).toLowerCase()}.` : 'Still being built.'}</p>${c.live && S.clients.filter(x => x.live).length > 1 ? `<button class="btn sm" data-act="linkfrom:${c.id}">Connect to another business</button>` : ''}`;
   const n = S.links.length + Math.floor(S.sw.links);
@@ -60,12 +65,12 @@ function shell() {
   <div class="split"><aside class="world" id="world"><div class="slot" id="slot"></div><div class="wctl"><div class="seg" role="group" aria-label="3D view">${Object.entries(SCENES).map(([k, t]) => `<button data-act="scene:${k}">${t}</button>`).join('')}</div><div class="zm"><button data-act="zoom:.8" aria-label="Zoom in">+</button><button data-act="zoom:1.25" aria-label="Zoom out">−</button><button data-act="big" class="bigb">Expand</button></div></div><div class="cap" id="cap" aria-live="polite"></div></aside>
   <main class="page" id="page" tabindex="-1"></main></div><footer class="run" id="run"></footer>`;
   $('#slot').append(stageEl); stageEl.className = 'in';
-  world().then(w => { if (!w) return; w.over(null); w.reset(); w.show(scene); feed(); caption(); });
+  world().then(w => { if (!w) return; w.over(null); w.reset(); w.resize(); w.show(scene); feed(); caption(); });
   scrollTo(0, 0); draw();
 }
 function stats() {
   const d = derive(S), low = S.cash < 0 || d.runway < 3;
-  return `<div class="now"><b>${STAGES[S.stage - 1].name}</b><span>${S.month ? when(S.month) : 'Not started'}</span></div><dl><div class="${low ? 'warn' : ''}"><dt>Cash</dt><dd>${usd(S.cash)}</dd></div><div><dt>Monthly income</dt><dd>${usd(d.mrr)}</dd></div><div><dt>Clients</dt><dd>${num(S.clients.length + S.sw.count)}</dd></div><div class="${S.energy < 40 ? 'warn' : ''}"><dt>Energy</dt><dd>${Math.round(S.energy)}</dd></div></dl>`;
+  return `<div class="now"><b>${STAGES[S.stage - 1].name}</b><span>${S.month ? when(S.month) : 'Not started'}${S.econ?.told && !S.econ.up ? ', recession' : ''}</span></div><dl><div class="${low ? 'warn' : ''}"><dt>Cash</dt><dd>${usd(S.cash)}</dd></div><div><dt>Monthly income</dt><dd>${usd(d.mrr)}</dd></div><div><dt>Clients</dt><dd>${num(S.clients.length + S.sw.count)}</dd></div><div class="${S.energy < 40 ? 'warn' : ''}"><dt>Energy</dt><dd>${Math.round(S.energy)}</dd></div></dl>`;
 }
 function runbar() {
   if (S.over) return `<p>This company is finished.</p><button class="btn" data-act="over">See what happened</button>`;
@@ -103,6 +108,10 @@ function run(guess, n = 1) {
 }
 const draw1 = () => drawCard(S, profile.lessons);
 
+// ---------- the other businesses ----------
+const lab = createLab({ $, app, show: (...a) => show(...a), close: () => { after = null; if (dlg.open) close(); }, toast, front: () => front(), feed,
+  mount: () => { S = null; intro.hidden = true; app.hidden = false; big = false; document.body.className = 'play lab-on' + (wfail ? ' no3d' : ''); $('#slot').append(stageEl); stageEl.className = 'in'; world().then(w => { if (!w || !lab.on) return; w.over(null); w.reset(); w.active = true; w.resize(); w.show('machine'); w.zoom(innerWidth < 900 ? 1.08 : 1.22); feed(); }); scrollTo(0, 0); } });
+
 // ---------- dialogs ----------
 let lock = false, after = null;
 function show(html, { must = false, cls = '', then = null } = {}) { lock = must; after = then; dlg.className = cls; dlg.innerHTML = (must ? '' : '<button class="x" data-act="close" aria-label="Close">×</button>') + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; if (W && big) W.active = true; }
@@ -115,8 +124,7 @@ function card() {
   show(`<h2 id="dt">${c.t}</h2><p class="read">${esc(c.d(S, d))}</p><div class="opts">${mix(3, S.month).map(i => `<button data-act="pick:${i}">${esc(c.o[i].t)}</button>`).join('')}</div>`, { must: true, cls: 'card' });
 }
 function pickCard(i) {
-  const c = CARDS.find(c => c.id === S.pending); if (!c) return close(); const o = c.o[i], win = !o.chance || rnd(S) < o.chance, before = { cash: S.cash, energy: S.energy, morale: S.morale };
-  applyFx(S, win ? o.fx : o.bad); S.seen[c.id] = S.month; S.pending = null; S.choices.push({ m: S.month, id: c.id, o: i, g: o.g }); mark(c.lesson, o.g); save();
+  const c = CARDS.find(c => c.id === S.pending); if (!c) return close(); const o = c.o[i], before = { cash: S.cash, energy: S.energy, morale: S.morale }, win = takeOption(S, o); S.seen[c.id] = S.month; S.pending = null; S.choices.push({ m: S.month, id: c.id, o: i, g: o.g }); mark(c.lesson, o.g); save();
   const ch = [['cash', 'Cash', usd], ['energy', 'Energy', Math.round], ['morale', 'Morale', Math.round]].map(([k, t, f]) => [t, S[k] - before[k], f]).filter(x => Math.abs(x[1]) >= 1).map(([t, v, f]) => `${t} ${v > 0 ? '+' : '−'}${f(Math.abs(v))}`).join(', ');
   const luck = o.chance ? `<p class="mute">Luck played a part: this went well ${pct(o.chance)} of the time. Judge the decision, not only the result.</p>` : '';
   show(`<p class="verdict g${o.g}">${VERDICT[o.g]}</p><h2 id="dt">${esc(o.t)}</h2><p class="read">${esc(win ? o.r : o.rb)}</p>${ch ? `<p><b>${ch}</b></p>` : ''}${luck}<details><summary>What the other choices lead to</summary>${c.o.map((x, k) => k === i ? '' : `<p><b>${esc(x.t)}</b> (${VERDICT[x.g].toLowerCase()})<br>${esc(x.r)}</p>`).join('')}</details><section class="les"><h3>${esc(LESSONS[c.lesson].title)}</h3>${lessonBody(c.lesson)}</section><button class="btn" data-act="close">Back to work</button>`, { cls: 'card', then: () => { draw(); feed(); caption(); } });
@@ -125,17 +133,20 @@ function stageUp(n) {
   const s = STAGES[n - 1], y = S.month / 12, C = { 2: 'UiPath spent about ten years as a small outsourcing firm before it reached $1 million a year.', 3: 'SPS Commerce changed its whole model before it began to grow. Reaching this point is a start, not the finish.', 4: 'You now have what UiPath had when it turned its internal tools into a product.', 5: 'SPS Commerce now earns over $750 million a year from connecting suppliers and retailers.', 6: 'Very few companies ever get here. What remains is scale, focus and patience.' }[n];
   show(`<h2 id="dt">Stage ${n}: ${s.name.toLowerCase()}</h2><p class="read">${s.job}</p><p>You got here in ${y < 1 ? `${S.month} months` : `${y.toFixed(1)} years`}. ${C}</p><h3>New at this stage</h3><ul>${[...Object.values(ROLES).filter(r => r.from === n).map(r => `You can hire: ${r.name.toLowerCase()}`), ...Object.values(SYSTEMS).filter(x => x.stage === n).map(x => `You can build: ${x.name.toLowerCase()}`), ...({ 2: ['Paid marketing', 'Raising money, once you pass $120,000 a year'], 3: ['Your own software product', 'Running three months at a time'], 4: ['Opening new industries'] }[n] || [])].map(t => `<li>${t}</li>`).join('') || '<li>No new tools. The same ones, at a larger scale.</li>'}</ul><button class="btn" data-act="close">Carry on</button>`, { then: () => { if (S.pending) card(); } });
 }
+// A salaried job is the honest comparison. $6,000 a month is an assumption, shown on screen.
+function takehome(o) { const got = S.drawn + (o.type === 'sold' ? o.you : 0), job = 6000 * S.month; return `You paid yourself ${usd(S.drawn)} over ${S.month} months${o.type === 'sold' ? `, plus ${usd(o.you)} from the sale` : ''}. A job at $6,000 a month would have paid ${usd(job)} in that time. ${o.type === 'win' ? 'Your shares are worth far more, on paper, until someone buys them.' : got > job ? 'You came out ahead of the job.' : 'The job would have paid more. That is the usual result, and it is worth knowing before you start.'}`; }
 function finish() {
-  const o = S.over, win = o.type === 'win'; if (!S.logged) { S.logged = 1; profile.runs.push({ end: o.type, months: S.month, stage: S.stage, peak: Math.round(S.peak), d: today() }); saveProfile(); save(); }
-  const weak = S.choices.filter(c => c.g === 0), good = S.choices.filter(c => c.g === 2), NM = { leads: 'not enough people to talk to', proof: 'too little proof', offer: 'an offer that was hard to say yes to', trust: 'missing security and trust', close: 'too little time to close deals', deliver: 'more work than you could deliver', energy: 'your own energy', lead: 'too few leaders', product: 'a product that was not ready', keep: 'losing customers', cash: 'cash', market: 'the size of your market', meet: 'too few conversations' };
+  const o = S.over, win = o.type === 'win', sold = o.type === 'sold'; if (!S.logged) { S.logged = 1; profile.runs.push({ end: o.type, months: S.month, stage: S.stage, peak: Math.round(S.peak), d: today() }); saveProfile(); save(); }
+  const weak = S.choices.filter(c => c.g === 0), good = S.choices.filter(c => c.g === 2), NM = { leads: 'not enough people to talk to', proof: 'too little proof', offer: 'an offer that was hard to say yes to', trust: 'missing security and trust', close: 'too little time to close deals', deliver: 'more work than you could deliver', energy: 'your own energy', lead: 'too few leaders', product: 'a product that was not ready', keep: 'losing customers', cash: 'cash', market: 'the size or timing of your market', meet: 'too few conversations' };
   const top = Object.entries(S.log || {}).filter(([k]) => NM[k]).sort((a, b) => b[1] - a[1]).slice(0, 3), d = derive(S);
-  show(`<h2 id="dt">${win ? 'Webber passed $100 million a year' : o.type === 'cash' ? 'Webber ran out of cash' : 'You closed Webber'}</h2><p class="read">${win ? `It took ${(S.month / 12).toFixed(1)} years. You own ${S.equity.toFixed(0)}% of a company worth roughly ${usd(d.value)}.` : `You lasted ${S.month} months and reached stage ${S.stage}. ${o.type === 'cash' ? 'You were below zero for three months in a row. In a study of 431 failed startups, 70% had run out of capital, and the reasons behind it came earlier.' : ''}`}</p>
+  show(`<h2 id="dt">${win ? 'Webber passed $100 million a year' : sold ? `You sold Webber for ${usd(o.price)}` : o.type === 'cash' ? 'Webber ran out of cash' : 'You closed Webber'}</h2><p class="read">${win ? `It took ${(S.month / 12).toFixed(1)} years. You own ${S.equity.toFixed(0)}% of a company worth roughly ${usd(d.value)}.` : sold ? `The buyer paid ${usd(o.price * (1 - o.earn))} on the day and promised ${usd(o.price * o.earn)} more if targets were met. ${o.paid ? `You collected ${pct(o.paid)} of that promise.` : 'None of that promise was ever paid.'}${o.inv > 0 ? ` Investors took ${usd(o.inv)} first.` : ''} After debts and shares, <b>${usd(o.you)}</b> reached you, before tax.` : `You lasted ${S.month} months and reached stage ${S.stage}. ${o.type === 'cash' ? 'You were below zero for three months in a row. In a study of 431 failed startups, 70% had run out of capital, and the reasons behind it came earlier.' : ''}`}</p>
+  <h3>What you got out of it</h3><p>${takehome(o)}</p>
   ${top.length ? `<h3>What held you back most</h3><ul>${top.map(([k, n]) => `<li>${NM[k].charAt(0).toUpperCase() + NM[k].slice(1)}: ${n} ${n === 1 ? 'month' : 'months'}</li>`).join('')}</ul>` : ''}
   <h3>Your decisions</h3><p>${good.length} strong, ${S.choices.length - good.length - weak.length} workable, ${weak.length} weak.</p>${weak.length ? `<ul>${weak.slice(-5).map(w => { const c = CARDS.find(c => c.id === w.id); return `<li>Month ${w.m}: ${esc(c.t)}. You chose "${esc(c.o[w.o].t)}". <button class="lk" data-act="lesson:${c.lesson}">${esc(LESSONS[c.lesson].title)}</button></li>`; }).join('')}</ul>` : ''}
   <div class="row"><button class="btn" data-act="new">Start a new company</button>${snaps.length ? '<button class="btn ghost" data-act="rewind">Go back and try again</button>' : ''}</div>`);
 }
 function rewind() { show(`<h2 id="dt">Go back in time</h2><p>Return to an earlier month and make a different decision. Everything after it is erased.</p><div class="opts">${[...snaps].reverse().map(s => `<button data-act="back:${s.month}"><b>${s.month ? when(s.month) : 'The very start'}</b> with ${usd(s.cash)} in the bank</button>`).join('') || '<p>Nothing to go back to yet.</p>'}</div>`); }
-function back(m) { const i = snaps.findIndex(s => s.month === +m); if (i < 0) return; const h = S.hist, s = structuredClone(snaps[i]); s.hist = h.slice(0, s.hl); s.report = null; s.pending = null; S = s; snaps = snaps.slice(0, i); call = null; sel = linking = null; tab = 'desk'; save(); close(); W?.reset(); draw(false); feed(); caption(); toast(`Back at ${m > 0 ? when(+m).toLowerCase() : 'the very start'}.`); }
+function back(m) { const i = snaps.findIndex(s => s.month === +m); if (i < 0) return; const h = S.hist, s = migrate(structuredClone(snaps[i])); s.hist = h.slice(0, s.hl); s.report = null; s.pending = null; S = s; snaps = snaps.slice(0, i); call = null; sel = linking = null; tab = 'desk'; save(); close(); W?.reset(); draw(false); feed(); caption(); toast(`Back at ${m > 0 ? when(+m).toLowerCase() : 'the very start'}.`); }
 function lesson(id) { if (!LESSONS[id]) return; mark(id, 1); const was = dlg.open && dlg.className !== 'les1' ? S?.over : null; show(`<h2 id="dt">${esc(LESSONS[id].title)}</h2>${lessonBody(id)}<button class="btn" data-act="close">Got it</button>`, { cls: 'les1', then: was ? finish : () => draw() }); }
 
 // ---------- recall practice ----------
@@ -147,9 +158,9 @@ function answer(i) { const id = quiz.ids[quiz.i], l = LESSONS[id], ok = +i === l
 // ---------- start ----------
 let pickS = { start: 'full', cost: 'mid' };
 function setup() { const r = (g, o, extra) => `<div class="radios" role="radiogroup">${Object.entries(o).map(([k, x]) => `<label><input type="radio" name="${g}" value="${k}"${pickS[g] === k ? ' checked' : ''}><span><b>${x.name}</b>${extra(x)}</span></label>`).join('')}</div>`; show(`<h2 id="dt">Start Webber</h2><h3>How are you starting?</h3>${r('start', STARTS, x => `<small>${x.blurb}</small>`)}<h3>What do people cost where you hire?</h3>${r('cost', COST_LEVELS, x => `<small>About ${usd(ROLES.builder.pay * x.mult)} a month for a builder</small>`)}<p class="mute">Prices are in US dollars. ${S && !S.over ? 'Starting again replaces your current company. Your lessons are kept.' : 'Every new game hides a different market, so talk to buyers each time.'}</p><button class="btn" data-act="go">Open for business</button>`); }
-function go() { S = newGame(pickS); snaps = []; call = null; sel = linking = null; tab = 'desk'; scene = 'businesses'; const again = !app.hidden; save(); after = null; close(); W?.reset(); shell(); if (!again && due().length > 2 && profile.lastWarm !== today()) practice(3, 'Quick warm-up'); }
-function resume() { const g = loadGame(); if (!g) return; S = g.S; snaps = g.snaps || []; shell(); const next = () => { draw(); if (S.over) finish(); else if (S.pending) card(); }; if (due().length > 2 && profile.lastWarm !== today()) practice(3, 'Quick warm-up', next); else next(); }
-function menu() { show(`<h2 id="dt">Menu</h2><div class="opts"><button data-act="rewind">Go back to an earlier month</button><button data-act="new">Start a new company</button>${S.over ? '' : '<button data-act="shut">Close this company and review it</button>'}<button data-act="front">Back to the front page</button></div><p class="mute">Your game saves by itself, in this browser only.</p>`); }
+function go() { lab.leave(); S = newGame(pickS); const V = profile.ventures || {}, knew = []; if (V.wholesale) { S.known.distribution += 1.5; knew.push('distribution'); } if (V.factory) { S.known.manufacturing += 1.5; knew.push('manufacturing'); } snaps = []; call = null; sel = linking = null; tab = 'desk'; scene = 'businesses'; const again = !app.hidden; save(); after = null; close(); W?.reset(); shell(); if (knew.length) toast(`You have run a business in ${knew.join(' and ')}, so you already know what hurts there.`); if (!again && due().length > 2 && profile.lastWarm !== today()) practice(3, 'Quick warm-up'); }
+function resume() { const g = loadGame(); if (!g) return; lab.leave(); S = migrate(g.S); snaps = g.snaps || []; shell(); const next = () => { draw(); if (S.over) finish(); else if (S.pending) card(); }; if (due().length > 2 && profile.lastWarm !== today()) practice(3, 'Quick warm-up', next); else next(); }
+function menu() { show(`<h2 id="dt">Menu</h2><div class="opts"><button data-act="rewind">Go back to an earlier month</button><button data-act="new">Start a new company</button>${S.over ? '' : '<button data-act="shut">Close this company and review it</button>'}<button data-act="vlist">Run a different kind of business</button><button data-act="front">Back to the front page</button></div><p class="mute">Your game saves by itself, in this browser only.</p>`); }
 
 function setOffer(k, v) { const o = S.offer; if (k === 'size') { const m = { small: 1, mid: 4, ent: 16 }; const f = m[v] / m[o.size]; o.setup = Math.round(o.setup * f / 50) * 50; o.monthly = Math.round(o.monthly * f / 25) * 25; } if (k === 'model' && o.model !== v) { if ((v === 'retainer' || v === 'outcome') && !o.monthly) o.monthly = Math.round(o.setup / 8 / 25) * 25; } o[k] = v; }
 const CONFIRM = {};
@@ -163,6 +174,11 @@ document.addEventListener('click', e => {
     hire: () => { const r = act.hire(S, x, +y); if (r === 'full') toast('That is as many as you can take on this month. Hiring faster breaks the team.'); upd(); feed(); caption(); }, fire: () => sure('f' + x, `Press again to let one ${ROLES[x].name.toLowerCase()} go. It costs a month's pay and hurts morale.`, () => { act.fire(S, x); upd(); feed(); }),
     seg: () => { S.product.seg = x; upd(); }, pace: () => { S.product.pace = x; upd(); }, product: () => { act.startProduct(S); S.sysQueue ||= 'product'; upd(); toast('Product started. Hire engineers, and put your own building time into it.'); }, vertical: () => { act.vertical(S, x); upd(); },
     loan: () => { const n = Math.round(loanRoom(S) / 2 / 1000) * 1000 || 1000; act.loan(S, n); upd(); toast(`${usd(n)} borrowed. Interest is 1.5% a month.`); }, raise: () => { act.raise(S, +x); upd(); toast('You are raising. It takes four months and 3 blocks of your time each month.'); }, quit: () => sure('quit', 'Press again to quit your job. You cannot undo this.', () => { act.goFull(S); upd(); }),
+    cover: () => { const r = act.cover(S, x); toast({ ok: `Done: ${COVER[x].name.toLowerCase()}.`, off: COVER[x].month ? `Cancelled: ${COVER[x].name.toLowerCase()}.` : 'You already have this. It does not need renewing.', cash: 'You cannot afford that this month.', locked: 'This opens at stage 2.' }[r]); upd(); },
+    gig: () => { toast(act.gig(S) ? 'You took part-time work: $2,100 a month for 4 blocks of your time.' : 'You stopped the part-time work.'); upd(); },
+    sell: () => sure('sell', 'Press again to look for a buyer. It takes six months and 2 blocks of your time each month, and it often fails.', () => { act.sell(S); upd(); }), nosell: () => { S.sale = null; upd(); toast('You kept Webber.'); },
+    accept: () => sure('accept', `Press again to sell Webber for ${usd(S.sale?.offer || 0)}. This ends the company for you.`, () => { acceptSale(S); save(); draw(); finish(); }),
+    ...lab.acts(x, y),
     run: () => run(x), quarter: () => run(null, 3), pick: () => pickCard(+x), lesson: () => lesson(x), practice: () => practice(5, 'Practice', draw), ans: () => answer(x), nextq: () => { quiz.i++; ask(); }, back: () => back(x),
     client: () => { scene = 'businesses'; W?.show('businesses'); feed(); choose(+x); draw(); if (innerWidth < 900) { tab = 'desk'; draw(false); scrollTo(0, 0); } }, linkfrom: () => { linking = +x; caption(); }, unlink: () => { linking = null; caption(); }, link: () => tie(+$('#la').value, +$('#lb').value),
     shut: () => sure('shut', 'Press again to close this company for good.', () => { S.over = { type: 'closed', month: S.month }; save(); after = null; draw(); finish(); }), front: () => { after = null; close(); location.hash = ''; front(); },
@@ -171,7 +187,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target; if (t.name === 'start' || t.name === 'cost') { pickS[t.name] = t.value; return; }
   if (t.dataset.done) { if (t.checked) profile.done[t.dataset.done] = today(); else delete profile.done[t.dataset.done]; saveProfile(); return; }
-  const k = t.dataset.set; if (!k) return; const v = +t.value; if (k === 'setup' || k === 'monthly') S.offer[k] = v; else if (k === 'ads') S.ads = v; else if (k === 'focus') S.product.focus = v; else if (k === 'conn') S.product.connShare = v;
+  const k = t.dataset.set; if (!k) return; const v = +t.value; if (k === 'setup' || k === 'monthly') S.offer[k] = v; else if (k === 'ads') S.ads = v; else if (k === 'draw') S.draw = v; else if (k === 'focus') S.product.focus = v; else if (k === 'conn') S.product.connShare = v;
   const o = $('#o-' + k); if (o) o.textContent = k === 'focus' ? pct(v) + ' software' : k === 'conn' ? pct(v) : usd(v);
   if (k === 'setup' || k === 'monthly') { const n = document.createElement('div'); n.innerHTML = views.offer(S); const a = $('#page aside'); if (a) a.innerHTML = $('aside', n).innerHTML; }
 });
@@ -191,10 +207,11 @@ function scrub() {
 function front() {
   app.hidden = true; intro.hidden = false; document.body.className = 'home' + (wfail ? ' no3d' : ''); big = false; intro.prepend(stageEl); stageEl.className = ''; const g = loadGame();
   $('#cta').innerHTML = g && !g.S.over ? `<button class="btn big" data-act="resume">Continue in ${when(Math.max(1, g.S.month)).toLowerCase()}</button><button class="btn big ghost" data-act="new">Start again</button>` : '<button class="btn big" data-act="new">Start with one desk</button>';
-  S = null; scrollTo(0, 0); lastKey = ''; world().then(w => { if (w) { w.reset(); w.show('businesses'); scrub(); } });
+  S = null; lab.leave(); $('#models').innerHTML = ventureCards(); scrollTo(0, 0); lastKey = ''; world().then(w => { if (w) { w.reset(); w.show('businesses'); scrub(); } });
 }
-$('#below').innerHTML = `<section id="how"><h2>How it teaches</h2><div class="how"><div><h3>You decide first, then read</h3><p>The game gives you a situation with no hint. After you choose, you see what happened, what the other choices lead to, and how someone who has built a company handles it.</p></div><div><h3>You always get a reason</h3><p>Every lost deal and every client who leaves tells you why. Each month names the one thing holding you back most.</p></div><div><h3>It remembers what you forget</h3><p>Lessons you get wrong return sooner, in short warm-ups and in your next company. The hidden market changes every time, so you cannot memorise a winning route.</p></div><div><h3>It points at the real Webber</h3><p>Every lesson ends with one thing to do in your real business this week.</p></div></div></section>
+$('#below').innerHTML = `<section id="other"><h2>Or run a completely different business</h2><p class="intro">Ten kinds of company, three years each. They make money in different ways and fail for different reasons. Some of them are the companies Webber sells to.</p><div id="models"></div></section>
+<section id="how"><h2>How it teaches</h2><div class="how"><div><h3>You decide first, then read</h3><p>The game gives you a situation with no hint. After you choose, you see what happened, what the other choices lead to, and how someone who has built a company handles it.</p></div><div><h3>You always get a reason</h3><p>Every lost deal and every client who leaves tells you why. Each month names the one thing holding you back most.</p></div><div><h3>It remembers what you forget</h3><p>Lessons you get wrong return sooner, in short warm-ups and in your next company. The hidden market changes every time, so you cannot memorise a winning route.</p></div><div><h3>It points at the real Webber</h3><p>Every lesson ends with one thing to do in your real business this week.</p></div></div></section>
 <section id="climbs"><h2>Three companies that made a similar climb</h2><p class="intro">None of them was quick. Bars run from founding to the latest milestone listed.</p>${climbs()}</section>${facts()}<section class="last"><h2>Your first job: get three people to pay you.</h2><button class="btn big" data-act="new">Start with one desk</button></section>`;
 addEventListener('scroll', scrub, { passive: true }); addEventListener('resize', scrub);
 front();
-if (import.meta.env.DEV || location.hash === '#test') window.__w = { get S() { return S; }, set S(v) { S = v; draw(); feed(); }, get W() { return W; }, run, draw, feed };
+if (import.meta.env.DEV || location.hash === '#test') window.__w = { get V() { return lab.V; }, get S() { return S; }, set S(v) { S = v; draw(); feed(); }, get W() { return W; }, run, draw, feed };

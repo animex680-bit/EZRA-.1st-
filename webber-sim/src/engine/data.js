@@ -76,6 +76,7 @@ export const COST_LEVELS = {
 export const STARTS = {
   side:   { name: 'Side hustle', cash: 4000, draw: 0, blocks: 6, equity: 100, blurb: '$4,000 saved. Your job pays the rent, so you only have evenings and weekends.' },
   full:   { name: 'All in', cash: 18000, draw: 2500, blocks: 10, equity: 100, blurb: '$18,000 saved and every hour you have. You need $2,500 a month to live.' },
+  duo:    { name: 'Two founders', cash: 24000, draw: 4500, blocks: 17, equity: 50, duo: 1, blurb: '$24,000 between you and nearly twice the hours. You own half each, and two people have to live from it. Many partnerships end early.' },
   backed: { name: 'Backed by people you know', cash: 60000, draw: 3000, blocks: 10, equity: 90, blurb: '$60,000 from friends and family for 10% of the company.' },
 };
 

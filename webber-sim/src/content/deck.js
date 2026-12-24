@@ -1,10 +1,10 @@
 import { CARDS } from './cards.js';
 import { derive, rnd } from '../engine/engine.js';
-const EASY = ['cousin', 'demo', 'aihype', 'niche', 'manualfirst'];
+const EASY = ['cousin', 'demo', 'aihype', 'niche', 'manualfirst', 'vesting', 'firstcall'];
 // Picks this month's decision, or none. Lessons the player is weak on come up more often.
 export function drawCard(S, known = {}) {
   const d = derive(S);
-  let ok = CARDS.filter(c => S.stage >= c.s[0] && S.stage <= c.s[1] && (!S.seen[c.id] || S.month - S.seen[c.id] > (c.id === 'crunch' ? 5 : 26)) && (!c.c || c.c(S, d)));
+  let ok = CARDS.filter(c => S.stage >= c.s[0] && S.stage <= c.s[1] && (!S.seen[c.id] || S.month - S.seen[c.id] > (c.id === 'crunch' ? 5 : 30)) && (!c.c || c.c(S, d)));
   if (ok.some(c => c.id === 'crunch')) return 'crunch';
   if (S.month <= 2) { const e = ok.filter(c => EASY.includes(c.id)); if (e.length) ok = e; }
   if (!ok.length || rnd(S) >= (S.month <= 1 ? 1 : .55)) return null;
