@@ -772,7 +772,7 @@ three.js 130 kB gzip lazy, scenes 15 kB, app 178 kB (mostly lesson text). Frame 
 4. **An honest "I have no rule for this" beats an invented result.** Log the idea and hand over a ready message. An AI referee can be
    offered too, with hard limits applied in code and a label saying the odds are an estimate.
 5. **Unknown is not zero.** When importing someone's notes, "TBD" stays blank, every value shows its source line, and conflicting values are
-   shown side by side. Zero revenue implies zero clients; an unknown cost implies nothing.
+   shown side by side. An untouched lead list next to booked calls means "not written down", not "contacted nobody". Zero revenue implies zero clients; an unknown cost implies nothing.
 6. **Test import with the real private files outside the repo**, assert that the page makes no outside request, and grep the diff for private
    terms before committing to a public repo.
 7. **Test migration with real saves from every released version.** Version 2 opened, version 1 crashed. Generated a regression test from it.
