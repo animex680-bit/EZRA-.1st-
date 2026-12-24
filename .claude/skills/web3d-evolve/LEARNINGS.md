@@ -754,7 +754,7 @@ The client asked whether it covered everything and wanted it "realistic, not kin
 7. **Test that the winning strategy agrees with the lesson.** Four of ten models were winnable and balanced, yet rewarded the opposite of
    what they taught (sign up any franchisee, take a 26% cut, never build first). Sweep the lever each lesson is about and look at the shape.
 8. **Ask for source sites at the start, not the end.** One approval opened acquired.fm, whose full episode transcripts (16 episodes,
-   467,000 words) gave better lessons than weeks of summaries would. youtubetranscript.com returned only an app shell, sec.gov refused
+   467,000 words) gave better lessons than published summaries did. youtubetranscript.com returned only an app shell, sec.gov refused
    automated requests, and archive.org's talks had no caption files. Find shows that publish their own transcripts before trying YouTube.
 9. **Re-run the calibration after adding content.** Sixteen new decisions cut ten-year survival from about 36% to 26% on their own.
    60 runs per case was too noisy to see small changes. Use 160 or more for any number printed on screen.
