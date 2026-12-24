@@ -1,0 +1,21 @@
+{
+  "name": "webber-sim",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node test/content.mjs && node test/cards.mjs 30 && node test/bots.mjs 30",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "three": "^0.171.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "type": "module",
+  "private": true
+}

@@ -701,3 +701,34 @@ while the active logo stepped 1 -> 3 -> 4 -> 6 -> 7.
 Assert transitions, not snapshots. "Words appear on scroll" is two measurements:
 opacity 0 at load, opacity 1 once in view. One measurement cannot distinguish
 "reveals correctly" from "always visible" — which was the client's actual complaint.
+
+---
+
+## Webber simulator (business-learning game, `webber-sim/`)
+
+**What it is:** a month-by-month business simulator with three live WebGL scenes. **Stack:** vanilla
+three.js 0.171 + Vite, not R3F. Reason: the page is mostly a stateful app, the scenes are three bespoke
+instanced dioramas fed by one state object, and React would have added weight without removing work.
+Scroll scrubbing is plain `scrollY` into one `demo()` call, so GSAP and Lenis were left out too.
+
+**Signature moment:** connecting two clients weaves a thread between their buildings. One instanced tube,
+bent along an arc in the vertex shader; the fragment shader draws twisted yarn with parcels moving through it.
+
+**Numbers:** three.js chunk 130 kB gzip and lazy, app 58 kB gzip, 9–11 draw calls and about 22k triangles
+even with 1,000+ customers. Frame rate was NOT measured on a real phone; headless WebGL cannot tell us.
+
+### What we learned
+1. **Bot-test any simulation before building its UI.** Scripted players found an O(n²) hang, a referral
+   explosion and an economy that was far too easy. None of that shows up in a screenshot. Also compare
+   "always the strong choice" against "always the weak choice": if they tie, the game teaches nothing.
+2. **Compare the model's output ratios with published benchmarks**, not only its inputs. Lifetime value came
+   out at 15x acquisition cost because customer lifetime had no limit.
+3. **Test late-game state on the narrowest phone.** Every early screen passed at 390px. Two pages overflowed at
+   360px only once "+5" buttons and larger numbers appeared. Generate real saves from the bots and load them.
+   Measure overflow on every page: a check after returning to the home tab reported a false pass.
+4. **A cut-away scene must not auto-rotate.** The office turned until its walls hid the people. Sway and clamp.
+5. **Wide scenes need their own framing for tall viewports.** Labels also need space that controls do not cover.
+6. **Expert content when the network blocks the sources:** do not quote from memory. Paraphrase, link, and label
+   each item with how it was checked (author's page, book, data). Tell the user which pages were not opened.
+7. **Repetition reads as cheap.** One building per industry looked like a clone stamp when all clients shared an
+   industry. Three paint jobs per mesh fixed it for a few extra draw calls.

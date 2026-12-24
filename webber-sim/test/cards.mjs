@@ -1,0 +1,5 @@
+// Do good decisions beat bad ones, and are winning companies' ratios believable?
+import { play } from './bots.mjs'; import { derive } from '../src/engine/engine.js';
+const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null, N = +process.argv[2] || 30, bot = process.argv[3] || 'good';
+for (const cards of [2, null, 0]) { const r = Array.from({ length: N }, (_, i) => play(bot, { seed: 500 + i * 91, start: 'full' }, 240, cards)); const w = r.filter(s => s.over?.type === 'win'), ds = w.map(derive);
+  console.log(bot, cards === 2 ? 'strong calls' : cards === 0 ? 'weak calls  ' : 'no decisions', '| won', (w.length / N * 100).toFixed(0) + '%', '| bankrupt', (r.filter(s => s.over?.type === 'cash').length / N * 100).toFixed(0) + '%', '| years', med(w.map(s => s.month)) / 12, '| gross margin', med(ds.map(d => d.gm))?.toFixed(2), 'NRR', med(ds.map(d => d.nrr))?.toFixed(2), 'LTV/CAC', med(ds.map(d => d.ltvcac))?.toFixed(1), 'payback', med(ds.map(d => d.payback))?.toFixed(0), 'growth', med(ds.map(d => d.growth))?.toFixed(2), 'heads', med(w.map(s => s.hist.at(-1).head))); }

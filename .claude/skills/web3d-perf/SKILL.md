@@ -94,6 +94,12 @@ for (let i = 0; i < 8; i++) {
   `status() >= 400` and on `requestfailed`. That is how 16 404s from
   placeholder logo paths were found.
 
+## Test the late state, not only the first screen
+
+Apps and games break late: longer numbers, extra buttons, hundreds of rows. Generate real late-stage saves with a
+script, load them at 360px, and measure `scrollWidth - innerWidth` **on every page while it is open**. Checking
+once after returning to the first page gives a false pass.
+
 ## Measurement
 
 - `stats.js` / R3F `Perf` (drei) for FPS, draw calls, memory during dev.

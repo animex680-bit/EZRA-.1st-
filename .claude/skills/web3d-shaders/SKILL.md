@@ -32,6 +32,14 @@ In R3F, author custom materials with `shaderMaterial` (drei) or raw `ShaderMater
 - Debug with `leva` to live-tune uniforms; iterate in the browser, not by guessing.
 - Reference + learn: The Book of Shaders, Codrops tutorials, ShaderToy (port effects).
 
+## Recipe: instanced threads (connections, routes, data flow)
+
+One tube of ~26x7 verts as an `InstancedBufferGeometry`. Per instance: `iA`, `iB` (ends), `iP` (arc height, phase,
+radius, pulse on/off), `iC` (colour), `iG` (birth time). Bend along a quadratic bezier in the vertex shader and
+clamp `t` by `(uT - iG)` so each new thread weaves itself from A to B. Yarn look: `sin(angle*3 + t*length*k)` for the
+ply. Pulses: a smoothstep window on `fract(t*n - uT*speed + phase)`. 700 threads cost one draw call.
+Put `#include <colorspace_fragment>` on its own line, or the shader will not compile.
+
 ## Craft rules
 
 - Keep fragment math cheap — it runs per pixel per frame. Move work to the vertex stage or precompute when possible.

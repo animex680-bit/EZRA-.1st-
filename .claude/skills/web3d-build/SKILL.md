@@ -32,6 +32,17 @@ Project shape: `src/` with `scene/` (R3F components), `shaders/` (.glsl), `lib/`
 
 Same principles: `WebGLRenderer({ antialias, powerPreference })`, `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))`, `PMREMGenerator` for env maps, `GLTFLoader` + `DRACOLoader`/`KTX2Loader`, render-on-demand, dispose geometries/materials/textures on teardown.
 
+### Data-driven scenes in an app (simulators, dashboards, configurators)
+
+- Prefer vanilla three.js when the page is an app with a few bespoke scenes. Give every scene the same small
+  interface: `update(state)`, `tick(t, dt)`, `pick(ray)`, `at(id)` for labels, `cam` for framing.
+- One renderer, one canvas element. Move the host element between pages; the WebGL context survives.
+- Instance everything that repeats, with 2–3 paint variants per mesh so repetition does not look cloned.
+- Keep an entity's position stable for life (id -> plot). Recomputing layout by index makes the world jump.
+- Everything clickable in 3D needs a plain HTML route too (list, select, button).
+- Cut-away interiors: sway and clamp the camera, never a full auto-rotation.
+- If numbers drive the scene, write bot players and test the model in Node before building the UI.
+
 ## Patterns that separate premium from slop
 
 - **Instancing** for any repeated object (`InstancedMesh`) — 1000s of objects, one draw call.

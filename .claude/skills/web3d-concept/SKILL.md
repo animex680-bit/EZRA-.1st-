@@ -23,6 +23,11 @@ Our past sites started from "what can the tool output" (tiles, a fake helix). Ba
 4. **Reference mining.** Pull 8–15 references (save links + what specifically to steal — a transition, a material, a layout rhythm). Sources: Awwwards (SOTD/SOTY), FWA, Codrops, Active Theory / Resn / Unseen / Locomotive / Aristide Benoist portfolios. Steal *techniques*, never designs.
 5. **Storyboard the scroll.** Premium 3D sites are narratives told through scroll. Sketch section-by-section: what's on screen, what the camera/3D does, what the user feels. This becomes the build + motion spec.
 
+## When the 3D has to teach something
+
+Let the scene answer a question the player already has: who are my clients (Businesses), who is overloaded (Office),
+where is work stuck (Machine). If a scene shows the same thing whatever the state is, it is decoration. Cut it.
+
 ## Output of this phase (write it to the project)
 
 - One-paragraph concept + one-sentence signature moment.
