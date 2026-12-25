@@ -3,6 +3,7 @@
 import { TALKS } from './talks.js';
 import { LONG } from './long.js';
 import { GROWTH } from './growth.js';
+import { MLESSONS } from './market.js';
 export const LESSONS = {
   unscalable: { stage: 1, title: 'Win your first customers by hand', who: 'Paul Graham', cred: 'Co-founded Viaweb (sold to Yahoo) and Y Combinator, which funded Stripe, Airbnb and Dropbox', basis: 'page',
     idea: 'New companies rarely take off on their own. The founders make them take off by finding users one at a time. Stripe\'s founders did not send a link when someone agreed to try it. They asked for the laptop and set it up on the spot.',
@@ -132,9 +133,9 @@ export const LESSONS = {
     idea: 'By this test, you have a platform only when the people building on it make more from it, in total, than you do. Take too large a cut and builders leave, and growth goes with them.',
     use: 'Before you set a fee for partners, estimate what a partner earns at that fee. If you would not build on it, they will not.',
     q: 'Partners say your 40% fee kills their margin. What is at risk?', o: ['The platform itself', 'A little goodwill', 'Nothing, they have no choice'], a: 0, why: 'Partners bring the connections that make you hard to replace. Squeeze them out and you are an app again.', url: 'https://stratechery.com/2018/the-bill-gates-line/', src: 'The Bill Gates Line' },
-  ...TALKS, ...LONG, ...GROWTH,
+  ...TALKS, ...LONG, ...GROWTH, ...MLESSONS,
 };
-export const BASIS = { page: 'Paraphrased from the author\'s own page or interview', book: 'Paraphrased from published summaries of the book', data: 'Based on published data', talk: 'Paraphrased from published notes, a summary or a transcript of the talk or interview', long: 'Paraphrased from the full transcript of a long recorded conversation' };
+export const BASIS = { page: 'Paraphrased from the author\'s own page or interview', book: 'Paraphrased from published summaries of the book', data: 'Based on published data', talk: 'Paraphrased from published notes, a summary or a transcript of the talk or interview', search: 'From a search summary. I could not open the page itself, so check it before you repeat a figure', long: 'Paraphrased from the full transcript of a long recorded conversation' };
 
 export const CLIMBS = [
   { name: 'UiPath', did: 'Automates office work for large companies', start: 'A small outsourcing shop in Bucharest, 2005', turn: 'Dropped general work to focus on software robots', now: '$1.61 billion revenue in the year to January 2026', years: [['Founded', 0], ['$1M a year', 10], ['$100M+ a year', 13]], note: 'The 13-year point is an inference: about $45M at the end of 2017, $175M in 2018.', url: 'https://www.saastr.com/the-first-100000000-arr-at-uipath-how-founder-ceo-daniel-dines-built-an-ai-and-automation-giant-from-bucharest/' },
@@ -142,6 +143,9 @@ export const CLIMBS = [
   { name: 'Zapier', did: 'Connects business apps to each other', start: 'A side project by three friends, 2011', turn: 'Charged from the first beta and stayed small on purpose', now: 'Profitable since 2014, once valued at $5 billion', years: [['Founded', 0], ['Profitable', 3], ['$5B valuation', 10]], note: 'Raised only $1.3 million early on. It does not publish its revenue.', url: 'https://www.ycombinator.com/blog/learnings-of-a-ceo-wade-foster-zapier' },
 ];
 export const MARKET = [
+  { v: '$70 and $28', t: 'average cost of one lead from Google and Facebook ads in 2025, all industries. Read from a search summary', s: 'WordStream and LocaliQ', url: 'https://www.wordstream.com/blog/google-ads-benchmarks-2025' },
+  { v: '$202', t: 'for one LinkedIn lead, across 153 business advertisers in 2025. Read from a search summary', s: 'Metadata', url: 'https://metadata.io/resources/blog/what-linkedin-ads-cost' },
+  { v: '1.74%', t: 'of new pages reach Google\'s first page within a year. Read from a search summary', s: 'Ahrefs', url: 'https://ahrefs.com/blog/how-long-does-it-take-to-rank/' },
   { v: '35%', t: 'of US businesses opened in 2013 were alive ten years later', s: 'Bureau of Labor Statistics', url: 'https://www.bls.gov/opub/ted/2024/34-7-percent-of-business-establishments-born-in-2013-were-still-operating-in-2023.htm' },
   { v: '1 in 50', t: 'software startups with revenue reach $25 million a year within ten years', s: 'ChartMogul', url: 'https://chartmogul.com/reports/saas-growth-the-odds-of-making-it/' },
   { v: '64 and 10', t: 'months: the average US expansion and recession since 1945', s: 'NBER', url: 'https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions' },

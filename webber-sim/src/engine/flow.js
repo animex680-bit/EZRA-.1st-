@@ -1,0 +1,5 @@
+// Turns monthly records into one picture: what came in, where it went, what was kept.
+export const FLOW = { in: { monthly: 'Monthly clients', setup: 'One-off jobs and setup', sw: 'Software', gig: 'Part-time work' }, out: { pay: 'Team and overheads', you: 'Your own pay', ads: 'Marketing', tools: 'Tools and hosting', run: 'Commissions, cover, countries', loan: 'Loan payments', tax: 'Tax', lost: 'Unpaid bills and shocks' } };
+const I = Object.keys(FLOW.in), O = Object.keys(FLOW.out);
+export function flows(hist) { const t = Array(12).fill(0); let n = 0; for (const h of hist) if (h.io) { n++; h.io.forEach((v, i) => t[i] += v); } const at = (K, L, o) => K.map((k, i) => ({ k, t: L[k], v: Math.max(0, t[o + i]) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v), i = at(I, FLOW.in, 0), u = at(O, FLOW.out, 4), sum = a => a.reduce((n, x) => n + x.v, 0); return { in: i, out: u, got: sum(i), spent: sum(u), kept: sum(i) - sum(u), n }; }
+export const keptOf = h => h.io ? h.io.slice(0, 4).reduce((a, b) => a + b, 0) - h.io.slice(4).reduce((a, b) => a + b, 0) : h.profit ?? h.net; // net also holds loans and investor money, so profit comes first

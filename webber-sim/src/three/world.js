@@ -3,17 +3,19 @@ import { C } from './kit.js';
 import { businesses, office, machine } from './scenes.js';
 import { campus, servers } from './places.js';
 import { phone } from './phone.js';
+import { garden } from './garden.js';
 export function createWorld(host, { onPick, labels, reduced, bg = C.paper } = {}) {
   const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.domElement.setAttribute('aria-hidden', 'true'); host.prepend(r.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(bg); scene.fog = new THREE.Fog(bg, 34, 70);
   const cam = new THREE.PerspectiveCamera(36, 1, .1, 140); scene.add(new THREE.HemisphereLight('#fff4ec', '#e0a98c', 2.0));
   const sun = new THREE.DirectionalLight('#fff0dc', 2.3); sun.position.set(9, 16, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = -17; s.right = s.top = 17; s.far = 50; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun);
-  const make = { phone, businesses, campus, office, servers, machine }, sc = {}; let cur = null, name = '', az = .7, azV = 0, dist = 14, want = 14, el = .6, running = false, t0 = performance.now(), last = 0, S = null, meta = {}, look = new THREE.Vector3(), over = null, userZoom = 1, shown = true, on = true;
+  const make = { garden, phone, businesses, campus, office, servers, machine }, sc = {}; let cur = null, name = '', az = .7, azV = 0, dist = 14, want = 14, el = .6, running = false, t0 = performance.now(), last = 0, S = null, meta = {}, look = new THREE.Vector3(), over = null, userZoom = 1, shown = true, on = true;
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   function show(n) { if (!sc[n]) { sc[n] = make[n](); scene.add(sc[n].group); sc[n].still?.(reduced); } for (const k in sc) sc[k].group.visible = k === n; cur = sc[n]; name = n; const tall = cam.aspect < 1.1 && cur.cam.tall; az = (tall || cur.cam).az ?? az; el = (tall || cur.cam).y; userZoom = 1; if (S) feed(); dist = want * 1.25; look.copy(cur.cam.look); drawLabels(); }
-  function feed() { cur.update(S, meta.util ?? 0, meta.report); want = cam.aspect < 1.1 && cur.cam.tall ? cur.cam.tall.r : cur.cam.want || cur.cam.r; }
-  function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function feed() { cur.update(S, meta.util ?? 0, meta.report); aim(); }
+  function aim() { want = cam.aspect < 1.1 && cur.cam.tall ? cur.cam.tall.r : cur.cam.want || cur.cam.r; }
+  function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur) aim(); }
   new ResizeObserver(size).observe(host); size();
   new IntersectionObserver(e => { shown = e[0].isIntersecting; kick(); }).observe(host); document.addEventListener('visibilitychange', kick);
   let labs = []; function drawLabels() { labs.forEach(l => l.el.remove()); labs = []; if (labels && cur) for (const x of labels(name) || []) { const el = document.createElement('div'); el.className = 'lab ' + (x.cls || ''); el.innerHTML = x.html; host.append(el); labs.push({ ...x, el, w: el.offsetWidth, h: el.offsetHeight }); } }

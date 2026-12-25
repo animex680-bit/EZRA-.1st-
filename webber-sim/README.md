@@ -12,8 +12,10 @@ Grow Webber from a one-person automation agency into a large B2B technology comp
   browser. Nothing is uploaded, and nobody's real notes belong in this repo.
 - Real-life practice: `src/engine/call.js` + `src/content/calls.js` + `src/ui/talk.js` (the call trainer, five invented buyers) and
   `src/engine/week.js` + `src/ui/week.js` (the founder's own weekly count). Both live in the browser only and never change the company.
+- Marketing and selling: `src/engine/market.js` (four kinds of content, four kinds of ads, cost per client), `process.js` (seven sales processes),
+  `flow.js` (the money picture in the game) and `ledger.js` (the same picture for real money typed in by the player, kept in the browser only).
 - `src/engine` is the business model (no browser code). `src/content` holds the lessons and decisions.
-  `src/three` holds the 3D scenes (`places.js`: the campus and the server room). `src/ui` holds the pages.
+  `src/three` holds the 3D scenes (`places.js`: the campus and the server room, `garden.js`: marketing). `src/ui` holds the pages.
 
 Client names are invented. Benchmarks are sourced in `src/content/lessons.js`. Other values are assumptions, listed
 in the app under "What is measured and what is assumed".

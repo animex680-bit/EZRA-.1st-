@@ -22,3 +22,5 @@ export const loadCalls = () => get('webber.calls.v1') || { n: 0, booked: 0, met:
 export const saveCalls = c => set('webber.calls.v1', c);
 export const loadWeek = () => get('webber.week.v1') || {};
 export const saveWeek = w => set('webber.week.v1', w);
+export const loadCash = () => { const c = get('webber.cash.v1'); return c && Array.isArray(c.list) ? c : { cur: 'usd', list: [] }; };
+export const saveCash = c => set('webber.cash.v1', c);

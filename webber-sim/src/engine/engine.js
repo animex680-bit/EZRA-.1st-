@@ -7,6 +7,8 @@ import { initPeople, peopleStep, brings, hireCost, hireRoom } from './people.js'
 import { orgFit, bestOrg, setOrg, setForm, shapeStep, regionF, openRegion, closeRegion, abroadCost, FORMS } from './shape.js';
 import { capitalStep, terms, startIPO, seat, boardCost, pubCost, sellShares, toStaff } from './capital.js';
 import { levelStep, spend } from './levels.js';
+import { initMarket, syncAds, setPaid, orgBlocks, hours, grown, orgTalks, paidTalks, fame, happyN, ORG as ORGANIC, PAID } from './market.js';
+import { procF, adopt } from './process.js';
 
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
@@ -55,7 +57,7 @@ const markets = S => { for (const n in NICHES) { S.truth[n] ||= {}; S.bias[n] ||
 function grow3(S, old) {
   markets(S); Object.keys(NICHES).forEach((n, i) => { S.rivals[n] ||= { name: RIVALS[i], heat: clamp(.12 + rnd(S) * .4 + (hot(S.truth[n]) - 1) * .22, .08, .8) }; S.tides[n] ??= +clamp(Math.exp(norm(S) * .55 - .2), .22, 2.2).toFixed(3); });
   S.lines ||= {}; S.legal ||= S.cover.entity ? S.raised > 1e6 ? 'ccorp' : 'ltd' : 'none'; S.country ||= 'us'; S.org ||= 'flat'; S.rOpen ||= {}; S.rFit ||= {}; S.rProg ||= null; S.skill ||= {}; S.points ||= 0; S.miles ||= {}; S.caps ||= []; S.board ||= { you: 2, inv: 0, ind: 0 }; S.ipo ||= null; S.pub ||= null; S.asks ||= []; S.did ||= [];
-  if (!S.infra) initInfra(S); initPeople(S); if (!S.times) initTimes(S); if (old) { S.infra.auto = true; if (headcount(S) > 4) S.org = bestOrg(S); levelStep(S, {}); S.points = 0; }
+  initMarket(S); syncAds(S); S.proc ||= 'founder'; if (!S.infra) initInfra(S); initPeople(S); if (!S.times) initTimes(S); if (old) { S.infra.auto = true; if (headcount(S) > 4) S.org = bestOrg(S); levelStep(S, {}); S.points = 0; }
   return S;
 }
 
@@ -92,7 +94,7 @@ export const headcount = S => sum(Object.values(S.team));
 export const energyF = S => (S.energy >= 60 ? 1 : lerp(.45, 1, S.energy / 60)) * mod(S, 'founder');
 export const usedBlocks = S => sum(Object.values(S.blocks));
 export const gigOf = S => S.duo ? { pay: 3600, blocks: 8 } : { pay: 2100, blocks: 4 }; // part-time work to pay the rent; two founders both take some [M]
-export const extraBlocks = S => (S.raise ? 3 : 0) + (S.sale && !S.sale.offer ? 2 : 0) + (S.gig ? gigOf(S).blocks : 0);
+export const extraBlocks = S => (S.raise ? 3 : 0) + (S.sale && !S.sale.offer ? 2 : 0) + (S.gig ? gigOf(S).blocks : 0) + orgBlocks(S);
 
 export const WIN = .21; // qualified B2B deals are won 21–25% of the time by established sellers [S]. A new firm starts lower.
 export function winFactors(S, o = S.offer) {
@@ -106,7 +108,7 @@ export function winFactors(S, o = S.offer) {
     proof: .58 + .5 * (1 - Math.exp(-(sc + other * .25) / 3)) - (o.size === 'ent' && sc < 4 ? .25 : o.size === 'mid' && sc < 1 ? .1 : 0),
     trust: S.systems.security ? 1.1 : need === 2 ? .22 : need === 1 ? .72 : 1,
     risk: GUARANTEES[o.guarantee].win * MODELS[o.model].win * TERMS[o.terms].win,
-    process: (S.systems.crm ? 1.12 : 1) * (1 + .015 * (S.skill.sell || 0)),
+    process: (S.systems.crm ? 1.12 : 1) * (1 + .015 * (S.skill.sell || 0)) * (1 + .1 * fame(S)),
     attention: clamp(closeCap / active, .3, 1),
     market: mod(S, 'win') * econ(S).win,
     rival: rivalF(S, o.niche),
@@ -259,7 +261,8 @@ export const act = {
   // a second, third or tenth service. Costs learning time and money before it earns anything.
   line(S, p) { if (p === S.offer.problem || S.lines[p]) return 'no'; if (PROBLEMS[p].from > S.stage) return 'locked'; const c = lineCost(S, p); if (S.cash < c) return 'cash'; S.cash -= c; S.lines[p] = { m: S.month }; S.times.since[p] = S.month; S.mods.push({ k: 'work', x: 1.06, m: 2 }); return 'ok'; },
   drop(S, p) { delete S.lines[p]; }, main(S, p) { const old = S.offer.problem; if (S.lines[p]) { const k = PROBLEMS[p].value / PROBLEMS[old].value; delete S.lines[p]; S.lines[old] = { m: S.month - 12 }; S.offer.problem = p; S.offer.monthly = Math.round(S.offer.monthly * k / 25) * 25; S.offer.setup = Math.round(S.offer.setup * k / 50) * 50; } },
-  renew(S, p) { const r = renew(S, p); if (r === 'ok') S.flags.renewed = 1; return r; }, part: setPart, org: setOrg, form: setForm, region: openRegion, unregion: closeRegion, ipo: startIPO, seat, sellShares, spend,
+  renew(S, p) { const r = renew(S, p); if (r === 'ok') S.flags.renewed = 1; return r; }, part: setPart, org: setOrg, form: setForm, region: openRegion, unregion: closeRegion, ipo: startIPO, seat, sellShares, spend, paid: setPaid, adopt,
+  content(S, k, n) { S.mk.org[k] = Math.max(0, S.mk.org[k] + n); },
 };
 export const lineCost = (S, p) => Math.round(PROBLEMS[p].dp * 260 * S.costMult * (1 + Object.keys(S.lines).length * .25) / 50) * 50;
 export const loanRoom = S => Math.max(0, Math.round((MRR(S) * 3 - S.debt) / 1000) * 1000);
@@ -297,6 +300,7 @@ export function applyFx(S, fx = {}) {
     else if (k === 'equity') S.equity = clamp(S.equity + v, 1, 100);
     else if (k === 'pool') toStaff(S, v);
     else if (k === 'ads') S.ads = Math.round(S.ads * v);
+    else if (k === 'aud') for (const c of ['posts', 'video', 'search']) { if (S.mk.a[c] > 0) S.mk.a[c] = clamp(S.mk.a[c] + v, 0, 100); }
   }
 }
 // Weak decisions bite harder than the option text says: the harm is larger and it lingers in lost deals.
@@ -304,12 +308,12 @@ const NEG = ['cash', 'cashMRR', 'energy', 'morale', 'rep', 'health', 'topHealth'
 const harsh = fx => { const o = {}; for (const k in fx || {}) { const v = fx[k]; o[k] = NEG.includes(k) && v < 0 ? v * 1.6 : k === 'mod' ? [].concat(v).map(m => { const hurts = ['churn', 'work', 'maint'].includes(m.k) ? m.x > 1 : m.x < 1; return hurts ? { ...m, x: 1 + (m.x - 1) * 1.4, m: Math.ceil(m.m * 1.5) } : m; }) : v; } return o; };
 export function takeOption(S, o) { const ok = !o.chance || rnd(S) < o.chance, fx = ok ? o.fx : o.bad; applyFx(S, o.g === 0 ? harsh(fx) : fx); if (o.g === 0) { S.rep = Math.max(2, S.rep - 2); S.mods.push({ k: 'win', x: .92, m: 9 }); } return ok; }
 
-function addOpp(S, src) {
+function addOpp(S, src, ch) {
   const o = S.offer, used = new Set([...S.clients, ...S.opps].map(x => x.name));
   const cyc = 1 * NICHES[o.niche].cycle * SIZES[o.size].cycle * (src === 'warm' || src === 'referral' ? .75 : 1);
   const ls = Object.keys(S.lines).filter(p => S.month - S.lines[p].m >= 2); let oo = { ...o };
   if (ls.length && rnd(S) < .45 * ls.length / (ls.length + 1)) { const p = ls[rnd(S) * ls.length | 0], k = PROBLEMS[p].value * holds(S, p) / (PROBLEMS[o.problem].value * holds(S, o.problem)); oo = { ...o, problem: p, monthly: Math.round(o.monthly * k), setup: Math.round(o.setup * k) }; }
-  S.opps.push({ id: S.nextId++, name: makeName(o.niche, () => rnd(S), used), src, t: Math.max(1, Math.round(cyc + rnd(S) * 1.3)), o: oo });
+  S.opps.push({ id: S.nextId++, name: makeName(o.niche, () => rnd(S), used), src, ch, t: Math.max(1, Math.round(cyc + rnd(S) * 1.3)), o: oo });
 }
 function addClient(S, x, bySeller) {
   const o = x.o, m = MODELS[o.model], left = setupWork(S, o);
@@ -324,6 +328,10 @@ function addCustom(S, k) { // a big off-focus client: tempting money, heavy load
   c.left *= 2; c.total = c.left; c.odd = true;
 }
 
+// how clearly buyers understand what you do, and how many people any kind of marketing can turn into a conversation right now
+const clear = S => { const o = S.offer, x = Object.keys(S.lines).filter(p => S.month - S.lines[p].m >= 2).length; return clamp(.55 + .5 * S.known[o.niche] / (S.known[o.niche] + 2) + Math.min(.35, (S.cases[o.niche] || 0) * .06) - .03 * x, .45, 1.35); };
+export const pull = S => clear(S) / (1 + Math.max(0, S.clients.length - 15) / 45) * mod(S, 'leads') * econ(S).leads;
+export const marketers = S => eff(S, 'marketer');
 // ---- one month of business
 export function step(S) {
   if (S.over) return S;
@@ -335,7 +343,7 @@ export function step(S) {
 
   // late payments from last month arrive
   const EC = econ(S), bad = S.ar * (S.systems.billing ? .012 : .035) * (S.cover.contract ? 1 : 1.7) * EC.fail ** .5; cashIn += S.ar - bad; if (bad > 200) R.notes.push({ bad: 1, t: `${usd(bad)} of old invoices will never be paid.` }); S.ar = 0;
-  const bill = (amt, terms) => { rev += amt; const late = amt * TERMS[terms].late * (S.systems.billing ? .5 : 1) * EC.late * (1 - .04 * (S.skill.money || 0)) * (.7 + rnd(S) * .6); const l = Math.min(amt, late); S.ar += l; cashIn += amt - l; };
+  const by = { monthly: 0, setup: 0, sw: 0 }; const bill = (amt, terms, kind = 'setup') => { rev += amt; by[kind] += amt; const late = amt * TERMS[terms].late * (S.systems.billing ? .5 : 1) * EC.late * (1 - .04 * (S.skill.money || 0)) * (.7 + rnd(S) * .6); const l = Math.min(amt, late); S.ar += l; cashIn += amt - l; };
 
   // 1. delivery
   let cap = capacity(S); const w = workload(S), util = cap > 0 ? w.need / cap : (w.need > 0 ? 9 : 0);
@@ -355,7 +363,7 @@ export function step(S) {
         if (c.health >= 50) { S.cases[c.niche] = (S.cases[c.niche] || 0) + 1; S.rep = Math.min(100, S.rep + 2.2); }
         R.notes.push({ t: `${c.name} is live.` });
       } else if (c.age > 2 * SIZES[c.size].cycle + 1) { c.health -= 7; if (!c.late) { c.late = 1; R.notes.push({ bad: 1, t: `${c.name} is waiting on a late build.` }); } }
-    } else if (c.monthly) bill(c.monthly, c.terms);
+    } else if (c.monthly) bill(c.monthly, c.terms, 'monthly');
   }
   for (const c of S.clients) if (c.addq && cap > 0) { const d = Math.min(c.addq.left, cap); c.addq.left -= d; cap -= d; if (c.addq.left <= .01) { (c.more ||= []).push(c.addq.p); c.monthly += c.addq.mo; newArr += c.addq.mo * 12; c.health = Math.min(100, c.health + 4); c.addq = null; } }
   // 2. health and churn
@@ -379,30 +387,35 @@ export function step(S) {
   if (extra.length) { let room = S.blocks.sell * .3 + eff(S, 'seller') * .8 + eff(S, 'csm') * 1.4; for (const c of S.clients) { if (room <= 0) break; if (!c.live || !c.monthly || c.addq || c.health < 55 || S.month - c.liveAt < 4) continue; const p = extra.find(p => p !== c.problem && !c.more?.includes(p) && rnd(S) < .045 * clamp(S.truth[c.niche][p] * holds(S, p), .2, 1.6) * (c.health / 70)); if (!p) continue;
     const base = PROBLEMS[c.problem].value * S.truth[c.niche][c.problem] * holds(S, c.problem), mo = Math.round(Math.min(c.monthly * 1.4, c.monthly * .85 * PROBLEMS[p].value * S.truth[c.niche][p] * holds(S, p) / base / (1 + .5 * (c.more?.length || 0)))); room--; R.cross++; c.addq = { p, mo, left: PROBLEMS[p].dp * SIZES[c.size].dp * .55 }; } if (R.cross) R.notes.push({ good: 1, t: R.cross === 1 ? 'An existing client asked for a second service.' : `${R.cross} existing clients are adding another service.` }); }
   // 3. finding buyers
+  syncAds(S); const PF = procF(S), mkt = eff(S, 'marketer'), hrs = hours(S, mkt);
   const swF = launched(S) ? S.product.focus : 0, sv = 1 - swF;
-  const wf = winFactors(S), clarity = clamp(.55 + .5 * S.known[o.niche] / (S.known[o.niche] + 2) + Math.min(.35, (S.cases[o.niche] || 0) * .06) - .03 * extra.length, .45, 1.35);
-  const sat = 1 / (1 + Math.max(0, S.clients.length - 15) / 45);
+  const wf = winFactors(S), clarity = clear(S), sat = 1 / (1 + Math.max(0, S.clients.length - 15) / 45);
   const contacts = S.blocks.sell * 70 * eF * (swF > .5 ? sv : 1) + eff(S, 'sdr') * 850 * sv;
-  const replies = contacts * .021 * SIZES[o.size].reply * clarity * mod(S, 'leads') * EC.leads * sat * (1 + .06 * extra.length);
+  const replies = contacts * .021 * SIZES[o.size].reply * clarity * mod(S, 'leads') * EC.leads * sat * (1 + .06 * extra.length) * (1 + .25 * fame(S)) * PF.reply;
   const warmTry = Math.min(S.warm, S.blocks.sell * .55 * eF + eff(S, 'seller') * .6); S.warm = Math.max(0, S.warm - warmTry);
   const happy = S.clients.filter(c => c.live && c.monthly && c.health > 70).length;
-  const inbound = Math.pow(S.ads * sv / 380, .82) * (1 + .3 * Math.min(4, eff(S, 'marketer'))) * clarity / SIZES[o.size].mult ** .45 * sat;
-  const src = { outbound: poisson(S, replies * .4), warm: poisson(S, warmTry * .42), referral: poisson(S, Math.min(happy, 6 + Math.pow(Math.max(0, happy - 6), .5)) * .03 * (.6 + S.rep / 60) + S.links.length * .05), inbound: poisson(S, inbound) };
-  for (const k in src) for (let i = 0; i < src[k] && S.opps.length < 160; i++) addOpp(S, k);
+  S.mk.a = grown(S, S.mk.a, hrs, eF); const oT = orgTalks(S, S.mk.a, hrs), pT = paidTalks(S, S.mk.paid, S.mk.age, sv, mkt), ch = {}; for (const k in PAID) S.mk.age[k] = S.mk.paid[k] > 0 ? S.mk.age[k] + 1 : 0;
+  S.warm += 2.2 * fame(S) * sv; // people who follow you are people you know
+  const cl = pull(S), tell = (k, i, v) => { if (v) (ch[k] ||= [0, 0, 0, 0, 0])[i] += v; };
+  const src = { outbound: poisson(S, replies * .4), warm: poisson(S, warmTry * .42), referral: poisson(S, Math.min(happy, 6 + Math.pow(Math.max(0, happy - 6), .5)) * .03 * (.6 + S.rep / 60) * PF.ref + S.links.length * .05), inbound: 0 };
+  for (const k in src) for (let i = 0; i < src[k] && S.opps.length < 160; i++) addOpp(S, k); for (const k in src) tell(k, 2, src[k]);
+  for (const [k, l] of [...Object.entries(oT).map(([k, v]) => [k, v * sv]), ...Object.entries(pT)]) { const n = poisson(S, l * cl); src.inbound += n; tell(k, 2, n); for (let i = 0; i < n && S.opps.length < 160; i++) addOpp(S, 'inbound', k); }
+  for (const k in S.mk.org) tell(k, 1, S.mk.org[k] * sv); tell('outbound', 1, S.blocks.sell * sv); for (const k in S.mk.paid) tell(k, 0, S.mk.paid[k] * sv); // the rest went to software, counted below
   // 4. closing
   const closeCap = S.blocks.sell * 2.5 * eF + eff(S, 'seller') * 14;
   for (const x of [...S.opps]) {
     if (--x.t > 0) continue;
     S.opps.splice(S.opps.indexOf(x), 1);
-    const f = winFactors(S, x.o), p = f.p * (x.src === 'referral' ? 1.6 : x.src === 'warm' ? 1.3 : 1);
+    const f = winFactors(S, x.o), C = ORGANIC[x.ch] || PAID[x.ch], p = f.p * (x.src === 'referral' ? 1.6 : x.src === 'warm' ? 1.3 : C ? C.win * PF.own : 1) * procF(S, x.o).win;
     if (rnd(S) < p) {
       const c = addClient(S, x), y = c.monthly * 12 + (c.monthly ? 0 : c.setup); newArr += y; if (S.team.seller) comm += y * .1 + c.setup * .05;
-      R.wins.push({ name: x.name, monthly: c.monthly, setup: c.setup, src: x.src });
+      R.wins.push({ name: x.name, monthly: c.monthly, setup: c.setup, src: x.src, ch: x.ch }); tell(x.ch || x.src, 3, 1); tell(x.ch || x.src, 4, y);
     } else {
       const ks = ['price', 'proof', 'trust', 'risk', 'attention', 'market', 'rival', 'paper'].map(k => [k, f[k]]).sort((a, b) => a[1] - b[1])[0];
       R.losses.push({ name: x.name, k: ks[1] < .85 ? ks[0] : 'luck', why: LOSS[ks[1] < .85 ? ks[0] : 'luck'] });
     }
   }
+  S.mk.log.push({ m: S.month, c: ch, f: [Math.round(contacts), src.outbound + src.warm + src.referral + src.inbound, R.wins.length, R.churned.length, src.referral] }); if (S.mk.log.length > 24) S.mk.log.shift();
   // 5. software
   let swWins = 0, repCapV = 0, pipeV = 0;
   if (S.product.started) {
@@ -415,18 +428,18 @@ export function step(S) {
     if (launched(S)) {
       const g = SEG[pr.seg], f = pmf(S), D = density(S), gate = g.sec && !S.systems.security ? .2 : 1, arr = S.sw.mrr * 12;
       const mk = 1 + .22 * Math.min(6, eff(S, 'marketer') / Math.max(1, S.ads / 60000));
-      pipeV = (eff(S, 'sdr') * 50000 * swF * lF + Math.pow(Math.max(0, S.ads * swF), .93) * 6.5 * mk + eff(S, 'seller') * 38000 * swF + S.blocks.sell * 9000 * swF + arr * .01 * (1 + 2 * D) + S.product.connectors * 700) * clamp(.4 + S.rep / 90, .5, 1.3) * mod(S, 'leads') * EC.leads * tide(S);
+      pipeV = (eff(S, 'sdr') * 50000 * swF * lF + Math.pow(Math.max(0, S.ads * swF), .93) * 6.5 * mk + eff(S, 'seller') * 38000 * swF + S.blocks.sell * 9000 * swF + arr * .01 * (1 + 2 * D) + S.product.connectors * 700) * clamp(.4 + S.rep / 90, .5, 1.3) * mod(S, 'leads') * EC.leads * tide(S) * PF.soft * (1 + .2 * fame(S) * Math.min(1, sum(Object.values(hrs)) / (4 + arr / 4e5)));
       const pen = Math.pow(Math.max(0, 1 - arr / Math.max(1, marketCap(S))), 1.1);
       const demand = pipeV * SW_DEMAND * (.35 + .95 * f) * gate * (S.systems.crm ? 1.12 : 1) * pen * mod(S, 'win') * EC.win * rivalF(S, S.verticals[0]);
       repCapV = (eff(S, 'seller') * 25000 * (.5 + .65 * f) * lF + S.blocks.sell * 5000 * eF) * swF;
       const add = Math.max(0, Math.min(demand, repCapV) * (1 + norm(S) * .1)), arpa = g.arpa * S.sw.price * (.75 + .3 * f);
-      swWins = add / arpa; const addMrr = add / 12; newArr += add; comm += add * .1;
+      swWins = add / arpa; [S.ads * swF, (S.blocks.sell + orgBlocks(S)) * swF, pipeV / arpa, swWins, add].forEach((v, i) => tell('soft', i, v)); const addMrr = add / 12; newArr += add; comm += add * .1;
       const out = rnd(S) < pr.debt / 100 * .11 ? (S.systems.monitor ? .5 : 1) : 0;
       if (out) { S.mods.push({ k: 'churn', x: 1 + .8 * out, m: 2 }); S.rep = Math.max(5, S.rep - 4 * out); R.notes.push({ bad: 1, t: 'A software outage hit customers. Rushed code caused it. Churn will be higher for two months.' }); }
       const ch = churnSW(S), ex = expandSW(S) * Math.pow(pen, .6); churnedSw = S.sw.mrr * ch;
       S.sw.count = Math.max(0, S.sw.count * (1 - ch) + swWins); S.sw.mrr = Math.max(0, S.sw.mrr * (1 + ex - ch) + addMrr);
       if (pr.connectors >= 12 && pr.mat >= 45) { const conn = 1 - Math.exp(-pr.connectors / 70); S.sw.links = Math.min(S.sw.count * 3.2 * conn, S.sw.links * (1 - ch) + S.sw.count * .1 * conn + 1); }
-      const m = S.sw.mrr + railsMRR(S); bill(m, 'upfront');
+      const m = S.sw.mrr + railsMRR(S); bill(m, 'upfront', 'sw');
       S.rep = Math.min(100, S.rep + Math.min(1.2, S.sw.mrr / 200000));
     }
   }
@@ -462,7 +475,9 @@ export function step(S) {
   const cogs = (S.team.builder * ROLES.builder.pay + S.team.csm * ROLES.csm.pay) * S.costMult * 1.05 + k.tools + k.hosting;
   const net = S.cash - before.cash - (S.rounds.at(-1)?.m === S.month ? S.rounds.at(-1).amt : 0);
   const mrr = MRR(S);
-  S.hist.push({ m: S.month, cash: Math.round(S.cash), mrr: Math.round(mrr), svc: Math.round(svcMRR(S)), sw: Math.round(S.sw.mrr), rev: Math.round(rev), costs: Math.round(costs), net: Math.round(net), profit: Math.round(profit), cogs: Math.round(cogs), sm: Math.round(paySell + S.ads + comm), newArr, wins: R.wins.length + swWins, lostMrr, churnedSw, head: headcount(S), util: +util.toFixed(2), stage: S.stage });
+  // what was earned and where it went, for the money picture. Loans and investors are not earnings.
+  const io = [by.monthly, by.setup, by.sw, S.gig ? gigOf(S).pay : 0, k.payroll + k.overhead, k.draw, k.ads, k.tools + k.hosting, k.cover + comm + k.abroad, k.interest + k.repay, tax, bad + (R.shock || 0)].map(Math.round);
+  S.hist.push({ io, m: S.month, cash: Math.round(S.cash), mrr: Math.round(mrr), svc: Math.round(svcMRR(S)), sw: Math.round(S.sw.mrr), rev: Math.round(rev), costs: Math.round(costs), net: Math.round(net), profit: Math.round(profit), cogs: Math.round(cogs), sm: Math.round(paySell + S.ads + comm), newArr, wins: R.wins.length + swWins, lostMrr, churnedSw, head: headcount(S), util: +util.toFixed(2), stage: S.stage });
   if (S.hist.length > 260) S.hist.shift();
   S.peak = Math.max(S.peak, mrr * 12);
   R.rev = rev; R.cashIn = cashIn; R.costs = costs + k.repay + tax + (R.shock || 0); R.tax = tax; R.net = net; R.profit = profit; R.ar = S.ar; R.util = util; R.short = short; R.swWins = swWins; R.lostMrr = lostMrr + churnedSw; R.dMrr = mrr - before.mrr; R.k = k;

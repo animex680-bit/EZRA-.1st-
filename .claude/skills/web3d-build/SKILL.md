@@ -416,3 +416,8 @@ from copy that was simply always there, which is usually the exact complaint.
 - **Choice games:** run a "longest answer" player and a "shortest answer" player. Both should score near chance.
 - **Dialogs:** focus the heading, not the first answer. A focus ring reads as a recommendation.
 - **AI in a page:** test with a stand-in that returns markup, garbage and a rate limit. Clamp every number and give the user's text back on failure.
+- **Fair comparisons:** give every scripted player the same help, seeds and start before saying one strategy beats another.
+- **Class names:** `grep` the stylesheet before adding one. Take a screenshot of the front page after any CSS change, even if you did not touch it.
+- **Dialogs and toasts:** keep one permanent reference to the toast element. A dialog that redraws with `innerHTML` destroys whatever was moved into it.
+- **Resize:** work out the camera distance again when the canvas changes shape, not only when the scene changes.
+- **Money pictures (Sankey):** one scale for all bands, kept money first, stripes when savings pay, a table with the same numbers, and a line on what is not counted. In narrow containers, draw in a narrower `viewBox` so the text does not shrink.

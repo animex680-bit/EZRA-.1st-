@@ -41,3 +41,6 @@ Hand this to `web3d-assets` (what to model) and `web3d-build` (what to scaffold)
 
 Use it as a first-time visitor. Count words and buttons on the first three screens, and write down the client's real bottleneck. If the product
 does not touch that bottleneck, that is the improvement. Polish comes second.
+
+## Make the lesson the behaviour
+When a scene explains an idea, let its physics carry the idea: slow things grow and wither, bought things run and stop at once. If a visitor could swap the labels and the scene would still make sense, the metaphor is decoration.

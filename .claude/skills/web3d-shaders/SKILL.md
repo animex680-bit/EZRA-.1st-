@@ -40,6 +40,13 @@ clamp `t` by `(uT - iG)` so each new thread weaves itself from A to B. Yarn look
 ply. Pulses: a smoothstep window on `fract(t*n - uT*speed + phase)`. 700 threads cost one draw call.
 Put `#include <colorspace_fragment>` on its own line, or the shader will not compile.
 
+## Recipe: a plant that grows, in one draw call
+
+Merge all parts into one geometry. Give every vertex a `vec4`: the point where its branch starts, and its birth time (0 to 1). In
+`begin_vertex`: `k = smoothstep over a short window after birth`, then `transformed = mix(start, position, k)`. A child is born only after
+its parent has finished (parent birth + window), or leaves float. Patch a `MeshDepthMaterial` with the same code and set it as
+`customDepthMaterial`, or the shadow shows the full-grown plant. One uniform then drives growth, a second one drives wilting.
+
 ## Craft rules
 
 - Keep fragment math cheap — it runs per pixel per frame. Move work to the vertex stage or precompute when possible.

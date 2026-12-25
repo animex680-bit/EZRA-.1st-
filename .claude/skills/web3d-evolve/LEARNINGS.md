@@ -802,3 +802,27 @@ Frame rate still NOT measured on a real phone.
 9. **A sticky scene on phones keeps 3D and text together** at about a quarter of the height. Show from the reader's last line on, not the last N.
 10. **Test AI features with a stand-in that is hostile, broken and rate-limited**, and hand the user's sentence back on failure.
 11. **Say what a probability is a probability of.** "Ends well 3 times in 10" was ambiguous between meeting and sale.
+
+### Round 5: marketing, sales processes, a money dashboard
+Asked for organic and paid marketing, diagrams of the sales process, and a home dashboard that shows money. **Numbers:** garden-and-taps scene
+35 draw calls, 69k triangles. New pages add about 32 kB gzip to the app. Frame rate still NOT measured on a real phone.
+
+1. **Turn the lesson into the behaviour of the scene.** Plants grow and wither slowly, taps run and stop at once, the tank level is how long
+   the cash lasts. Organic against paid is understood before a word is read.
+2. **Growing plants in one draw call:** store each vertex's branch start and birth time, then mix from start to final position in the vertex
+   shader. Children must be born after the parent has finished, or leaves float in the air. Use the same code in the depth material.
+3. **Compare scripted players under identical conditions.** The old player always got the best decisions and the new ones got none, so every new
+   strategy looked bad. The strategy was fine. The comparison was not.
+4. **Content before client work starves the company.** A greedy version of a good strategy is worth keeping as its own test player.
+5. **A chart that says "nothing" needs a second look.** $350,000 a month in ads showed zero results. The model was right: the money sold software,
+   and the table only counted services. Follow the money to every place it can land.
+6. **A money picture needs four rules:** one scale for every band, "kept" first, a striped band when savings pay for the month, and a sentence on
+   what is not counted (loans, investor money, unpaid invoices).
+7. **"Home screen" and "my money" can each mean two things.** Built both readings (in the game, on the front page, and a private log of
+   real money) and said so, instead of guessing silently.
+8. **Grep a class name before using it.** A new `.hero` number style broke the front page's `.hero` section. Automated checks stayed green. Only
+   the screenshot showed it.
+9. **Keep permanent elements out of replaceable containers.** The toast was moved into a dialog, the dialog redrew, and every later message
+   crashed. Hold the element in a variable and never query it again.
+10. **Recompute camera distance on resize,** not only on scene change. Expanding the 3D view kept the phone distance.
+11. **When a source can only be read through a search summary, say so next to the claim,** not only in the hand-over.
