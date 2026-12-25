@@ -139,3 +139,5 @@ Reduce draw calls (instance/merge) → cut texture sizes / KTX2 → lower DPR �
 Record the final FPS + payload numbers into the project's LEARNINGS entry (`web3d-evolve`).
 - **Count draw calls without a debug hook:** wrap `drawElements`, `drawArrays` and their instanced versions on `WebGL2RenderingContext.prototype`
   in a Playwright init script, then divide by frames. It works on any built page and also gives triangles.
+- **Phones, scene next to text:** a sticky scene of about 24svh with the text scrolling under it keeps both visible. Hide the box entirely
+  when WebGL is missing, or an empty block stays on screen.

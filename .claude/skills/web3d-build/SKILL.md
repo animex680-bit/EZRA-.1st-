@@ -411,3 +411,8 @@ from copy that was simply always there, which is usually the exact complaint.
 - **Saves:** keep one real save per released version and open them all before each release.
 - **Balance budget:** decide the total effect of a release before splitting it between features. Then print the top options per row and look for one
   that always wins.
+- **New strategy, new bot:** no feature that can be repeated for profit ships before a scripted player has abused it. A one-off cost with a
+  permanent benefit is the usual cheat. Give bots the obvious survival moves (cut costs) before quoting survival numbers.
+- **Choice games:** run a "longest answer" player and a "shortest answer" player. Both should score near chance.
+- **Dialogs:** focus the heading, not the first answer. A focus ring reads as a recommendation.
+- **AI in a page:** test with a stand-in that returns markup, garbage and a rate limit. Clamp every number and give the user's text back on failure.

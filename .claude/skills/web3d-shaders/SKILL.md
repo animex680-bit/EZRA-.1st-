@@ -48,3 +48,5 @@ Put `#include <colorspace_fragment>` on its own line, or the shader will not com
 - One *great* shader beats five mediocre ones. The signature moment is usually a single, perfected effect.
 
 Carries the `web3d-concept` signature moment; performance-bounded by `web3d-perf`.
+
+- **Highlights need contrast with the background, not only with the object.** A pale pulse on a red thread over a pale page looked like gaps.

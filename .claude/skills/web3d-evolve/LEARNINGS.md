@@ -781,3 +781,24 @@ three.js 130 kB gzip lazy, scenes 15 kB, app 178 kB (mostly lesson text). Frame 
    effect of a release first, then divide it among the features.
 10. **One dominant option makes a choice table useless.** One service topped every industry. Print the top five per row and look for repeats.
 
+
+### Round 4: "Improve on it" (call trainer, weekly count, balance, phones)
+An open request. Played it as a newcomer first, counted words and buttons, and asked what a founder needs that the game did not practise. It
+simulated every department but never let the player hold a sales conversation. **Numbers:** string-telephone scene 13 draw calls, 14k triangles.
+Frame rate still NOT measured on a real phone.
+
+1. **On an open request, ask which real problem the product still avoids.** That beat every polish item on the list. Do not only fix what is ugly.
+2. **Every new strategy needs a bot before it ships.** Opening countries shipped untested and was a cheat code: 17-33% of near-perfect games
+   won, against 0-2% without. Cause: a one-off cost with a permanent benefit. Give growth a running cost and a real chance of failing.
+3. **A foolish bot makes the game look harsher than it is.** The ordinary player never cut staff when cash ran out. The published "harsher than
+   real life" claim was partly the bot's fault. Give bots the obvious survival moves before quoting any number.
+4. **In choice games, test the "pick the longest answer" player.** It scored 59% strong before the rewrite and 31% after, close to chance.
+5. **Tune skill games so a flawless run still often fails** (here 31% sales), and say in the review "you did this well and it still did not
+   work". Otherwise the game teaches that technique always wins.
+6. **Never print a statistic from memory.** The remembered 20% listing withdrawal rate had no source. A search gave about 12%.
+7. **An effect that shows strength must not look like damage.** The pale pulse on the thread vanished on the pale background and read as a
+   broken thread when trust was highest. Check moving highlights against the actual background colour.
+8. **The first focused button in a dialog looks like a recommendation.** Focus the heading instead.
+9. **A sticky scene on phones keeps 3D and text together** at about a quarter of the height. Show from the reader's last line on, not the last N.
+10. **Test AI features with a stand-in that is hostile, broken and rate-limited**, and hand the user's sentence back on failure.
+11. **Say what a probability is a probability of.** "Ends well 3 times in 10" was ambiguous between meeting and sale.

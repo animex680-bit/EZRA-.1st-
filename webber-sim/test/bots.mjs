@@ -1,6 +1,6 @@
 // Plays the simulator with different habits to check that outcomes are believable.
-import { newGame, step, derive, act, canAdvance, clientValue, headcount, loanRoom, raiseTerms, launched, marketCap, vertCost, payroll, usd, ARR, belief } from '../src/engine/engine.js';
-import { NICHES, PROBLEMS, SYSTEMS, ROLES, SIZES } from '../src/engine/data.js'; import { holds } from '../src/engine/times.js'; import { bestOrg, orgFit, setOrg } from '../src/engine/shape.js';
+import { gigOf, newGame, step, derive, act, canAdvance, clientValue, headcount, loanRoom, raiseTerms, launched, marketCap, vertCost, payroll, usd, ARR, belief } from '../src/engine/engine.js';
+import { NICHES, PROBLEMS, SYSTEMS, ROLES, SIZES } from '../src/engine/data.js'; import { holds } from '../src/engine/times.js'; import { bestOrg, orgFit, setOrg, FORMS, formCost, regionCost } from '../src/engine/shape.js'; import { canList, EXCH } from '../src/engine/capital.js';
 import { CARDS } from '../src/content/cards.js'; import { drawCard } from '../src/content/deck.js';
 import { takeOption, rnd } from '../src/engine/engine.js';
 const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null;
@@ -13,6 +13,8 @@ export const bots = {
   splurge(S) { S.offer.monthly = 900; if (S.month === 2) act.hire(S, 'builder'); if (S.stage >= 2) { if (S.team.seller < 1) act.hire(S, 'seller'); S.ads = 3000; } S.blocks = { sell: 4, research: 0, deliver: 3, build: 3, lead: 0 }; sysNext(S, ['playbook', 'crm', 'billing']); },
   good(S) { smart(S, false); },
   funded(S) { smart(S, true); },
+  // plays well, then opens abroad and lists on the best exchange it qualifies for
+  global(S) { smart(S, true); abroad(S); },
   // an ordinary founder: sensible ideas, uneven execution, thinner safety margin, learns the paperwork late
   average(S) { const z = k => (Math.sin(S.seed * .013 + k * 12.9898) * 43758.5453 % 1 + 1) % 1; smart(S, z(1) > .8 && S.stage > 2, { ratio: .13 + z(2) * .3, buffer: 1.4 + z(3) * 1.5, blind: z(4) > .5, late: true, sell: .75 + z(5) * .3, wait: 1 + z(6) * .8 }); },
 };
@@ -35,13 +37,15 @@ function smart(S, fund, z = {}) {
   if (S.month >= 2) { const v = clientValue(S); o.monthly = Math.round(v / 12 * (z.ratio || .24)); o.setup = Math.round(v * .1); o.guarantee = S.stage === 1 ? 'pilot' : 'pilot'; o.terms = S.systems.billing ? 'net30' : 'upfront'; }
   if (S.start === 'side' && S.maxBlocks < 10 && d.mrr > 3500 && S.cash > 9000) act.goFull(S);
   if (S.start !== 'side') { const tight = S.cash < (d.out - d.mrr) * 3.2; if (!S.gig && tight && d.mrr < d.out && S.stage < 3) act.gig(S); else if (S.gig && (d.mrr > d.out * 1.15 || S.cash > d.out * 9)) act.gig(S); }
-  const M = S.maxBlocks - (S.gig ? 4 : 0);
+  const M = S.maxBlocks - (S.gig ? gigOf(S).blocks : 0);
   if (S.month >= 3) {
     const needF = Math.max(0, d.work.need - S.team.builder * S.q.builder * 21) / 2.2, del = Math.min(M - 3, Math.ceil(needF));
     const lead = S.stage >= 3 ? 4 : S.team.builder ? 1 : 0;
     const rest = Math.max(0, M - Math.min(del, S.stage >= 3 ? 0 : del) - lead); S.blocks = { sell: Math.ceil(rest * .65), research: 0, deliver: S.stage >= 3 ? 0 : del, build: 0, lead }; S.blocks.build = Math.max(0, M - S.blocks.sell - S.blocks.deliver - lead);
   }
   sysNext(S, ['playbook', 'crm', 'onboard', 'billing', 'monitor', 'hiring', 'metrics', 'security', 'api', 'partner']);
+  // cash is short: an ordinary founder lets people go later than a careful one
+  if (d.head > 0 && d.runway < (z.late ? 1.4 : 3) && d.net3 < 0) { const r = ['marketer', 'recruiter', 'sdr', 'ops', 'finance', 'seller', 'csm', 'manager', 'builder', 'engineer'].find(r => S.team[r] > 0 && (r !== 'builder' || d.util < .8)); if (r) act.fire(S, r, Math.max(1, Math.ceil(S.team[r] * .3))); S.ads = 0; }
   const pay = r => ROLES[r].pay * S.costMult;
   const can = r => S.stage >= ROLES[r].from && (r === 'builder' || S.stage > 3 || S.cash / Math.max(1, d.out + pay(r) * 1.1 - d.mrr) > (z.buffer ? z.buffer * 3.5 : 9)) && S.cash > (payroll(S) + pay(r)) * (fund && S.raised > 1e6 ? 6 : z.buffer || 3.2) + 5000;
   const H = (r, n = 1) => { if (can(r)) act.hire(S, r, n); };
@@ -58,17 +62,25 @@ function smart(S, fund, z = {}) {
   }
   if (fund && !S.raise && S.product.started && (d.runway < 14 || S.cash < payroll(S) * 9) && S.month - (S.rounds.at(-1)?.m ?? -99) > 12) { const amt = Math.max(1e6, d.arr * 1.1); act.raise(S, amt); }
 }
+function abroad(S) {
+  const d = derive(S); if (S.stage < 4) return;
+  for (const k of ['ltd', 'ccorp', 'group']) if (S.stage >= FORMS[k].stage && k !== S.legal && S.cash > formCost(S, k) * 8) act.form(S, k);
+  if (S.pub || S.raised > 0 || S.stage >= 5) { while (S.team.finance < 5 && S.cash > payroll(S) * 4) if (typeof act.hire(S, 'finance') !== 'number') break; if (S.board.ind < 3 && S.cash > payroll(S) * 3) act.seat(S, 1); }
+  for (const k in S.rOpen) if (S.month - S.rOpen[k] >= 18 && S.rFit[k] < .5) act.unregion(S, k);
+  if (!S.rProg && S.stage >= 5) { const k = ['us', 'eu', 'uk', 'gulf', 'anz', 'africa'].find(k => !S.rOpen?.[k] && k !== S.country); if (k && S.cash > 5 * regionCost(S, k)) act.region(S, k); }
+  if (!S.pub && !S.ipo) { const k = ['nasdaq', 'lse', 'jse', 'aim'].find(k => canList(S, k)); if (k && S.cash > EXCH[k].cost * 1.5) act.ipo(S, k, 'ipo'); }
+}
 const clampF = x => Math.max(0, Math.min(1, x));
 // cards: null = none, 2 = always the strongest option, 0 = always the weakest
 export function decide(S, cards) { const id = drawCard(S); if (!id) return; const c = CARDS.find(c => c.id === id), o = [...c.o].sort((a, b) => cards ? b.g - a.g : a.g - b.g)[0]; S.seen[id] = S.month; takeOption(S, cards === 1 ? c.o[Math.floor(rnd(S) * 3)] : o); }
 export function play(bot, cfg, months = 260, cards = null, each) { const S = newGame(cfg); const stages = {}; while (!S.over && S.month < months) { bots[bot](S); step(S); while (S.stage < 6 && canAdvance(S)) { S.stage++; stages[S.stage] = S.month; } if (cards != null && !S.over) decide(S, cards); each?.(S); } S.stages = stages; return S; }
 const P0 = x => (x * 100).toFixed(0) + '%', alive = (r, m) => P0(r.filter(s => !(s.over?.type === 'cash' && s.month <= m)).length / r.length), ev = (r, v) => P0(r.filter(s => s.hist.some(h => h.m <= 120 && h.mrr * 12 >= v)).length / r.length);
 if (process.argv[1].endsWith('bots.mjs')) {
-  const N = +process.argv[2] || 200, only = process.argv[3], OFF = +process.argv[4] || 0, CARD = { naive: 1, splurge: 1, average: 1, good: 2, funded: 2 };
-  for (const start of only ? [only] : ['side', 'full', 'duo', 'backed']) for (const bot in bots) {
+  const N = +process.argv[2] || 200, only = process.argv[3], OFF = +process.argv[4] || 0, CARD = { naive: 1, splurge: 1, average: 1, good: 2, funded: 2, global: 2 }, pick = process.argv[5]?.split(',');
+  for (const start of only ? [only] : ['side', 'full', 'duo', 'backed']) for (const bot in bots) { if (pick && !pick.includes(bot)) continue;
     const r = Array.from({ length: N }, (_, i) => play(bot, { seed: 1000 + (i + OFF) * 77, start, cost: 'mid' }, 240, CARD[bot]));
     const g = n => { const a = r.filter(s => s.stages[n]); return `${(a.length / N * 100).toFixed(0)}%@${a.length ? (med(a.map(s => s.stages[n])) / 12).toFixed(1) : '-'}y`; };
     const win = r.filter(s => s.over?.type === 'win');
-    console.log(start.padEnd(7), bot.padEnd(8), 'bankrupt', (r.filter(s => s.over?.type === 'cash').length / N * 100).toFixed(0) + '%@' + med(r.filter(s => s.over?.type === 'cash').map(s => s.month)) + 'm', '| S2', g(2), 'S3', g(3), 'S4', g(4), 'S5', g(5), 'S6', g(6), '| win', (win.length / N * 100).toFixed(0) + '%@' + (win.length ? (med(win.map(s => s.month)) / 12).toFixed(1) : '-') + 'y own', win.length ? med(win.map(s => s.equity)).toFixed(0) + '%' : '-', '| alive 1y', alive(r, 12), '5y', alive(r, 60), '10y', alive(r, 120), '| ever $1M', ev(r, 1e6), '$10M', ev(r, 1e7), '$25M', ev(r, 2.5e7), 'in 10y');
+    console.log(start.padEnd(7), bot.padEnd(8), 'bankrupt', (r.filter(s => s.over?.type === 'cash').length / N * 100).toFixed(0) + '%@' + med(r.filter(s => s.over?.type === 'cash').map(s => s.month)) + 'm', '| S2', g(2), 'S3', g(3), 'S4', g(4), 'S5', g(5), 'S6', g(6), '| win', (win.length / N * 100).toFixed(0) + '%@' + (win.length ? (med(win.map(s => s.month)) / 12).toFixed(1) : '-') + 'y own', win.length ? med(win.map(s => s.equity)).toFixed(0) + '%' : '-', '| alive 1y', alive(r, 12), '5y', alive(r, 60), '10y', alive(r, 120), '| ever $1M', ev(r, 1e6), '$10M', ev(r, 1e7), '$25M', ev(r, 2.5e7), 'in 10y', '| listed', P0(r.filter(s => s.pub).length / N), 'abroad', P0(r.filter(s => Object.keys(s.rOpen || {}).length).length / N), 'fired', P0(r.filter(s => s.over?.type === 'fired').length / N));
   }
 }

@@ -37,19 +37,23 @@ export function setOrg(S, k) { if (k === S.org) return; S.org = k; if (headcount
 
 // ---- new places
 export const REGIONS = {
-  us:     { name: 'United States', size: 1, cost: 1.4, months: 9, law: 'Privacy and AI rules differ by state. Buyers expect a US company to sign with and someone awake in their hours.' },
-  uk:     { name: 'United Kingdom', size: .3, cost: .9, months: 6, law: 'UK GDPR. Before cold calling, screen numbers against the official do-not-call lists.' },
-  eu:     { name: 'European Union', size: .75, cost: 1.3, months: 9, law: 'GDPR everywhere, 24 languages, and cold-call rules that change at every border. Start with one country.' },
-  africa: { name: 'Southern Africa', size: .12, cost: .5, months: 6, law: 'POPIA in South Africa. Exchange control affects how money moves in and out.' },
-  gulf:   { name: 'Gulf states', size: .18, cost: 1.1, months: 9, law: 'Government-linked buyers, strict rules on where data sits, and relationships come before price.' },
-  anz:    { name: 'Australia and New Zealand', size: .15, cost: .9, months: 6, law: 'English-speaking and quick to adopt. The distance and the hours are the hard part.' },
+  us:     { name: 'United States', size: .6, cost: 1.4, months: 9, law: 'Privacy and AI rules differ by state. Buyers expect a US company to sign with and someone awake in their hours.' },
+  uk:     { name: 'United Kingdom', size: .2, cost: .9, months: 6, law: 'UK GDPR. Before cold calling, screen numbers against the official do-not-call lists.' },
+  eu:     { name: 'European Union', size: .45, cost: 1.3, months: 9, law: 'GDPR everywhere, 24 languages, and cold-call rules that change at every border. Start with one country.' },
+  africa: { name: 'Southern Africa', size: .08, cost: .5, months: 6, law: 'POPIA in South Africa. Exchange control affects how money moves in and out.' },
+  gulf:   { name: 'Gulf states', size: .11, cost: 1.1, months: 9, law: 'Government-linked buyers, strict rules on where data sits, and relationships come before price.' },
+  anz:    { name: 'Australia and New Zealand', size: .1, cost: .9, months: 6, law: 'English-speaking and quick to adopt. The distance and the hours are the hard part.' },
 };
 export const regionCost = (S, k) => Math.round(Math.max(150000, ARR(S) * .05) * REGIONS[k].cost * (.5 + .5 * S.costMult) * (S.legal === 'group' ? 1 : 1.4) / 1000) * 1000;
+// The bill does not stop at the opening: people on the ground, an entity, local advice. [M] about four people at first, then 6% of yearly income
+export const regionRun = (S, k) => Math.round(Math.max(18000, ARR(S) * .06 / 12) * REGIONS[k].cost * (.5 + .5 * S.costMult) / 100) * 100;
+export const abroadCost = S => Object.keys(S.rOpen || {}).reduce((n, k) => n + regionRun(S, k), 0);
+export function closeRegion(S, k) { if (S.rOpen?.[k] == null) return false; S.cash -= regionRun(S, k) * 3; delete S.rOpen[k]; delete S.rFit[k]; S.morale = Math.max(5, S.morale - 5); return true; }
 export function openRegion(S, k) { const c = regionCost(S, k); if (S.rProg || S.rOpen?.[k] || S.cash < c) return false; S.cash -= c; S.rProg = { k, left: REGIONS[k].months }; return true; }
-export const regionF = S => 1 + Object.entries(S.rOpen || {}).reduce((n, [k, m]) => n + REGIONS[k].size * (S.rFit?.[k] ?? 1) * clamp((S.month - m) / 36, .08, 1), 0); // results usually take two to three years [S: ICONIQ]
+export const regionF = S => 1 + Object.entries(S.rOpen || {}).reduce((n, [k, m]) => n + REGIONS[k].size * (S.rFit?.[k] ?? 1) * clamp((S.month - m) / 48, .05, 1), 0); // results usually take two to three years [S: ICONIQ]
 export function shapeStep(S, R) {
-  if (S.rProg && --S.rProg.left <= 0) { const k = S.rProg.k; S.rProg = null; (S.rOpen ||= {})[k] = S.month; (S.rFit ||= {})[k] = +(.35 + rnd(S) * 1.1).toFixed(2); R.notes.push({ good: 1, t: `You are open in ${REGIONS[k].name}. Expect two to three years before you know if it worked.`, lesson: 'abroad' }); }
-  for (const k in S.rOpen || {}) if (S.month - S.rOpen[k] === 18 && S.rFit[k] < .7) R.notes.push({ bad: 1, t: `${REGIONS[k].name} is slower than you planned. The local rivals know the buyers, and your best story is from another country.`, lesson: 'abroad' });
+  if (S.rProg && --S.rProg.left <= 0) { const k = S.rProg.k; S.rProg = null; (S.rOpen ||= {})[k] = S.month; (S.rFit ||= {})[k] = +(.1 + rnd(S) * rnd(S) * 1.2).toFixed(2); R.notes.push({ good: 1, t: `You are open in ${REGIONS[k].name}. Expect two to three years before you know if it worked.`, lesson: 'abroad' }); }
+  for (const k in S.rOpen || {}) if (S.month - S.rOpen[k] === 18) R.notes.push(S.rFit[k] < .5 ? { bad: 1, t: `${REGIONS[k].name} is not working. The local rivals know the buyers, and your best story is from another country. It costs ${usd(regionRun(S, k))} a month to stay. You can close it on the Grow page.`, lesson: 'abroad' } : { good: 1, t: `${REGIONS[k].name} is working. Buyers there now have local names to call.`, lesson: 'abroad' });
 }
 
 // ---- which industry next? Everything here is what the player could reasonably estimate, not the hidden truth.

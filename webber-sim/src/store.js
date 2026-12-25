@@ -18,3 +18,7 @@ export const loadAsks = () => get('webber.asks.v1') || [];
 export const saveAsks = a => set('webber.asks.v1', a);
 export const loadBrain = () => get('webber.brain.v1');
 export const saveBrain = b => b ? set('webber.brain.v1', b) : (() => { try { localStorage.removeItem('webber.brain.v1'); } catch {} })();
+export const loadCalls = () => get('webber.calls.v1') || { n: 0, booked: 0, met: 0, signed: 0, ph: {}, me: '', co: '', voice: false };
+export const saveCalls = c => set('webber.calls.v1', c);
+export const loadWeek = () => get('webber.week.v1') || {};
+export const saveWeek = w => set('webber.week.v1', w);

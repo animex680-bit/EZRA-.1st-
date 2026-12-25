@@ -4,7 +4,7 @@ import { hot } from './services.js';
 import { initTimes, holds, renew, timesStep, renewCost } from './times.js';
 import { initInfra, infraCost, infraStep, strain, setPart } from './infra.js';
 import { initPeople, peopleStep, brings, hireCost, hireRoom } from './people.js';
-import { orgFit, bestOrg, setOrg, setForm, shapeStep, regionF, openRegion, FORMS } from './shape.js';
+import { orgFit, bestOrg, setOrg, setForm, shapeStep, regionF, openRegion, closeRegion, abroadCost, FORMS } from './shape.js';
 import { capitalStep, terms, startIPO, seat, boardCost, pubCost, sellShares, toStaff } from './capital.js';
 import { levelStep, spend } from './levels.js';
 
@@ -91,8 +91,8 @@ export const eff = (S, r) => Math.max(0, S.team[r] - .6 * S.ramp[r]) * S.q[r];
 export const headcount = S => sum(Object.values(S.team));
 export const energyF = S => (S.energy >= 60 ? 1 : lerp(.45, 1, S.energy / 60)) * mod(S, 'founder');
 export const usedBlocks = S => sum(Object.values(S.blocks));
-export const GIG = { pay: 2100, blocks: 4 }; // part-time work to pay the rent [M]
-export const extraBlocks = S => (S.raise ? 3 : 0) + (S.sale && !S.sale.offer ? 2 : 0) + (S.gig ? GIG.blocks : 0);
+export const gigOf = S => S.duo ? { pay: 3600, blocks: 8 } : { pay: 2100, blocks: 4 }; // part-time work to pay the rent; two founders both take some [M]
+export const extraBlocks = S => (S.raise ? 3 : 0) + (S.sale && !S.sale.offer ? 2 : 0) + (S.gig ? gigOf(S).blocks : 0);
 
 export const WIN = .21; // qualified B2B deals are won 21–25% of the time by established sellers [S]. A new firm starts lower.
 export function winFactors(S, o = S.offer) {
@@ -163,7 +163,7 @@ export function workload(S) {
 export const payroll = S => sum(Object.keys(ROLES), r => S.team[r] * ROLES[r].pay * S.px[r]) * S.costMult * (S.times?.pay || 1);
 export function fixedCosts(S) {
   const p = payroll(S);
-  return { payroll: p, draw: S.draw, overhead: p * (headcount(S) > 25 ? .2 : headcount(S) > 6 ? .14 : .09) + 150, tools: 40 * S.clients.length + 60, hosting: (S.sw.mrr + railsMRR(S)) * .17 + (S.product.started ? 400 : 0) + infraCost(S), ads: S.ads, cover: coverCost(S) + (FORMS[S.legal].month || 0) + boardCost(S) + pubCost(S), interest: S.debt * .015, repay: Math.min(S.debt, S.debt * .05) };
+  return { payroll: p, draw: S.draw, overhead: p * (headcount(S) > 25 ? .2 : headcount(S) > 6 ? .14 : .09) + 150, tools: 40 * S.clients.length + 60, hosting: (S.sw.mrr + railsMRR(S)) * .17 + (S.product.started ? 400 : 0) + infraCost(S), ads: S.ads, cover: coverCost(S) + (FORMS[S.legal].month || 0) + boardCost(S) + pubCost(S), abroad: abroadCost(S), interest: S.debt * .015, repay: Math.min(S.debt, S.debt * .05) };
 }
 export const churnSW = S => {
   const f = pmf(S), g = SEG[S.product.seg], cov = Math.min(1, eff(S, 'csm') * 2e6 / Math.max(1, S.sw.mrr * 12));
@@ -176,7 +176,7 @@ export const expandSW = S => {
 
 export function derive(S) {
   const c = fixedCosts(S), w = workload(S), cap = capacity(S), h = S.hist, last = h[h.length - 1];
-  const out = c.payroll + c.draw + c.overhead + c.tools + c.hosting + c.ads + c.cover + c.interest + c.repay;
+  const out = c.payroll + c.draw + c.overhead + c.tools + c.hosting + c.ads + c.cover + c.abroad + c.interest + c.repay;
   const l3 = h.slice(-3), net3 = l3.length ? sum(l3, x => x.net) / l3.length : -(out - MRR(S));
   const l6 = h.slice(-6), l12 = h.slice(-12);
   const newArr = sum(l6, x => x.newArr), sm = sum(l6, x => x.sm), newN = sum(l6, x => x.wins);
@@ -237,7 +237,7 @@ export const act = {
     const cap = hireRoom(S) - (S.hiredThis || 0); n = Math.min(n, cap);
     if (n <= 0) return 'full'; S.team[r] += n; S.ramp[r] += n; S.hiredThis = (S.hiredThis || 0) + n; S.cash -= n * hireCost(S, r); S.lastHire = { r, n, q: brings(S, r, n), w: S.hp[r].w, h: S.hp[r].h }; return n;
   },
-  fire(S, r, n = 1) { n = Math.min(n, S.team[r]); if (!n) return 0; const h = headcount(S); S.team[r] -= n; S.ramp[r] = Math.min(S.ramp[r], S.team[r]); S.cash -= n * ROLES[r].pay * S.costMult; S.morale = Math.max(5, S.morale - 5 - 30 * n / h); return n; },
+  fire(S, r, n = 1) { n = Math.min(n, S.team[r]); if (!n) return 0; const h = headcount(S); S.team[r] -= n; S.ramp[r] = Math.min(S.ramp[r], S.team[r]); S.cash -= n * ROLES[r].pay * S.costMult * 2; if (h > 4 && n / h > .08) S.mods.push({ k: 'work', x: 1.14, m: 3 }); S.morale = Math.max(5, S.morale - 5 - 30 * n / h); return n; },
   goFull(S) { S.start2 = 'full'; S.maxBlocks = 10; S.draw = 2500; },
   startProduct(S) { S.product.started = true; if (!S.verticals.length) S.verticals.push(S.offer.niche); },
   vertical(S, n) { const cost = vertCost(S); if (S.vProg || S.verticals.includes(n) || S.cash < cost) return false; S.cash -= cost; S.vProg = { n, left: 4 }; return true; },
@@ -259,7 +259,7 @@ export const act = {
   // a second, third or tenth service. Costs learning time and money before it earns anything.
   line(S, p) { if (p === S.offer.problem || S.lines[p]) return 'no'; if (PROBLEMS[p].from > S.stage) return 'locked'; const c = lineCost(S, p); if (S.cash < c) return 'cash'; S.cash -= c; S.lines[p] = { m: S.month }; S.times.since[p] = S.month; S.mods.push({ k: 'work', x: 1.06, m: 2 }); return 'ok'; },
   drop(S, p) { delete S.lines[p]; }, main(S, p) { const old = S.offer.problem; if (S.lines[p]) { const k = PROBLEMS[p].value / PROBLEMS[old].value; delete S.lines[p]; S.lines[old] = { m: S.month - 12 }; S.offer.problem = p; S.offer.monthly = Math.round(S.offer.monthly * k / 25) * 25; S.offer.setup = Math.round(S.offer.setup * k / 50) * 50; } },
-  renew(S, p) { const r = renew(S, p); if (r === 'ok') S.flags.renewed = 1; return r; }, part: setPart, org: setOrg, form: setForm, region: openRegion, ipo: startIPO, seat, sellShares, spend,
+  renew(S, p) { const r = renew(S, p); if (r === 'ok') S.flags.renewed = 1; return r; }, part: setPart, org: setOrg, form: setForm, region: openRegion, unregion: closeRegion, ipo: startIPO, seat, sellShares, spend,
 };
 export const lineCost = (S, p) => Math.round(PROBLEMS[p].dp * 260 * S.costMult * (1 + Object.keys(S.lines).length * .25) / 50) * 50;
 export const loanRoom = S => Math.max(0, Math.round((MRR(S) * 3 - S.debt) / 1000) * 1000);
@@ -450,9 +450,9 @@ export function step(S) {
   const over = usedBlocks(S) + extraBlocks(S) - S.maxBlocks; S.energy = clamp(S.energy + (over > 0 ? -7.5 * over : over < 0 ? 8 : 4) * (S.energy > 95 && over <= 0 ? 0 : 1), 0, 100);
 
   // 7. money out
-  const k = fixedCosts(S); const costs = k.payroll + k.draw + k.overhead + k.tools + k.hosting + k.ads + k.cover + k.interest + comm; S.drawn += k.draw;
+  const k = fixedCosts(S); const costs = k.payroll + k.draw + k.overhead + k.tools + k.hosting + k.ads + k.cover + k.abroad + k.interest + comm; S.drawn += k.draw;
   S.debt -= k.repay; const profit = rev - costs - bad - (R.shock || 0); const tax = taxes(S, profit, R);
-  if (S.gig) cashIn += GIG.pay;
+  if (S.gig) cashIn += gigOf(S).pay;
   S.cash += cashIn - costs - k.repay - tax;
   capitalStep(S, R);
   S.mods = S.mods.map(m => ({ ...m, m: m.m - 1 })).filter(m => m.m > 0);

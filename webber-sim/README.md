@@ -10,6 +10,8 @@ Grow Webber from a one-person automation agency into a large B2B technology comp
   `people.js` (where and how to hire), `shape.js` (legal form, team structure, countries), `levels.js`, `capital.js` (rounds, listing, valuation).
 - `src/engine/free.js` turns a typed decision into a cost, odds and an outcome. `src/engine/brain.js` reads a founder's own notes in the
   browser. Nothing is uploaded, and nobody's real notes belong in this repo.
+- Real-life practice: `src/engine/call.js` + `src/content/calls.js` + `src/ui/talk.js` (the call trainer, five invented buyers) and
+  `src/engine/week.js` + `src/ui/week.js` (the founder's own weekly count). Both live in the browser only and never change the company.
 - `src/engine` is the business model (no browser code). `src/content` holds the lessons and decisions.
   `src/three` holds the 3D scenes (`places.js`: the campus and the server room). `src/ui` holds the pages.
 

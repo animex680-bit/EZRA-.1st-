@@ -36,3 +36,8 @@ where is work stuck (Machine). If a scene shows the same thing whatever the stat
 - Scroll storyboard (section list with 3D behavior per section).
 
 Hand this to `web3d-assets` (what to model) and `web3d-build` (what to scaffold).
+
+## Before improving something that exists
+
+Use it as a first-time visitor. Count words and buttons on the first three screens, and write down the client's real bottleneck. If the product
+does not touch that bottleneck, that is the improvement. Polish comes second.
